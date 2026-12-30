@@ -59,7 +59,9 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add optional per-character closed/open mouth overlay assets with configurable placement and flap cadence.
 - [x] Schedule mouth movement only over the matching speaker’s measured dialogue audio intervals, after dialogue-gap scheduling.
 - [x] Add tests for mouth-layer markup, active-speaker filtering and scene-local timing.
+- [x] Extract dialogue-to-mouth interval clipping into a separately testable helper; cover dialogue crossing a scene boundary, character start/end bounds, and unrelated speakers.
 - [ ] Speaking phase 2: phoneme/viseme-level lip-sync, emotion-matched facial expressions and visual render verification.
+- [ ] Current mouth motion is cadence-based open/closed flapping during the measured dialogue interval; it is not yet driven by audio amplitude or phoneme timestamps.
 - [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
 
 ## Pending end-to-end verification
