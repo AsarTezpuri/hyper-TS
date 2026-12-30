@@ -174,13 +174,7 @@ const hosts = [];
 const sceneRecords = [];
 const lineArtMotionRecords = [];
 const animationDirectionAdapterRecords = [];
-for (const scene of manifest.scenes) {
-  if (!/^[a-z0-9-]+$/.test(scene.id || "") || !(Number(scene.duration) > 0)) {
-    throw new Error("Invalid scene definition: " + scene.id);
-  }
-  const imageFile = prepareSceneImage(scene);
-  animationDirectionAdapterRecords.push(directed.report);\n  const lineArtCharacters = (scene.characters || []).filter(c => c.engine === "line-art");
-  for (const character of lineArtCharacters) {
+for (const originalScene of manifest.scenes) {\n  if (!/^[a-z0-9-]+$/.test(originalScene.id || "") || !(Number(originalScene.duration) > 0)) {\n    throw new Error("Invalid scene definition: " + originalScene.id);\n  }\n  const directed = applyAnimationDirection(originalScene);\n  const scene = directed.scene;\n  const imageFile = prepareSceneImage(scene);\n  animationDirectionAdapterRecords.push(directed.report);\n  const lineArtCharacters = (scene.characters || []).filter(c => c.engine === "line-art");\n  for (const character of lineArtCharacters) {
     lineArtMotionRecords.push({
       sceneId: scene.id,
       sceneDuration: Number(scene.duration),
@@ -230,7 +224,7 @@ if (audioMode === "story-audio") {
   
 }
 writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, aspectRatio: requestedAspect, downloadQuality, creatorIntake, scenes: sceneRecords, audio: { mode: audioMode, dialogues: dialogueClips } }, null, 2));
-writeFileSync(path.join(out, "animation-direction-adapter-report.json"), JSON.stringify({\n  engine: "hyper-ts-animation-direction-adapter",\n  scenes: animationDirectionAdapterRecords\n}, null, 2));\nwriteFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
+writeFileSync(path.join(out, "animation-direction-adapter-report.json"), JSON.stringify({\n  engine: "hyper-ts-animation-direction-adapter",\n  scenes: animationDirectionAdapterRecords\n}, null, 2));\nwriteFileSync(path.join(out, "animation-direction-adapter-report.json"), JSON.stringify({\n  engine: "hyper-ts-animation-direction-adapter",\n  scenes: animationDirectionAdapterRecords\n}, null, 2));\nwriteFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
   engine: "hyper-ts-line-art",
   adapter: "svg",
   sceneCount: manifest.scenes.length,
