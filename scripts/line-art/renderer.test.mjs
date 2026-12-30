@@ -18,7 +18,10 @@ test("upstream gait solver produces stable walk, shuffle and run poses", () => {
 
 test("line-art character markup is isolated and configurable", () => {
   const html = lineArtCharacterMarkup({id:"woodcutter",left:40,top:55,width:18,height:44});
-  assert.match(html,/woodcutter-lineart-leg-a/);
+  assert.match(html,/id="woodcutter-lineart-leg-a"/);
+  assert.match(html,/id="woodcutter-lineart-leg-a-shape"/);
+  assert.match(html,/id="woodcutter-lineart-arm-b"/);
+  assert.match(html,/transform-origin:50% 8%/);
   assert.match(html,/left:40%/);
   assert.throws(()=>lineArtCharacterMarkup({id:"bad id"}),/safe id/);
 });
