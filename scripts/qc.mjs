@@ -24,7 +24,7 @@ const dialogueTimingsValid = dialogueExpected.every(clip => Number(clip.start) >
 const checks = {
   fileExistsAndNonEmpty: bytes > 10000,
   videoStreamPresent: Boolean(videoStream),
-  audioStreamPresent: Boolean(audioStream),
+  audioStreamPresent: expected.audio && expected.audio.mode === "visual-only" ? !audioStream : Boolean(audioStream),
   dialogueAssetsPresent,
   captionsMatchDialogue,
   dialogueTimingsValid,
