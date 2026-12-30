@@ -28,6 +28,9 @@ export function cameraFor(scene) {
   const intensity = Number(authored.intensity ?? inferred.intensity);
   if (!(intensity >= 1 && intensity <= 1.3)) throw new Error("Camera intensity must be between 1 and 1.3 in " + scene.id);
   const x = Number(authored.x ?? 0), y = Number(authored.y ?? 0);
+  const focusX = Number(authored.focusX ?? 0.5), focusY = Number(authored.focusY ?? 0.5);
+  if (![focusX, focusY].every(Number.isFinite) || focusX < 0 || focusX > 1 || focusY < 0 || focusY > 1)
+    throw new Error("Camera focus coordinates must be between 0 and 1 in " + scene.id);
   if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 2 || Math.abs(y) > 2)
     throw new Error("Camera base offsets must be between -2 and 2 in " + scene.id);
   const moveDuration = Number(authored.moveDuration ?? (speed === "fast" ? Math.min(1.15, duration * 0.22) : duration));
@@ -41,12 +44,12 @@ export function cameraFor(scene) {
   if (move === "pan-up") { fromY = y + 1.8; toY = y - 1.8; }
   if (move === "pan-down") { fromY = y - 1.8; toY = y + 1.8; }
   if (move === "static") fromScale = toScale = 1.02;
-  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, ease };
+  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, transformOrigin: (focusX * 100) + "% " + (focusY * 100) + "%", ease };
 }
 
 export function applyCameraTimeline(html, sceneId, camera) {
   if (!/^[a-z0-9-]+$/.test(sceneId || "")) throw new Error("Invalid scene id for camera timeline.");
-  const line = 'tl.fromTo("#' + sceneId + '-world",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
+  const line = 'tl.set("#' + sceneId + '-world",{transformOrigin:"' + camera.transformOrigin + '"} ,0);tl.fromTo("#' + sceneId + '-world",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
   const pattern = new RegExp('tl\\.fromTo\\("#' + sceneId + '-world".*?\\);');
   if (!pattern.test(html)) throw new Error("Could not locate generated shared scene camera timeline for " + sceneId);
   return html.replace(pattern, line);
