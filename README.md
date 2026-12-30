@@ -278,10 +278,23 @@ Story + character references + scene assets + selected art style
 
 The target motion system separates movement from appearance. A compatible motion specification should drive line-art, Ghibli-inspired, anime, wool/felt and watercolor character adapters. This is a target architecture, not a claim that those adapters already exist. Flattened illustrations still require reliable automatic segmentation, rigging, missing-region reconstruction and style-preserving preparation before articulated movement can be applied.
 
+## Mandatory creator intake polls
+
+The initial intake must be completed before generation. These are required inputs, not optional suggestions; if any required answer is missing, pause the pipeline and ask for it rather than silently guessing.
+
+1. **Art style** — choose the visual treatment (current planned choices: Ghibli, Anime, Noir, Comic or Vintage).
+2. **Aspect ratio** — 9:16 or 16:9.
+3. **Platform / content niche** — Reels, Shorts or YouTube video. Use this choice to calculate the platform-specific safe zones and keep titles, captions, creator information and other important content out of interface-covered areas.
+4. **Download quality** — 240p, 480p, 720p or 1080p. This determines output dimensions and is the primary resolution/file-size control.
+5. **Video type** — image-based or motion-based.
+
+Aspect ratio and download quality are independent selections. The same quality tier must scale correctly in either aspect ratio. Platform safe-zone layout must be applied after the platform choice and before final composition; do not place essential story content beneath creator/profile information or platform controls.
+
 ## Render configuration
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
 - [x] Aspect ratio selector: 9:16 / 16:9.
-- [x] Build scales scene durations proportionally to the selected total length and applies the selected output dimensions.
+- [x] Download quality selector in the render workflow: 240p / 480p / 720p / 1080p; default is 240p for lightweight testing.
+- [x] Build scales scene durations proportionally to the selected total length and applies dimensions derived from the selected aspect ratio and quality.
 
 ## Camera direction status
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
