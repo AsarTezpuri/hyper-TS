@@ -88,3 +88,26 @@ test("mouth pose inherits audio state when a character appears mid-word", () => 
   assert.match(timeline, /opacity:0},0/);
   assert.match(timeline, /opacity:1},0.2/);
 });
+
+test("dialogue emotion drives restrained body-language gestures for the active speaker", () => {
+  const c = { ...speakingCharacter, startAt: 0, duration: 4 };
+  const timeline = characterTimeline([c], [
+    { speaker: "Tortoise", start: 0.5, duration: 1, autoDirection: { emotion: "calm", intensity: "subtle" } },
+    { speaker: "Hare", start: 1, duration: 1.2, autoDirection: { emotion: "panic", intensity: "strong" } },
+    { speaker: "Hare", start: 2.5, duration: 0.8, autoDirection: { emotion: "regret", intensity: "moderate" } }
+  ], 0, 4);
+  assert.match(timeline, /rotation:-9/);
+  assert.match(timeline, /rotation:-2\.88/);
+  assert.match(timeline, /scale:1\.035/);
+  assert.match(timeline, /scale:0\.985/);
+  assert.match(timeline, /ease:"sine.out"/);
+});
+
+test("neutral dialogue and unrelated speakers do not invent body gestures", () => {
+  const c = { ...speakingCharacter, startAt: 0, duration: 4 };
+  const timeline = characterTimeline([c], [
+    { speaker: "Tortoise", start: 0.5, duration: 1, autoDirection: { emotion: "panic", intensity: "strong" } },
+    { speaker: "Hare", start: 2, duration: 1, autoDirection: { emotion: "neutral", intensity: "subtle" } }
+  ], 0, 4);
+  assert.doesNotMatch(timeline, /sine\.out/);
+});
