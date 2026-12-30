@@ -97,8 +97,14 @@
   ],
   "audio": {
     "speakers": {
-      "Hare": "Puck",
-      "Tortoise": "Charon"
+      "Hare": {
+        "voice": "Puck",
+        "style": "Young male character, lively, expressive, playful confidence; natural conversational English."
+      },
+      "Tortoise": {
+        "voice": "Charon",
+        "style": "Warm male character, calm, patient, measured and reassuring; natural conversational English."
+      }
     },
     "dialogues": [
       {
@@ -162,14 +168,16 @@
         "speaker": "Hare",
         "text": "What?! He's almost at the finish!",
         "start": 38,
-        "style": "Young male character, startled, panicked, quick delivery, clear natural English."
+        "style": "Young male character, startled, panicked, quick delivery, clear natural English.",
+        "expression": "<gasp>"
       },
       {
         "id": "hare-07",
         "speaker": "Hare",
         "text": "I lost... How is that possible?",
         "start": 46,
-        "style": "Young male character, breathless, shocked, disappointed, clear natural English."
+        "style": "Young male character, breathless, shocked, disappointed, clear natural English.",
+        "expression": "<sigh>"
       },
       {
         "id": "tortoise-04",
@@ -192,6 +200,10 @@
         "start": 55.2,
         "style": "Warm male character, wise, reassuring, measured pace, clear natural English."
       }
-    ]
+    ],
+    "timing": {
+      "sameSpeakerGap": 0.18,
+      "speakerChangeGap": 0.55
+    }
   }
 }
