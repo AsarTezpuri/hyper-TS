@@ -73,6 +73,22 @@ export function characterMarkup(characters) {
     '</div>').join("");
 }
 
+export function characterDialogueIntervals(character, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
+  const sceneEnd = sceneStart + sceneDuration;
+  return dialogues
+    .filter(dialogue => dialogue.speaker === character.speaker)
+    .map(dialogue => {
+      const dialogueStart = Number(dialogue.start);
+      const dialogueEnd = dialogueStart + Number(dialogue.duration);
+      if (!Number.isFinite(dialogueStart) || !Number.isFinite(dialogueEnd) || !(dialogueEnd > dialogueStart)) return null;
+      const start = Math.max(0, dialogueStart - sceneStart, character.startAt);
+      const end = Math.min(sceneEnd, dialogueEnd) - sceneStart;
+      const clippedEnd = Math.min(end, character.startAt + character.duration);
+      return clippedEnd > start ? { start, end: clippedEnd } : null;
+    })
+    .filter(Boolean);
+}
+
 export function characterTimeline(characters, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
@@ -88,12 +104,9 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
     if (c.mouth) {
-      for (const dialogue of dialogues.filter(d => d.speaker === c.speaker)) {
-        const start = Math.max(0, Number(dialogue.start) - sceneStart);
-        const end = Math.min(Number(dialogue.start) + Number(dialogue.duration), sceneStart + sceneDuration) - sceneStart;
-        const activeStart = Math.max(start, c.startAt);
-        const activeEnd = Math.min(end, c.startAt + c.duration);
-        if (!(activeEnd > activeStart)) continue;
+      for (const interval of characterDialogueIntervals(c, dialogues, sceneStart, sceneDuration)) {
+        const activeStart = interval.start;
+        const activeEnd = interval.end;
         script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeStart + ');';
         const step = 1 / c.mouth.fps;
         for (let t = activeStart; t < activeEnd; t += step) {
