@@ -99,7 +99,8 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Reject paired interaction cues that begin before either character appears or end after either character exits; validate both actor and target visibility windows and cover early/late/valid timing with tests.
 - [x] Reserve the handshake recovery window inside the authored cue duration so arm/body neutral-reset tweens cannot outlive the interaction or character visibility window; reject cues shorter than the minimum safe duration.
 - [ ] Calibrate handshake arm pivots and verify actual hand-to-hand contact using authored character artwork; procedural choreography alone cannot guarantee contact.
-- [x] Add scene-object assets nested inside the selected character hand layer, so props inherit hand-joint translation and rotation; placement/size are configurable relative to the hand artwork (x/y offsets and scale are relative to hand bounds).\n- [x] Validate pickup/release state order per object and require cue arm to match the authored hand anchor; reject release-before-pickup and duplicate pickup.
+- [x] Add scene-object assets nested inside the selected character hand layer, so props inherit hand-joint translation and rotation; placement/size are configurable relative to the hand artwork (x/y offsets and scale are relative to hand bounds).
+- [x] Validate pickup/release state order per object and require cue arm to match the authored hand anchor; reject release-before-pickup and duplicate pickup.
 - [x] Add timed pickup/release cues requiring an authored hand overlay and character-visible timing.
 - [x] Add object markup and pickup/release choreography tests. (Execution still pending.)
 - [ ] Add cross-character handoff/throw physics and visually calibrate actual grip/contact; current props stay attached to one character until released.
