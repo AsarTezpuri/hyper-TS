@@ -11,13 +11,14 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 ### A. Core image-to-motion pipeline
 - [x] Builder accepts optional user-supplied scene images (PNG, JPG, JPEG, WebP, SVG) by repository-relative path.
 - [x] Per-scene zoom and X/Y pan controls are supported in the composition builder.
-- [ ] Story/scene manifest example and actual user-image render verified end-to-end.
-- [x] Basic manifest validation and repository path traversal guard.
+- [ ] Actual user-image render verified end-to-end (code support exists; test image has not yet been supplied).
 - [ ] Layered composition and parallax when separate layers are supplied.
 - [ ] Scene transitions and optional environmental effects.
 - [ ] Optional user-supplied audio track support and timing.
-- [ ] MP4 render, FFprobe inspection and machine-readable QC verified.
-- [ ] GitHub Actions workflow uploads MP4 and QC report successfully.
+- [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
+- [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
+- [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.
+- [ ] Visual QC cleanly passes after the scene-host newline rendering correction.
 
 ### B. Character animation capability
 - [ ] Evaluate open-source/local character animation approaches compatible with the no-paid-API requirement.
@@ -28,11 +29,13 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [ ] Document that a single flat still image cannot provide natural full-body motion by itself.
 
 ### C. Reliability and delivery
-- [ ] CI checkout/build succeeds.
-- [ ] HyperFrames lint/check succeeds.
-- [ ] Actual MP4 render succeeds.
-- [ ] QC verifies non-empty output, video/audio streams, dimensions, duration and codec.
-- [ ] Artifact upload and download verified.
+- [x] CI source download/build succeeds (SHA-256 repository-compatible archive method).
+- [x] HyperFrames lint and browser check passed in the successful render run.
+- [x] Actual MP4 render succeeds for the generated three-scene test project.
+- [x] FFprobe QC passes for the generated test MP4.
+- [x] Artifact upload and download verified.
+- [ ] Visual defect fixed and verified by a fresh render.
+- [ ] Actual user-image ingestion tested with a supplied image.
 - [ ] Failure handling and rerun behavior verified.
 - [ ] README and examples match the tested implementation.
 
@@ -47,29 +50,32 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Render/QC scripts and GitHub Actions workflow committed.
 - [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
 - [x] Manual image ingestion and configurable pan/zoom added to builder (runtime verification pending).
-- [ ] CI checkout/build succeeds and generated assets are verified.
-- [ ] HyperFrames lint/check succeeds.
-- [ ] Actual MP4 render succeeds.
-- [ ] QC passes against the actual MP4.
-- [ ] MP4 and QC report uploaded as workflow artifacts.
+- [x] CI source archive download, build, HyperFrames lint/check and render succeeded in workflow run #11.
+- [x] Workflow run #11 passed FFprobe QC and uploaded its MP4/QC artifact.
+- [x] Run #11 artifact downloaded and inspected; 30-second MP4 is 7.39 MB, H.264 video + AAC audio, 1920×1080 at 30 fps.
+- [x] Three scene frames visually inspected; identified literal backslash-n text at the top edge between scene hosts.
+- [x] Builder corrected to join scene hosts with actual newline characters instead of literal backslash-n text.
+- [ ] Fresh workflow run verifies the visual correction and regenerated MP4.
 - [ ] Layered parallax/effects implemented and tested.
 - [ ] Open-source/local character animation approach selected and prototyped.
 - [ ] Walking, speaking/lip-sync, expressions and gestures implemented and tested.
 
 ## Current execution
 
-- Workflow runs #1 and #2 failed during Checkout.
-- Run #5 was triggered after explicitly setting checkout ref to main; at last inspection it was still in progress at Checkout. The GitHub API confirms the main branch points to the expected commit, but no completed result is available yet.
-- Node setup, dependency installation, project build, HyperFrames validation, render and QC have not yet been confirmed in CI.
-- No MP4, QC report or artifact has been verified.
-- User-image ingestion and per-scene pan/zoom are implemented in code but are not yet runtime-verified.
+- Workflow run #11 completed successfully: source archive download, Node setup, FFmpeg installation, project build, HyperFrames render, FFprobe QC and artifact upload all passed.
+- Downloaded artifact hyper-ts-render-11 (artifact ID 18216806598) contains hyper-ts-demo.mp4 and qc-report.json.
+- Automated QC report is green: 30 seconds, 1920×1080, H.264 video, AAC audio, non-empty output.
+- Manual frame inspection found a visual defect: the root HTML inserted literal backslash-n characters between scene host elements, visible at the top edge of scenes 2 and 3.
+- Corrected scripts/build-project.mjs so scene hosts are joined using real newline characters. Commit: 79eb2a6668820d7db8e384726060a427d7a90f72c780212770f26375e487e58a.
+- A fresh workflow run must verify the correction before the MP4 is treated as clean final output.
+- User-supplied image rendering is not yet tested because no image asset has been supplied for this experiment.
+- Walking, speaking/lip-sync, expressions and gestures remain roadmap items, not implemented features.
 
 ## Progress accounting
 
-- Repository scaffold, documentation and initial scene builder are in place.
-- Manual image input and basic camera controls are coded.
-- Runtime render, QC, downloadable artifact and character-animation milestones remain pending.
-- Progress percentage must be based on verified working milestones, not just planned or committed code.
+- Count only verified working milestones.
+- The three-scene technical render pipeline is now demonstrated, but clean visual output and user-image input are not yet verified.
+- Do not count roadmap documentation as implemented functionality.
 
 ## Rules
 
