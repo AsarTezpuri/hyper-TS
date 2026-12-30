@@ -124,6 +124,7 @@ jobs:
             artifacts/qc-report.json
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
+            render-project/line-art-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
