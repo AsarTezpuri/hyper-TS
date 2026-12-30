@@ -237,7 +237,7 @@ test("interaction duration reserves time for handshake recovery", () => {
     { type: "handshake", actor: "hare", target: "tortoise", start: 1, duration: 0.2 }
   ], 5), /Invalid interaction timing/);
   const timeline = interactionTimeline([hare, tortoise], [
-    { type: "handshake", actor: "hare", target: "tortoise", start: 1, duration: 0.8 }
+    { type: "handshake", actor: "hare", target: "tortoise", targetArm: "left", start: 1, duration: 0.8 }
   ], 5);
   assert.match(timeline, /duration:0\.62/);
   assert.match(timeline, /duration:\.18/);
@@ -267,7 +267,7 @@ test("interaction cues reject unknown characters, unsupported actions and invali
 
 test("scene object pickup and release cues require the owning character hand", () => {
   const objects = [{ id:"hare-carrot", character:"hare", arm:"right", image:"carrot.png", x:76, y:62, width:18, height:18 }];
-  const characters = [{ id:"hare", startAt:0, duration:5, arms:{right:{hand:{}}} }];
+  const characters = [{ id:"hare", fromX:50, toX:50, y:55, startAt:0, duration:5, arms:{right:{hand:{}}} }];
   assert.match(sceneObjectStyles(objects), /opacity:0/);
   assert.match(sceneObjectMarkup(objects)[0].marker, /hare-carrot/);
   const nested = characterMarkup([{id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}}], objects);
