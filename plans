@@ -105,7 +105,8 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add object markup and pickup/release choreography tests. (Execution still pending.)
 - [x] Add validated cross-character object handoff: source prop fades, a scene-root flight prop follows a two-stage curved arc, and the receiver-hand copy appears at arrival; receiver hand rig and both character visibility windows are required.
 - [x] Preserve object ownership and active hand anchor after handoff so the receiver can release or transfer the same prop again; route later pickup/release cues to the active receiver-hand marker.
-- [ ] Add throw physics, calibrated 3D/hand-contact trajectories and verify object grip alignment with real character artwork; current handoff uses authored percentage endpoints and a procedural arc.
+- [x] Add a throw-and-catch cue using a higher arc and full flight rotation, transferring ownership to the receiving hand rig.
+- [ ] Add true throw physics, calibrated 3D/hand-contact trajectories and verify object grip alignment with real character artwork; current throw is authored 2D ballistic-style choreography without gravity/collision simulation.
 
 ## Pending end-to-end verification
 - [x] GEMINI_API_KEY configured in GitHub Actions repository secrets (user confirmed).
