@@ -156,6 +156,35 @@ test("reach, face, recoil and retreat cues produce distinct actor actions", () =
   }
 });
 
+test("arm overlays render as independent pivoted layers and support wave/point cues", () => {
+  const hare = {
+    id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5,
+    frames: ["hare.png"], arms: {
+      right: { image: "hare-arm.png", x: 58, y: 38, width: 42, height: 38, pivotX: 12, pivotY: 18, rotation: 0 }
+    }
+  };
+  const css = characterStyles([hare]);
+  const html = characterMarkup([hare]);
+  assert.match(css, /transform-origin:12% 18%/);
+  assert.match(css, /opacity:1/);
+  assert.match(html, /hare-arm-right/);
+  assert.match(html, /hare-arm.png/);
+  for (const type of ["wave", "point", "reach"]) {
+    const timeline = interactionTimeline([hare, { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 }], [
+      { type, actor: "hare", target: "tortoise", arm: "right", start: 1, duration: 0.8 }
+    ], 5);
+    assert.match(timeline, /hare-arm-right/);
+  }
+});
+
+test("wave and point cues require the selected arm overlay", () => {
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
+  const tortoise = { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 };
+  assert.throws(() => interactionTimeline([hare, tortoise], [
+    { type: "wave", actor: "hare", target: "tortoise", start: 1 }
+  ], 5), /needs the right arm overlay/);
+});
+
 test("interaction cues reject unknown characters, unsupported actions and invalid timing", () => {
   const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
   const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5 };
