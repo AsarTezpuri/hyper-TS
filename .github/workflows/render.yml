@@ -126,7 +126,6 @@ jobs:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run audio:generate
       - name: AI visual director analyzes each story image
-        if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
