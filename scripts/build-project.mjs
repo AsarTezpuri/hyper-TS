@@ -14,6 +14,9 @@ const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene
 if (requestedLength) {
   const factor = requestedLength / sourceDuration;
   manifest.scenes = manifest.scenes.map(scene => ({ ...scene, duration: Number(scene.duration) * factor }));
+  if (manifest.audio && Array.isArray(manifest.audio.dialogues)) {
+    manifest.audio.dialogues = manifest.audio.dialogues.map(line => ({ ...line, start: Number(line.start) * factor }));
+  }
 }
 const fps = manifest.project.fps;
 const width = requestedAspect === "9:16" ? 1080 : 1920;
