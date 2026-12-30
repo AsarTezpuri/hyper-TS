@@ -20,10 +20,10 @@ export function lineArtCharacterMarkup(character) {
     '<g fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round">' +
     '<g id="' + id + '-lineart-body" style="transform-box:fill-box;transform-origin:50% 100%"><path id="' + id + '-lineart-body-shape" d="M40 43 Q28 51 31 70 L49 70 Q52 51 40 43Z" fill="' + fill + '"/></g>' +
     '<g id="' + id + '-lineart-head" style="transform-box:fill-box;transform-origin:50% 100%"><circle id="' + id + '-lineart-head-shape" cx="40" cy="29" r="12" fill="' + fill + '"/></g>' +
-    '<g id="' + id + '-lineart-arm-a-shape" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-arm-a-shape" d="M34 49 L24 69 L22 82"/></g>' +
-    '<g id="' + id + '-lineart-arm-b-shape" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-arm-b-shape" d="M46 49 L56 69 L58 82"/></g>' +
-    '<g id="' + id + '-lineart-leg-a-shape" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-leg-a-shape" d="M40 70 L29 94 L28 119"/></g>' +
-    '<g id="' + id + '-lineart-leg-b-shape" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-leg-b-shape" d="M40 70 L51 94 L52 119"/></g>' +
+    '<g id="' + id + '-lineart-arm-a" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-arm-a-shape" d="M34 49 L24 69 L22 82"/></g>' +
+    '<g id="' + id + '-lineart-arm-b" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-arm-b-shape" d="M46 49 L56 69 L58 82"/></g>' +
+    '<g id="' + id + '-lineart-leg-a" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-leg-a-shape" d="M40 70 L29 94 L28 119"/></g>' +
+    '<g id="' + id + '-lineart-leg-b" style="transform-box:fill-box;transform-origin:50% 8%"><path id="' + id + '-lineart-leg-b-shape" d="M40 70 L51 94 L52 119"/></g>' +
     '<path id="' + id + '-lineart-foot-a-shape" d="M28 119 l-7 1"/>' +
     '<path id="' + id + '-lineart-foot-b-shape" d="M52 119 l7 1"/>' +
     '</g></svg>';
