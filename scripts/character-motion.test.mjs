@@ -230,6 +230,19 @@ test("wave and point cues require the selected arm overlay", () => {
   ], 5), /needs the right arm overlay/);
 });
 
+test("interaction duration reserves time for handshake recovery", () => {
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5, arms: { right: { image: "arm.png" } } };
+  const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5, arms: { left: { image: "arm.png" } } };
+  assert.throws(() => interactionTimeline([hare, tortoise], [
+    { type: "handshake", actor: "hare", target: "tortoise", start: 1, duration: 0.2 }
+  ], 5), /Invalid interaction timing/);
+  const timeline = interactionTimeline([hare, tortoise], [
+    { type: "handshake", actor: "hare", target: "tortoise", start: 1, duration: 0.8 }
+  ], 5);
+  assert.match(timeline, /duration:0\.62/);
+  assert.match(timeline, /duration:\.18/);
+});
+
 test("interaction cues must fit inside both characters visible windows", () => {
   const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
   const late = { id: "late", fromX: 70, toX: 70, startAt: 2, duration: 2 };
