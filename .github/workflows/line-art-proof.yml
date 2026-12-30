@@ -76,5 +76,7 @@ jobs:
             artifacts/hyper-ts-demo.mp4
             artifacts/qc-report.json
             artifacts/camera-direction-report.json
+            render-project/line-art-motion-report.json
+            render-project/experiment-manifest.json
           if-no-files-found: warn
           retention-days: 7
