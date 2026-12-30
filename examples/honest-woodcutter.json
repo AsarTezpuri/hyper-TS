@@ -53,7 +53,9 @@
       "camera": {
         "move": "slow-pan-down",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.52,
+        "focusY": 0.53
       }
     },
     {
@@ -66,7 +68,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.56,
+        "focusY": 0.56
       }
     },
     {
@@ -79,7 +83,9 @@
       "camera": {
         "move": "slow-pan-right",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.57,
+        "focusY": 0.46
       }
     },
     {
@@ -92,7 +98,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.38,
+        "focusY": 0.62
       }
     },
     {
@@ -105,7 +113,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.52,
+        "focusY": 0.58
       }
     },
     {
@@ -118,7 +128,9 @@
       "camera": {
         "move": "slow-pan-left",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.67,
+        "focusY": 0.43
       }
     },
     {
@@ -131,7 +143,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.49,
+        "focusY": 0.5
       }
     },
     {
@@ -144,7 +158,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.59,
+        "focusY": 0.48
       }
     },
     {
@@ -157,7 +173,9 @@
       "camera": {
         "move": "slow-pan-right",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.53,
+        "focusY": 0.5
       }
     },
     {
@@ -170,7 +188,9 @@
       "camera": {
         "move": "slow-zoom-out",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.57,
+        "focusY": 0.47
       }
     },
     {
@@ -183,7 +203,9 @@
       "camera": {
         "move": "slow-pan-left",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.54,
+        "focusY": 0.5
       }
     },
     {
@@ -196,7 +218,9 @@
       "camera": {
         "move": "slow-zoom-out",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.56,
+        "focusY": 0.49
       }
     },
     {
@@ -209,7 +233,9 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.53,
+        "focusY": 0.52
       }
     },
     {
@@ -222,7 +248,9 @@
       "camera": {
         "move": "slow-zoom-out",
         "speed": "slow",
-        "intensity": 1.08
+        "intensity": 1.08,
+        "focusX": 0.5,
+        "focusY": 0.5
       }
     }
   ],
