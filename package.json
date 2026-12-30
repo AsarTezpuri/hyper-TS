@@ -25,6 +25,8 @@
     "test:line-art": "node --experimental-strip-types --test scripts/line-art/renderer.test.mjs",
     "test:motion-contract": "node --test scripts/motion/contract.test.mjs",
     "test:woodcutter-order": "node --test scripts/honest-woodcutter-order.test.mjs",
-    "test:intake": "node --test scripts/validate-intake.test.mjs"
+    "test:intake": "node --test scripts/validate-intake.test.mjs",
+    "camera:validate": "node scripts/validate-camera-plan.mjs",
+    "test:camera-plan": "node --test scripts/validate-camera-plan.test.mjs"
   }
 }
