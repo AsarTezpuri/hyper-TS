@@ -10,6 +10,7 @@
     "build:project": "node scripts/build-project.mjs",
     "render": "node scripts/render.mjs",
     "qc": "node scripts/qc.mjs",
-    "audio:generate": "node scripts/generate-dialogue-audio.mjs"
+    "audio:generate": "node scripts/generate-dialogue-audio.mjs",
+    "audio:voiceover": "node scripts/generate-voice-over.mjs"
   }
 }
