@@ -43,6 +43,34 @@ export function prepareCharacters(scene, repo, assetDir) {
         throw new Error("Invalid mouth placement for " + id);
       mouth = { ...mouthFiles, x, y, width, height };
     }
+    const arms = {};
+    if (c.arms != null) {
+      for (const side of ["left", "right"]) {
+        const arm = c.arms[side];
+        if (!arm) continue;
+        if (typeof arm.image !== "string" || !arm.image) throw new Error("Character " + id + " " + side + " arm needs an image.");
+        const source = path.resolve(repo, arm.image);
+        const rel = path.relative(repo, source);
+        if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Arm asset must be inside repository: " + arm.image);
+        const ext = path.extname(source).toLowerCase();
+        if (![".png", ".webp"].includes(ext)) throw new Error("Arm overlay must be PNG or WebP: " + ext);
+        const x = Number(arm.x ?? (side === "left" ? 22 : 58));
+        const y = Number(arm.y ?? 38);
+        const width = Number(arm.width ?? 42), height = Number(arm.height ?? 38);
+        const pivotX = Number(arm.pivotX ?? (side === "left" ? 88 : 12));
+        const pivotY = Number(arm.pivotY ?? 18);
+        const rotation = Number(arm.rotation ?? 0);
+        if (![x,y,width,height,pivotX,pivotY,rotation].every(Number.isFinite) ||
+            x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 ||
+            height < 1 || height > 100 || pivotX < 0 || pivotX > 100 || pivotY < 0 || pivotY > 100 ||
+            rotation < -180 || rotation > 180) throw new Error("Invalid " + side + " arm placement for " + id);
+        const folder = path.join(assetDir, "characters");
+        mkdirSync(folder, { recursive: true });
+        const filename = id + "-arm-" + side + ext;
+        copyFileSync(source, path.join(folder, filename));
+        arms[side] = { image: "assets/characters/" + filename, x, y, width, height, pivotX, pivotY, rotation };
+      }
+    }
     const motion = c.motion || "idle";
     if (!["idle","walk","run","enter-left","enter-right","exit-left","exit-right","gesture","turn","sit","fall"].includes(motion))
       throw new Error("Unsupported motion " + motion + " for " + id);
@@ -53,7 +81,7 @@ export function prepareCharacters(scene, repo, assetDir) {
     const startAt = Number(c.startAt ?? 0), duration = Number(c.duration ?? scene.duration);
     if (!(fps >= 1 && fps <= 30) || ![x,fromX,toX,y,width,height,startAt,duration].every(Number.isFinite) || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100 || startAt < 0 || duration <= 0 || startAt + duration > Number(scene.duration) + 0.001)
       throw new Error("Invalid character timing or placement for " + id);
-    return { id, speaker: c.speaker || null, frames: copied, motion, fps, fromX, toX, y, width, height, startAt, duration, flipX: Boolean(c.flipX), mouth };
+    return { id, speaker: c.speaker || null, frames: copied, motion, fps, fromX, toX, y, width, height, startAt, duration, flipX: Boolean(c.flipX), mouth, arms };
   });
 }
 
@@ -61,7 +89,8 @@ export function characterStyles(characters) {
   return characters.map(c => {
     const base = "#" + c.id + "{position:absolute;left:0;top:" + c.y + "%;width:" + c.width + "%;height:" + c.height + "%;transform:translate(-50%,-50%);pointer-events:none}#" + c.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}";
     const mouth = c.mouth ? "#" + c.id + "-mouth{position:absolute;left:" + c.mouth.x + "%;top:" + c.mouth.y + "%;width:" + c.mouth.width + "%;height:" + c.mouth.height + "%}#" + c.id + "-mouth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}" : "";
-    return base + mouth;
+    const arms = Object.entries(c.arms || {}).map(([side, arm]) => "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);pointer-events:none}#" + c.id + "-arm-" + side + " img{width:100%;height:100%;object-fit:contain}").join("");
+    return base + mouth + arms;
   }).join("");
 }
 
@@ -69,6 +98,7 @@ export function characterMarkup(characters) {
   return characters.map(c => '<div id="' + c.id + '">' +
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
+    Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/></div>').join("") +
     '</div>').join("");
 }
 
@@ -179,6 +209,13 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
       parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 5).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"sine.out"},' + start + ');');
     } else if (type === "reach") {
       parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 7).toFixed(1) + ',y:"-=1.2vh",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+      const armSide = cue.arm === "left" ? "left" : "right";
+      if (actor.arms?.[armSide]) parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"-=24",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+    } else if (type === "wave" || type === "point") {
+      const armSide = cue.arm === "left" ? "left" : "right";
+      if (!actor.arms?.[armSide]) throw new Error("Interaction " + type + " needs the " + armSide + " arm overlay on " + actor.id + ".");
+      const delta = type === "wave" ? 28 : direction * 38;
+      parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"+=' + delta.toFixed(1) + '",duration:' + Math.min(span, 0.35).toFixed(2) + ',ease:"sine.inOut",yoyo:true,repeat:' + (type === "wave" ? 3 : 1) + '},' + start + ');');
     } else if (type === "recoil") {
       const distance = Number(cue.distance ?? 5);
       if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction recoil distance must be 1-30 for " + actor.id + ".");
