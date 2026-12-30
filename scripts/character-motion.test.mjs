@@ -322,3 +322,22 @@ test("object handoff validates both hand rigs and animates a visible flight betw
     {type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:1}
   ],[hare,tortoise],5),/before pickup/);
 });
+
+test("prop actions coordinate shoulder elbow and wrist on a fully rigged arm", () => {
+  const arm = {
+    upper: { image: "upper.png", rotation: 2 },
+    forearm: { image: "forearm.png", rotation: -3 },
+    hand: { image: "hand.png", rotation: 1 }
+  };
+  const hare = { id:"hare", fromX:20, toX:20, y:60, startAt:0, duration:5, arms:{right:arm} };
+  const objects = [{ id:"parcel", character:"hare", arm:"right", image:"parcel.png", x:70, y:55, width:16, height:16 }];
+  const timeline = objectInteractionTimeline(objects, [
+    { type:"pickup", actor:"hare", object:"parcel", start:1, duration:.8 },
+    { type:"place", actor:"hare", object:"parcel", start:2, duration:1, landX:42, landY:70 }
+  ], [hare], 5);
+  assert.match(timeline, /#hare-arm-right.*rotation:"\+=-9"/);
+  assert.match(timeline, /#hare-arm-right-forearm.*rotation:"\+=-24"/);
+  assert.match(timeline, /#hare-arm-right-hand.*rotation:"\+=12"/);
+  assert.match(timeline, /#hare-arm-right-forearm.*rotation:0/);
+  assert.match(timeline, /#hare-arm-right-hand.*rotation:0/);
+});
