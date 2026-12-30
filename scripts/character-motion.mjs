@@ -39,10 +39,9 @@ export function prepareCharacters(scene, repo, assetDir) {
       }
       const x = Number(c.mouth.x ?? 50), y = Number(c.mouth.y ?? 35);
       const width = Number(c.mouth.width ?? 18), height = Number(c.mouth.height ?? 10);
-      const mouthFps = Number(c.mouth.fps ?? 7);
-      if (![x,y,width,height,mouthFps].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100 || mouthFps < 2 || mouthFps > 12)
-        throw new Error("Invalid mouth placement or speaking rate for " + id);
-      mouth = { ...mouthFiles, x, y, width, height, fps: mouthFps };
+      if (![x,y,width,height].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100)
+        throw new Error("Invalid mouth placement for " + id);
+      mouth = { ...mouthFiles, x, y, width, height };
     }
     const motion = c.motion || "idle";
     if (!["idle","walk","run","enter-left","enter-right","exit-left","exit-right","gesture","turn","sit","fall"].includes(motion))
