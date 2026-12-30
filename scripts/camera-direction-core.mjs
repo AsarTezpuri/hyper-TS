@@ -18,7 +18,8 @@ export function inferCamera(scene) {
 export function cameraFor(scene) {
   const inferred = inferCamera(scene);
   const authored = typeof scene.camera === "object" && scene.camera ? scene.camera : {};
-  const move = authored.move || scene.cameraMove || inferred.move;
+  const requestedMove = authored.move || scene.cameraMove || inferred.move;
+  const move = requestedMove.replace(/^slow-(pan-(?:left|right|up|down))$/, "$1");
   const speed = authored.speed || inferred.speed || (/^fast-/.test(move) ? "fast" : "slow");
   const duration = Number(scene.duration);
   const allowed = new Set(["slow-zoom-in", "slow-zoom-out", "fast-zoom-in", "fast-zoom-out", "pan-left", "pan-right", "pan-up", "pan-down", "push-in", "pull-out", "static"]);
