@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gait } from "./upstream/gait.ts";
-import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtGaitDrive } from "./renderer.mjs";
+import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtGaitDrive, lineArtGaitOptions } from "./renderer.mjs";
 import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
 
 test("upstream gait solver produces stable walk, shuffle and run poses", () => {
@@ -23,7 +23,16 @@ test("line-art character markup is isolated and configurable", () => {
   assert.match(html,/id="woodcutter-lineart-arm-b"/);
   assert.match(html,/transform-origin:50% 8%/);
   assert.match(html,/left:40%/);
+  const mirrored = lineArtCharacterMarkup({id:"hero",facing:"left"});
+  assert.match(mirrored,/scaleX\(-1\)/);
   assert.throws(()=>lineArtCharacterMarkup({id:"bad id"}),/safe id/);
+});
+
+test("shared speed and stride controls tune the line-art gait solver", () => {
+  const normal = lineArtGaitOptions({ gait: "walk", speed: 1, strideLength: 1 });
+  const faster = lineArtGaitOptions({ gait: "walk", speed: 2, strideLength: 1.5 });
+  assert.equal(faster.period, normal.period / 2);
+  assert.equal(faster.stride, normal.stride * 1.5);
 });
 
 test("line-art timeline samples deterministic articulated poses within character lifetime", () => {
