@@ -77,6 +77,12 @@ test("line-art action contract validates gesture timing and emits head/body/arm 
   assert.match(timeline, /woodcutter-lineart-head/);
   assert.match(timeline, /woodcutter-lineart-body/);
   assert.match(timeline, /woodcutter-lineart-arm-b/);
+  const linear = lineArtActionTimeline(character, 5, "linear");
+  assert.match(linear, /ease:"none"/);
+  const turnLeft = lineArtActionTimeline({ id: "performer", actions: [{ type: "turn", start: 1, duration: 0.8 }] }, 4, "ease-in-out", "left");
+  assert.match(turnLeft, /scaleX:1[^}]*ease:"power2.inOut"/);
+  assert.match(turnLeft, /scaleX:-1/);
+  assert.throws(() => lineArtActionTimeline(character, 5, "bounce"), /easing/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "teleport", start: 0, duration: 1 }] }, 5), /Unsupported/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 4.5, duration: 1 }] }, 5), /Invalid timing/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "bow", start: 0, duration: 1, blendIn: 0.8, blendOut: 0.4 }] }, 5), /blend values/);
