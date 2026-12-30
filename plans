@@ -18,15 +18,22 @@ Build and verify an isolated 30-second, three-scene story-to-MP4 prototype using
 ## Checkpoints
 - [x] Repository created and isolated from TaleSmith and pawn-storage.
 - [x] HyperFrames upstream and CLI requirements inspected.
-- [ ] CLI scaffold and pinned dependency wired into the project builder.
-- [ ] Story manifest and three-scene adapter implemented.
-- [ ] Procedural backgrounds and test audio generated.
-- [ ] Animation composition implemented.
+- [x] Pinned HyperFrames CLI scaffold command and project builder implemented.
+- [x] Story manifest and three-scene adapter implemented.
+- [x] Procedural SVG/audio generation code implemented.
+- [x] Three-scene camera and text animation composition implemented.
+- [x] Render/QC scripts and GitHub Actions workflow committed.
+- [ ] CI build step completes successfully and generated assets are verified.
 - [ ] HyperFrames lint/check passes in CI.
 - [ ] Actual MP4 render succeeds in CI.
 - [ ] QC confirms duration, dimensions, codec, audio stream and non-empty output.
 - [ ] Rendered MP4 and QC report uploaded as workflow artifacts.
 - [ ] Failure handling and rerun behavior verified.
+
+## Current execution
+- Workflow run #1 is in progress.
+- No MP4 or QC result has been verified yet.
+- Progress reflects implementation files, not successful runtime completion.
 
 ## Rules
 - Pin HyperFrames CLI version; do not float to latest silently.
