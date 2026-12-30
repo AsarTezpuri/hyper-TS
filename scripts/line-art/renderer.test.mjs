@@ -33,6 +33,8 @@ test("line-art timeline samples deterministic articulated poses within character
   assert.match(timeline,/duration:0\.1000,ease:"none"/);
   assert.match(timeline,/1\.0000/);
   assert.doesNotMatch(timeline,/3\.1000/);
+  assert.throws(() => lineArtCharacterTimeline({id:"hero",gait:"fly",duration:1},4),/gait/);
+  assert.throws(() => lineArtCharacterTimeline({id:"hero",startAt:3,duration:2},4),/lifetime/);
 });
 
 
