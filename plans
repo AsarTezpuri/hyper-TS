@@ -87,6 +87,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Implement coordinated approach, face-target, reach, recoil and retreat choreography using character position and restrained body transforms.
 - [x] Add focused tests for paired approach movement, individual action cues and invalid interaction definitions; these run in the existing character-motion test gate.
 - [x] Add optional independently pivoted transparent left/right arm overlay layers with validated placement and PNG/WebP assets.
+- [x] Clip arm overlay visibility to the character's start/end lifetime so limbs cannot appear before character entry or after exit.
 - [x] Extend interaction cues with arm-driven reach, wave and point gestures; wave/point require the matching arm overlay.
 - [x] Add focused tests for arm overlay markup, visibility, pivots and wave/point/reach cue generation. (Execution still pending.)
 - [ ] Supply shoulder-aligned arm artwork for each character and visually tune pivots/gesture direction in a real MP4.
