@@ -53,9 +53,14 @@
       "camera": {
         "move": "slow-pan-down",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.52,
-        "focusY": 0.53
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "panAmount": 1,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Close-up already fills the frame; use only a restrained downward follow from the slipping hands toward the axe.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -68,9 +73,13 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.56,
-        "focusY": 0.56
+        "intensity": 1.12,
+        "focusX": 0.55,
+        "focusY": 0.56,
+        "moveDuration": 4.2,
+        "flickerStrength": 0,
+        "reason": "Wide splash composition; push toward the axe and expanding water rings.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -81,11 +90,15 @@
       "description": "The woodcutter stares in shock as his axe disappears beneath the water.",
       "image": "assets/images/img_05.png",
       "camera": {
-        "move": "slow-pan-right",
+        "move": "static",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.57,
-        "focusY": 0.46
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.38,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Tight facial close-up; hold the shocked expression without cropping the head or shoulders.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -98,9 +111,13 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.38,
-        "focusY": 0.62
+        "intensity": 1.1,
+        "focusX": 0.33,
+        "focusY": 0.64,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Wide shot with the seated woodcutter low-left; gently bring attention to his posture while retaining the pond.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -113,9 +130,13 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.52,
-        "focusY": 0.58
+        "intensity": 1.1,
+        "focusX": 0.51,
+        "focusY": 0.57,
+        "moveDuration": 5.625,
+        "flickerStrength": 0.09,
+        "reason": "Keep the golden ripple center as the focal point; add a restrained warm pulse only over the magical glow.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -126,11 +147,15 @@
       "description": "The fairy emerges from the pond and asks the woodcutter why he is sad.",
       "image": "assets/images/img_08.png",
       "camera": {
-        "move": "slow-pan-left",
+        "move": "slow-zoom-in",
         "speed": "slow",
         "intensity": 1.08,
-        "focusX": 0.67,
-        "focusY": 0.43
+        "focusX": 0.5,
+        "focusY": 0.43,
+        "moveDuration": 5.625,
+        "flickerStrength": 0.045,
+        "reason": "Wide fairy reveal; gently approach the fairy while retaining the water splash and forest framing; soft magical shimmer.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -143,9 +168,13 @@
       "camera": {
         "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.49,
-        "focusY": 0.5
+        "intensity": 1.06,
+        "focusX": 0.52,
+        "focusY": 0.52,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Two-character wide composition; use a very mild shared push so both the woodcutter's gesture and fairy remain visible.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -159,8 +188,12 @@
         "move": "slow-zoom-in",
         "speed": "slow",
         "intensity": 1.08,
-        "focusX": 0.59,
-        "focusY": 0.48
+        "focusX": 0.47,
+        "focusY": 0.48,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Medium-wide fairy and golden axe; focus on the offered axe without cutting off her wings.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -171,11 +204,15 @@
       "description": "The woodcutter raises his hand and refuses the golden axe.",
       "image": "assets/images/img_11.png",
       "camera": {
-        "move": "slow-pan-right",
+        "move": "static",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.53,
-        "focusY": 0.5
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.43,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Close-up refusal gesture; the face and raised palm already dominate the frame, so avoid extra zoom.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -186,11 +223,15 @@
       "description": "The fairy presents another axe for the woodcutter to examine.",
       "image": "assets/images/img_12.png",
       "camera": {
-        "move": "slow-zoom-out",
+        "move": "slow-zoom-in",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.57,
-        "focusY": 0.47
+        "intensity": 1.05,
+        "focusX": 0.5,
+        "focusY": 0.48,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Medium-wide presentation; a small push keeps the fairy and second axe together in frame.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -201,11 +242,15 @@
       "description": "The woodcutter answers the fairy with a clear, honest gesture.",
       "image": "assets/images/img_13.png",
       "camera": {
-        "move": "slow-pan-left",
+        "move": "static",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.54,
-        "focusY": 0.5
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.42,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Close-up answer and raised finger; hold the expression and gesture without cropping.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -216,11 +261,15 @@
       "description": "The fairy holds up the woodcutter's axe alongside the golden axe.",
       "image": "assets/images/img_14.png",
       "camera": {
-        "move": "slow-zoom-out",
+        "move": "static",
         "speed": "slow",
-        "intensity": 1.08,
-        "focusX": 0.56,
-        "focusY": 0.49
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.48,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Balanced wide tableau with both axes visible; hold the complete reveal rather than zooming into one axe.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -234,8 +283,12 @@
         "move": "slow-zoom-in",
         "speed": "slow",
         "intensity": 1.08,
-        "focusX": 0.53,
-        "focusY": 0.52
+        "focusX": 0.52,
+        "focusY": 0.51,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Wide handoff action; gently approach the meeting point of the two characters' hands and axes.",
+        "director": "ChatGPT visual director"
       }
     },
     {
@@ -248,9 +301,13 @@
       "camera": {
         "move": "slow-zoom-out",
         "speed": "slow",
-        "intensity": 1.08,
+        "intensity": 1.09,
         "focusX": 0.5,
-        "focusY": 0.5
+        "focusY": 0.54,
+        "moveDuration": 5.625,
+        "flickerStrength": 0,
+        "reason": "Wide rear-view departure; pull back to reveal more of the forest path and the woodcutter's journey home.",
+        "director": "ChatGPT visual director"
       }
     }
   ],
@@ -376,10 +433,11 @@
     ]
   },
   "cameraDirection": {
-    "engine": "gemini-2.5-flash-vision",
+    "engine": "ChatGPT image-by-image visual direction",
     "lockedSceneIds": [
       "scene-01",
       "scene-02"
-    ]
+    ],
+    "analyzedSceneCount": 14
   }
 }
