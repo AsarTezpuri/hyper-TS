@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/render.yml'
+      - '.github/workflows/line-art-proof.yml'
+      - 'README.md'
       - 'scripts/**'
       - 'scripts/line-art/**'
       - 'examples/**'
@@ -100,6 +102,10 @@ jobs:
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run camera:validate
+      - name: Validate director-led animation plan
+        env:
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: npm run animation:validate
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
@@ -111,6 +117,8 @@ jobs:
           node --test scripts/head-gaze.test.mjs
           node --test scripts/audio-mouth-analysis.test.mjs
           node --test scripts/camera-direction.test.mjs
+          npm run test:animation-direction
+          npm run test:animation-direction-adapter
       - name: Arrange shuffled story images against scene descriptions
         if: ${{ inputs.story_file == 'examples/hare-tortoise-full.json' }}
         env:
@@ -168,6 +176,8 @@ jobs:
             artifacts/intake-report.json
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
+            artifacts/animation-direction-report.json
+            render-project/animation-direction-adapter-report.json
             render-project/line-art-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn

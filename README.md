@@ -35,6 +35,49 @@ Example explicit scene override:
 
 Fast moves use a short configurable move duration and then hold their final framing; slow moves span the scene. Each render writes an auditable camera-direction report. The camera pass replaces the generated shared-world transform (not the background-only transform), so background and character layers move together while text overlays remain fixed. An integration-level unit test covers this replacement. Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
 
+## Director-led animation direction
+
+**Integration status:** The director contract, Line Art beat adapter, build integration, adapter report and CI tests are implemented on `feat/diko-director-integration`. Compatible Line Art characters receive generated pose actions; authored actions are preserved when their time windows overlap. Existing manifests remain backward-compatible.
+
+Hyper-TS uses an original, Diko-inspired adaptation of animation-directing principles: identify the audience's attention target, separate camera movement from subject movement, plan key poses and visible changes, and time anticipation, action, hold and settle beats. This is a directing/validation layer; it does not copy or install Diko's agent skills, and it does not replace Hyper-TS renderers.
+
+A scene can optionally declare an `animationDirection` plan. Each beat is scene-local and must name a real character, the camera or the environment, describe a visible key pose, and give a timing, spacing and reason. Example:
+
+```json
+{
+  "animationDirection": {
+    "attention": "The woodcutter's hand reaching after the slipping axe",
+    "cameraRelationship": "subject-led",
+    "motionLayer": "character-layer",
+    "beats": [
+      {
+        "at": 0.0, "duration": 0.7, "subject": "woodcutter",
+        "action": "anticipate",
+        "keyPose": "The hand hesitates as the axe begins to slip",
+        "spacing": "held",
+        "reason": "Give the audience time to register the loss."
+      },
+      {
+        "at": 0.7, "duration": 1.1, "subject": "woodcutter",
+        "action": "move",
+        "keyPose": "Fingers extend after the falling axe",
+        "spacing": "ease-out",
+        "reason": "The reach follows the object's actual direction."
+      }
+    ]
+  }
+}
+```
+
+Supported actions are `anticipate`, `move`, `hold`, `settle`, `react`, `reveal`, `transfer` and `follow-through`. Spacing choices are `even`, `ease-in`, `ease-out`, `ease-in-out`, `snappy` and `held`. The validator checks scene timing, subject identity, key-pose descriptions and consistency between the declared motion layer and its beats. It writes `artifacts/animation-direction-report.json`, which is included in the render artifact.
+
+**Execution boundary:** the Line Art adapter compiles `anticipate` to stop, `hold` to idle, `settle` to bow, `reveal` to rise, `transfer` to point and `follow-through` to bow. `react` selects a wave/point/explain pose from the key-pose description. `move` uses the character’s existing gait; camera and environment beats remain with their dedicated layers. Existing authored actions take precedence over overlapping generated actions. Character beats on unsupported raster/sprite engines fail clearly rather than pretending a pose was animated. The plan still does not invent missing artwork or rig a flattened image. The adapter emits `render-project/animation-direction-adapter-report.json`, retained with render artifacts. Existing scenes without an `animationDirection` block continue to build.
+
+
+## Diko art and asset methodology
+
+Hyper-TS adopts the useful Diko Image planning discipline without copying its skill files or requiring a Diko runtime: keep character identity references, scene/location plates, prop designs and shot-specific keyframes as distinct asset roles. A character reference locks identity and stable design; a scene plate locks spatial layout and lighting; a prop reference locks shape, ownership and state; a keyframe describes only the visible instant required by its shot. Use the approved reference for each role, preserve source asset names/versions, and describe only the changes required by the current shot. Do not treat a reference sheet, camera angle or temporary pose as a new character identity. Asset planning and prompt writing do not generate images by themselves; Hyper-TS still consumes supplied assets and the configured render adapters.
+
 ## Two-character interaction choreography
 
 Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:
