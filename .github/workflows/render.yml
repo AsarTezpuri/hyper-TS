@@ -96,6 +96,10 @@ jobs:
         run: node scripts/validate-intake.mjs
       - name: Validate creator intake unit tests
         run: node --test scripts/validate-intake.test.mjs
+      - name: Validate image-by-image camera plan
+        env:
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: npm run camera:validate
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
