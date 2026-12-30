@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/render.yml'
+      - '.github/workflows/line-art-proof.yml'
+      - 'README.md'
       - 'scripts/**'
       - 'scripts/line-art/**'
       - 'examples/**'
