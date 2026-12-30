@@ -15,12 +15,15 @@ const PRESETS = {
 };
 
 const safeId = (id) => /^[a-z0-9-]+$/.test(id || "");
+const EASE_IN = { linear: "none", "ease-in": "power2.in", "ease-out": "power2.out", "ease-in-out": "power2.inOut", smooth: "power2.out" };
+const EASE_OUT = { linear: "none", "ease-in": "power2.in", "ease-out": "power2.out", "ease-in-out": "power2.inOut", smooth: "power2.inOut" };
 export function normalizeLineArtActions(character, sceneDuration) {
   return normalizeTimedMotionActions(character.actions, sceneDuration, Object.keys(PRESETS));
 }
 
-export function lineArtActionTimeline(character, sceneDuration) {
+export function lineArtActionTimeline(character, sceneDuration, easing = "smooth", facing = "right") {
   if (!safeId(character.id)) throw new Error("Line-art action needs a safe character id.");
+  if (!Object.hasOwn(EASE_IN, easing) || !["left", "right"].includes(facing)) throw new Error("Invalid line-art easing or facing direction.");
   const actions = normalizeLineArtActions(character, sceneDuration);
   const id = character.id;
   const statements = [];
@@ -32,12 +35,12 @@ export function lineArtActionTimeline(character, sceneDuration) {
       if (!rotation) return;
       const target = '"#' + id + '-lineart-' + selector + '"';
       if (action.blendIn > 0) {
-        statements.push('tl.to(' + target + ',{rotation:' + rotation + ',transformOrigin:"' + origin + '",duration:' + action.blendIn.toFixed(3) + ',ease:"power2.out"},' + at + ');');
+        statements.push('tl.to(' + target + ',{rotation:' + rotation + ',transformOrigin:"' + origin + '",duration:' + action.blendIn.toFixed(3) + ',ease:"' + EASE_IN[easing] + '"},' + at + ');');
       } else {
         statements.push('tl.set(' + target + ',{rotation:' + rotation + ',transformOrigin:"' + origin + '"},' + at + ');');
       }
       if (action.blendOut > 0) {
-        statements.push('tl.to(' + target + ',{rotation:0,duration:' + action.blendOut.toFixed(3) + ',ease:"power2.inOut"},' + (action.start + action.duration - action.blendOut).toFixed(4) + ');');
+        statements.push('tl.to(' + target + ',{rotation:0,duration:' + action.blendOut.toFixed(3) + ',ease:"' + EASE_OUT[easing] + '"},' + (action.start + action.duration - action.blendOut).toFixed(4) + ');');
       } else {
         statements.push('tl.set(' + target + ',{rotation:0},' + end + ');');
       }
@@ -55,8 +58,9 @@ export function lineArtActionTimeline(character, sceneDuration) {
       statements.push('tl.to("#' + id + '-lineart-body",{scaleY:1.025,repeat:' + (action.repeat - 1) + ',yoyo:true,duration:' + (action.duration / (action.repeat * 2)).toFixed(3) + ',ease:"sine.inOut"},' + at + ');');
     }
     if (pose.facing) {
-      statements.push('tl.to("#' + id + '-lineart",{scaleX:-1,duration:' + action.duration.toFixed(3) + ',ease:"power2.inOut"},' + at + ');');
-      statements.push('tl.set("#' + id + '-lineart",{scaleX:1},' + end + ');');
+      const baseScale = facing === "left" ? -1 : 1;
+      statements.push('tl.to("#' + id + '-lineart",{scaleX:' + (-baseScale) + ',duration:' + action.duration.toFixed(3) + ',ease:"' + EASE_OUT[easing] + '"},' + at + ');');
+      statements.push('tl.set("#' + id + '-lineart",{scaleX:' + baseScale + '},' + end + ');');
     }
   }
   return statements.join("");
