@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.19.0" },
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "build:project": "node scripts/build-project.mjs",
     "camera:apply": "node scripts/apply-camera-direction.mjs",
@@ -16,6 +18,7 @@
     "voice:direct": "node scripts/analyze-voice-direction.mjs",
     "test:voice-direction": "node --test scripts/voice-direction.test.mjs",
     "test:character-motion": "node --test scripts/character-motion.test.mjs",
-    "test:camera-direction": "node --test scripts/camera-direction.test.mjs"
+    "test:camera-direction": "node --test scripts/camera-direction.test.mjs",
+    "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs"
   }
 }
