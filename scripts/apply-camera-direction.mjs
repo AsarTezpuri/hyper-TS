@@ -15,7 +15,7 @@ for (const scene of manifest.scenes) {
   const camera = cameraFor(scene);
   html = applyCameraTimeline(html, scene.id, camera);
   await writeFile(file, html);
-  report.push({ sceneId: scene.id, move: camera.move, speed: camera.speed, intensity: camera.toScale, focusX: camera.focusX, focusY: camera.focusY, transformOrigin: camera.transformOrigin, moveDuration: camera.moveDuration, sceneDuration: camera.duration });
+  report.push({ sceneId: scene.id, move: camera.move, speed: camera.speed, intensity: camera.toScale, focusX: camera.focusX, focusY: camera.focusY, transformOrigin: camera.transformOrigin, moveDuration: camera.moveDuration, flickerStrength: camera.flickerStrength, reason: scene.camera?.reason || null, sceneDuration: camera.duration });
   console.log(scene.id + ": " + camera.move + " (" + camera.speed + ", " + camera.moveDuration.toFixed(2) + "s)");
 }
 const artifacts = path.join(repo, "artifacts");
