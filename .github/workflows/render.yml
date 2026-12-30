@@ -36,7 +36,6 @@ on:
         description: "Download quality (also controls output file size)"
         required: true
         type: choice
-        default: "240p"
         options: ["240p", "480p", "720p", "1080p"]
       story_file:
         description: "Story manifest"
