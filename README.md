@@ -297,11 +297,11 @@ The target motion system separates movement from appearance. A compatible motion
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
 - [x] Validate camera direction in the 90-second Honest Woodcutter story render; sampled frames confirm scene framing and camera motion. Detailed crop/transition review remains pending.
 - [x] Tune the Honest Woodcutter opening shots: arrival zooms toward the centered woodcutter; chopping zoom anchors left toward the woodcutter, with stronger 1.16×/1.20× zooms over 3.2s/3.0s.
-- [ ] Review focal points for the remaining 14 scenes against their actual image compositions and story beats.
+- [x] Review and author subject focal points for all 16 Honest Woodcutter scenes against rendered midpoint frames and story beats; multi-subject scenes use a balanced shared focal point.
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
 ## End-to-end verification checklist
-- [ ] Verify camera pass in rendered MP4; code presence alone is not render verification.
+- [x] Verify camera pass in the rendered MP4 using its per-scene camera report and sampled frames; full transition/crop review remains pending.
 - [ ] Verify character layer frame switching, placement and motion in rendered MP4.
 - [ ] Supply aligned neutral/panic/regret (and other needed) transparent expression overlays for each character and inspect transitions in a full MP4.
 
