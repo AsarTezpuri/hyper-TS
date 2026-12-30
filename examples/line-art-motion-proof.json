@@ -58,7 +58,59 @@
           "strideLength": 1,
           "easing": "ease-in-out"
         }
-      ]
+      ],
+      "animationDirection": {
+        "attention": "The demo character's readable silhouette and changing gesture",
+        "cameraRelationship": "locked",
+        "motionLayer": "character-layer",
+        "beats": [
+          {
+            "at": 0,
+            "duration": 2,
+            "subject": "demo-character",
+            "action": "move",
+            "keyPose": "Character walks in place with alternating stride poses",
+            "spacing": "even",
+            "reason": "Establish the gait before the gesture sequence."
+          },
+          {
+            "at": 2.2,
+            "duration": 1.2,
+            "subject": "demo-character",
+            "action": "react",
+            "keyPose": "Raised arm waves while the body remains balanced",
+            "spacing": "ease-in-out",
+            "reason": "Make the greeting legible without changing the camera."
+          },
+          {
+            "at": 3.7,
+            "duration": 1,
+            "subject": "demo-character",
+            "action": "move",
+            "keyPose": "Torso and arms open into an explanatory gesture",
+            "spacing": "ease-out",
+            "reason": "Give the explanatory pose a clear arrival and readable hold."
+          },
+          {
+            "at": 5,
+            "duration": 0.9,
+            "subject": "demo-character",
+            "action": "settle",
+            "keyPose": "Upper body folds into a short bow and returns",
+            "spacing": "ease-in-out",
+            "reason": "Preserve a distinct anticipation, bow and recovery."
+          },
+          {
+            "at": 6.1,
+            "duration": 0.7,
+            "subject": "demo-character",
+            "action": "move",
+            "keyPose": "Character turns to a new facing direction",
+            "spacing": "snappy",
+            "reason": "Finish with a decisive directional change."
+          }
+        ]
+      }
     }
   ]
 }
