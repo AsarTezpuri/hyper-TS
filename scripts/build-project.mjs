@@ -106,7 +106,7 @@ async function prepareDialogues() {
 }
 const dialogueClips = await prepareDialogues();
 
-function sceneHtml(scene, imageFile, characters = []) {
+function sceneHtml(scene, imageFile, characters = [], dialogueClips = [], sceneStart = 0) {
   const motion = scene.motion || {};
   const zoomFrom = Number(motion.zoomFrom ?? 1.02);
   const zoomTo = Number(motion.zoomTo ?? 1.12);
@@ -135,7 +135,7 @@ function sceneHtml(scene, imageFile, characters = []) {
     '<div id="' + id + '-rule"></div></div></div><script>' +
     'window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});' +
     'tl.fromTo("#' + id + '-world",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
-    characterTimeline(characters) +
+    characterTimeline(characters, dialogueClips, sceneStart, duration) +
     'tl.fromTo("#' + id + '-eyebrow",{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:"power3.out"},.35);' +
     'tl.fromTo("#' + id + '-title",{opacity:0,y:42,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out"},.8);' +
     'tl.fromTo("#' + id + '-subtitle",{opacity:0,y:24},{opacity:1,y:0,duration:.9,ease:"power2.out"},1.7);' +
@@ -152,7 +152,7 @@ for (const scene of manifest.scenes) {
   }
   const imageFile = prepareSceneImage(scene);
   const characters = prepareCharacters(scene, repo, assetDir);
-  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters));
+  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters, dialogueClips, cursor));
   hosts.push('<div id="' + scene.id + '" data-composition-id="' + scene.id + '" data-composition-src="compositions/' + scene.id + '.html" data-start="' + cursor + '" data-duration="' + scene.duration + '" data-track-index="1" data-width="' + width + '" data-height="' + height + '"></div>');
   sceneRecords.push({ id: scene.id, duration: Number(scene.duration), image: scene.image || null, renderedAsset: imageFile, characters: characters.map(c => ({ id: c.id, motion: c.motion, frameCount: c.frames.length })) });
   cursor += Number(scene.duration);
