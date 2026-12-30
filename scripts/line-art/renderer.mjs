@@ -1,7 +1,7 @@
 
 import { gait } from "./upstream/gait.ts";
-import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
-import { motionPoseWeight } from "../motion/contract.mjs";
+import { lineArtActionTimeline } from "./actions.mjs";
+import { motionPoseWeight, normalizeMotionCharacter } from "../motion/contract.mjs";
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
 const num = (value) => Number(value).toFixed(2);
@@ -41,16 +41,15 @@ export function lineArtCharacterMarkup(character) {
 }
 
 export function lineArtCharacterTimeline(character, duration, fps = 12) {
-  const id = character.id;
-  const kind = character.gait || "walk";
-  const solver = gait({ kind });
+  const motion = normalizeMotionCharacter(character, duration);
+  const id = motion.id;
+  const solver = gait({ kind: motion.gait });
   const rate = Math.max(4, Math.min(24, Number(fps) || 12));
-  const startAt = Math.max(0, Number(character.startAt ?? 0));
-  const endAt = Math.min(duration, startAt + Number(character.duration ?? duration));
-  const activeDuration = Math.max(0, endAt - startAt);
+  const startAt = motion.startAt;
+  const activeDuration = Math.max(0, Math.min(duration, startAt + motion.duration) - startAt);
   if (!activeDuration) return "";
   const statements = [];
-  const actions = normalizeLineArtActions(character, duration);
+  const actions = motion.actions;
   for (let i = 0; i <= Math.ceil(activeDuration * rate); i++) {
     const local = Math.min(activeDuration, i / rate);
     const absoluteTime = startAt + local;
