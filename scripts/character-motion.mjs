@@ -244,7 +244,7 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
   const activeMarker = new Map(objects.map(object => [object.id, object.id]));
   const activeArm = new Map(objects.map(object => [object.id, object.arm]));
   const held = new Set();
-  const ordered = interactions.filter(cue => ["pickup","release","handoff"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
+  const ordered = interactions.filter(cue => ["pickup","release","handoff","throw"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
   for (const cue of ordered) {
     const object = byObject.get(cue.object);
     if (!object) throw new Error("Object interaction references unknown object: " + cue.object);
@@ -274,16 +274,18 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
       const fromY = Number(cue.fromY ?? actor.y ?? 55), toY = Number(cue.toY ?? target.y ?? 55);
       if (![fromX,toX,fromY,toY].every(Number.isFinite) || [fromX,toX,fromY,toY].some(v => v < 0 || v > 100)) throw new Error("Object handoff coordinates must be percentages from 0 to 100.");
       const receiverId = object.id + "-handoff-" + target.id + "-" + targetSide;
-      const midY = Math.max(0, Math.min(100, Math.min(fromY,toY) - Number(cue.arc ?? 8)));
+      const isThrow = cue.type === "throw";
+      const midY = Math.max(0, Math.min(100, Math.min(fromY,toY) - Number(cue.arc ?? (isThrow ? 18 : 8))));
+      const spin = isThrow ? 180 : 12;
       parts.push('tl.set("#' + object.id + '-flight",{left:"' + fromX.toFixed(2) + '%",top:"' + fromY.toFixed(2) + '%",opacity:1,scale:.9},' + start + ');');
       parts.push('tl.to("#' + markerId + '",{opacity:0,duration:.12,ease:"sine.out"},' + start + ');');
-      parts.push('tl.to("#' + object.id + '-flight",{left:"' + ((fromX+toX)/2).toFixed(2) + '%",top:"' + midY.toFixed(2) + '%",rotation:12,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
-      parts.push('tl.to("#' + object.id + '-flight",{left:"' + toX.toFixed(2) + '%",top:"' + toY.toFixed(2) + '%",rotation:0,scale:1,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + (start+duration/2).toFixed(2) + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + ((fromX+toX)/2).toFixed(2) + '%",top:"' + midY.toFixed(2) + '%",rotation:' + spin + ',duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + toX.toFixed(2) + '%",top:"' + toY.toFixed(2) + '%",rotation:' + (isThrow ? 360 : 0) + ',scale:1,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + (start+duration/2).toFixed(2) + ');');
       parts.push('tl.set("#' + object.id + '-flight",{opacity:0},' + (start+duration) + ');tl.set("#' + receiverId + '",{opacity:1,scale:1},' + (start+duration) + ');');
       owner.set(object.id,target.id); activeMarker.set(object.id,receiverId); activeArm.set(object.id,targetSide); held.add(object.id);
     }
     parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:"-=10",duration:.22,ease:"sine.out"},' + start + ');');
-    if (cue.type === "handoff") parts.push('tl.to("#' + cue.target + '-arm-' + (cue.targetArm === "left" ? "left" : "right") + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22) + ');');
+    if (cue.type === "handoff" || cue.type === "throw") parts.push('tl.to("#' + cue.target + '-arm-' + (cue.targetArm === "left" ? "left" : "right") + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22) + ');');
   }
   return parts.join("");
 }
