@@ -230,6 +230,20 @@ test("wave and point cues require the selected arm overlay", () => {
   ], 5), /needs the right arm overlay/);
 });
 
+test("interaction cues must fit inside both characters visible windows", () => {
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
+  const late = { id: "late", fromX: 70, toX: 70, startAt: 2, duration: 2 };
+  assert.throws(() => interactionTimeline([hare, late], [
+    { type: "approach", actor: "hare", target: "late", start: 1, duration: 0.8 }
+  ], 5), /visible windows/);
+  assert.throws(() => interactionTimeline([hare, late], [
+    { type: "approach", actor: "hare", target: "late", start: 3, duration: 1.2 }
+  ], 5), /visible windows/);
+  assert.doesNotThrow(() => interactionTimeline([hare, late], [
+    { type: "approach", actor: "hare", target: "late", start: 2.2, duration: 0.8 }
+  ], 5));
+});
+
 test("interaction cues reject unknown characters, unsupported actions and invalid timing", () => {
   const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
   const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5 };
