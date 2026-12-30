@@ -34,7 +34,7 @@ if (!(width > 0 && height > 0 && fps > 0 && totalDuration > 0)) {
 }
 const out = path.join(repo, "render-project");
 rmSync(out, { recursive: true, force: true });
-execFileSync("npx", ["--yes", "hyperframes@0.10.82", "init", out, "--skip-skills", "--non-interactive", "--resolution", "landscape"], { cwd: repo, stdio: "inherit" });
+execFileSync("npx", ["--yes", "hyperframes@0.10.82", "init", out, "--skip-skills", "--non-interactive", "--resolution", width > height ? "landscape" : "portrait"], { cwd: repo, stdio: "inherit" });
 
 const assetDir = path.join(out, "assets");
 const compositionDir = path.join(out, "compositions");
