@@ -46,8 +46,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Validate voice-direction unit tests
-        run: node --test scripts/voice-direction.test.mjs
+      - name: Validate voice-direction and character-motion unit tests
+        run: |
+          node --test scripts/voice-direction.test.mjs
+          node --test scripts/character-motion.test.mjs
       - name: Arrange shuffled story images against scene descriptions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -86,6 +88,7 @@ jobs:
             artifacts/hyper-ts-demo.mp4
             artifacts/qc-report.json
             artifacts/voice-direction-report.json
+            artifacts/camera-direction-report.json
             assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
