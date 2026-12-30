@@ -1,0 +1,40 @@
+# Hyper-TS Approved Plan
+
+Last updated: 2026-12-30
+
+## Objective
+Build and verify an isolated 30-second, three-scene story-to-MP4 prototype using the open-source HyperFrames CLI. This is a test lab, not a TaleSmith production integration.
+
+## Approved pipeline
+1. Structured story manifest (story.json).
+2. Scene planner / project builder.
+3. Procedural test asset generation (SVG backgrounds and a generated audio bed).
+4. HyperFrames HTML composition with deterministic camera and text animation.
+5. HyperFrames lint and composition checks.
+6. Local MP4 render through HyperFrames + FFmpeg.
+7. FFprobe-based output inspection and machine-readable QC report.
+8. GitHub Actions workflow to repeat the full test and retain output artifacts.
+
+## Checkpoints
+- [x] Repository created and isolated from TaleSmith and pawn-storage.
+- [x] HyperFrames upstream and CLI requirements inspected.
+- [ ] CLI scaffold and pinned dependency wired into the project builder.
+- [ ] Story manifest and three-scene adapter implemented.
+- [ ] Procedural backgrounds and test audio generated.
+- [ ] Animation composition implemented.
+- [ ] HyperFrames lint/check passes in CI.
+- [ ] Actual MP4 render succeeds in CI.
+- [ ] QC confirms duration, dimensions, codec, audio stream and non-empty output.
+- [ ] Rendered MP4 and QC report uploaded as workflow artifacts.
+- [ ] Failure handling and rerun behavior verified.
+
+## Rules
+- Pin HyperFrames CLI version; do not float to latest silently.
+- Do not copy the HyperFrames monorepo into this project; consume the published CLI.
+- No HeyGen Studio account, credits, AI-generation APIs, paid services, or secrets for the deterministic smoke test.
+- Procedural test visuals/audio are placeholders, not production artwork or narration.
+- Do not claim a successful render until a real MP4 is produced and inspected.
+- Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or the upstream HyperFrames fork.
+
+## Completion definition
+The prototype is complete only when the automated workflow produces a playable MP4 of the declared duration and QC passes against the actual file.
