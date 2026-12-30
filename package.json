@@ -27,6 +27,8 @@
     "test:woodcutter-order": "node --test scripts/honest-woodcutter-order.test.mjs",
     "test:intake": "node --test scripts/validate-intake.test.mjs",
     "camera:validate": "node scripts/validate-camera-plan.mjs",
-    "test:camera-plan": "node --test scripts/validate-camera-plan.test.mjs"
+    "test:camera-plan": "node --test scripts/validate-camera-plan.test.mjs",
+    "animation:validate": "node scripts/animation-direction.mjs",
+    "test:animation-direction": "node --test scripts/animation-direction.test.mjs"
   }
 }
