@@ -16,27 +16,32 @@ on:
         description: "Choose the visual art style"
         required: true
         type: choice
-        options: ["Ghibli", "Anime", "Noir", "Comic", "Vintage"]
+        default: "-- Select --"
+        options: ["-- Select --", "Ghibli", "Anime", "Noir", "Comic", "Vintage"]
       resolution:
         description: "Video aspect ratio"
         required: true
         type: choice
-        options: ["9:16", "16:9"]
+        default: "-- Select --"
+        options: ["-- Select --", "9:16", "16:9"]
       platform:
         description: "Publishing platform / safe-zone profile"
         required: true
         type: choice
-        options: ["Reels", "Shorts", "YouTube"]
+        default: "-- Select --"
+        options: ["-- Select --", "Reels", "Shorts", "YouTube"]
       video_type:
         description: "Visual production type"
         required: true
         type: choice
-        options: ["image-based", "motion-based"]
+        default: "-- Select --"
+        options: ["-- Select --", "image-based", "motion-based"]
       download_quality:
         description: "Download quality (also controls output file size)"
         required: true
         type: choice
-        options: ["240p", "480p", "720p", "1080p"]
+        default: "-- Select --"
+        options: ["-- Select --", "240p", "480p", "720p", "1080p"]
       story_file:
         description: "Story manifest"
         required: true
