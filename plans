@@ -75,6 +75,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add dialogue-emotion-driven body-language beats for the active speaker, scaled by voice-direction intensity and reset at dialogue end.
 - [x] Carry autoDirection emotion/intensity metadata from the analyzed story manifest into the built character dialogue timeline.
 - [x] Add tests for panic/regret acting beats and unrelated-speaker isolation. (Execution still pending.)
+- [x] Add dialogue-aware listener reactions for non-speaking characters, clipped to scene and character visibility.
+- [x] Orient listener body subtly toward the active speaker using their relative on-screen positions; urgent dialogue gets a slightly stronger attentive reaction.
+- [x] Add tests for listener/speaker isolation and reaction timing. (Execution still pending.)
+- [ ] Add separate head/eye gaze assets or rig controls; current listener orientation is a restrained whole-character body turn, not independent eye tracking.
 - [ ] Interaction phase 3: authored hand gestures, two-character choreography, physical contact and object interaction.
 
 ## Pending end-to-end verification
