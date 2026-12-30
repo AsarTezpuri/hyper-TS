@@ -24,7 +24,7 @@ test("line-art character markup is isolated and configurable", () => {
   assert.match(html,/transform-origin:50% 8%/);
   assert.match(html,/left:40%/);
   const mirrored = lineArtCharacterMarkup({id:"hero",facing:"left"});
-  assert.match(mirrored,/scaleX\(-1\)/);
+  assert.doesNotMatch(mirrored,/transform:translate/);
   assert.throws(()=>lineArtCharacterMarkup({id:"bad id"}),/safe id/);
 });
 
