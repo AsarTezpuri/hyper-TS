@@ -24,6 +24,8 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 ## Camera direction
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
 - [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.
+- [x] Fast camera moves complete in a short configurable move duration, then hold the resulting frame for the remainder of the scene.
+- [x] Emit an auditable per-scene camera-direction report as a render artifact.
 - [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
 - [ ] Validate camera direction on a full story render; inspect framing, crop safety and transition continuity.
@@ -45,6 +47,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [ ] Listen to emotion/style/expression results and tune prompts.
 - [ ] Approve final voice quality and character casting.
 - [ ] Run Voice-over Studio with a real dialogue and verify downloaded WAV by listening.
+- [x] Add character overlay layers with transparent image or ordered frame-sequence assets.
+- [x] Add frame-sequence playback with configurable FPS and scene-timed placement.
+- [x] Add character movement presets: idle, walk, run, enter/exit left/right, gesture, turn, sit and fall.
+- [ ] Supply/prepare actual multi-pose character frame assets and verify natural walk/run cycles in a rendered story.
 - [ ] Character motion phase 1: walking, running, turning/looking, sitting/standing/falling and hand gestures.
 - [ ] Speaking phase 2: audio-aligned lip-sync, mouth shapes, facial expressions and correct active-speaker animation.
 - [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
@@ -55,6 +61,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Render dedicated two-character voice-test project and verify its QC artifact.
 - [ ] Verify scene image ingestion and audio/video sync on a complete story render.
 - [ ] Verify camera pass in rendered MP4; code presence alone is not render verification.
+- [ ] Verify character layer frame switching, placement and motion in rendered MP4.
 
 ## API
 - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
