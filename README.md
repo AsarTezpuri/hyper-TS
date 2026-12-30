@@ -74,6 +74,10 @@ Set optional audio timing values in the story manifest: `audio.timing.sameSpeake
 
 Set a baseline `style` per speaker under `audio.speakers`. Automatic story direction supplies each dialogue's style by default. To force a creator-authored per-line style, set `styleMode: "manual"` alongside `style`; use `expressionMode: "manual"` to force a specific expression cue. These are natural-language delivery instructions for sustained emotion, tone, pace and prosody. Optional per-dialogue `expression` accepts one supported inline vocal cue (`<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<giggle>`, `<breath>`, `<cough>`, `<yawn>`, `<short pause>`, `<long pause>`). Expression cues are sent separately from the exact spoken transcript.
 
+## Dialogue-driven body language
+
+Generated per-line `autoDirection.emotion` and `intensity` metadata is carried into the character timeline. For the active speaker only, supported emotion families trigger restrained full-body acting beats: surprise/fear/panic produce a brief recoil and lift; confidence/amusement/joy produce a light upright bounce; regret/sadness produce a softened, lowered pose; anger/determination produce a firmer lean; curiosity/scepticism produce a small questioning tilt. Intensity scales the movement, and each beat returns to a neutral transform at the dialogue boundary. Neutral or unrecognised emotions do not invent a gesture. This is a procedural acting layer, not skeletal animation; natural hand gestures, contact, object handling and coordinated two-character choreography still need authored multi-pose assets and interaction timing.
+
 ## Emotion-matched character expressions
 
 A character may optionally provide transparent, full-character expression overlays keyed by the emotion labels returned by the Story-Aware Voice Director. Example scene character fragment:
