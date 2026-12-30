@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const manifest = JSON.parse(await readFile(path.join(repo, "story.json"), "utf8"));
+const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_FILE || "story.json"), "utf8"));
 const { width, height, fps } = manifest.project;
 if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
   throw new Error("story.json must contain at least one scene.");

@@ -38,8 +38,11 @@ jobs:
       - name: Generate character dialogue with Gemini TTS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_FILE: examples/gemini-voice-test.json
         run: npm run audio:generate
       - name: Build project
+        env:
+          STORY_FILE: examples/gemini-voice-test.json
         run: npm run build:project
       - name: Stage standalone soundtrack
         run: |

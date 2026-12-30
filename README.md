@@ -10,7 +10,7 @@ Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. 
 2. In GitHub, open this repo's **Settings → Secrets and variables → Actions → New repository secret**.
 3. Set the secret name to `GEMINI_API_KEY` and paste the key as its value. Never put the key in source code or story.json.
 4. Add dialogue entries to `story.json`; see `examples/story-with-dialogue.json`.
-5. Run **Actions → HyperFrames smoke test**. The workflow generates dialogue WAVs, builds the project, renders MP4, runs QC and uploads artifacts.
+5. Run **Actions → HyperFrames smoke test**. The current workflow uses `examples/gemini-voice-test.json` to generate two character samples, build the project, render an MP4, run QC and upload artifacts.
 
 Local usage (Node 22.19+, FFmpeg and FFprobe required):
 
@@ -22,7 +22,7 @@ npm run render
 npm run qc
 ```
 
-The generator makes one API request per line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed.
+The generator uses the Gemini Developer API REST endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, authenticates with the `x-goog-api-key` header, and makes one API request per dialogue line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed. Set `STORY_FILE` to select a different story manifest for both audio generation and project building.
 
 ## Manifest contract
 

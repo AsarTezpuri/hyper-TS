@@ -6,7 +6,7 @@ Last updated: 2026-12-30
 Standalone image-to-motion MP4 engine with timed character dialogue. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
 
 ## Implemented in source
-- [x] Gemini 3.8 Flash TTS REST integration through the AI Studio Gemini API endpoint.
+- [x] Gemini 3.8 Flash TTS integration through the Gemini Developer API `generateContent` endpoint (corrected; Interactions API is not supported by this model).
 - [x] API key read from GEMINI_API_KEY; never stored in source.
 - [x] Per-line character voice assignment and speech-style metadata.
 - [x] Verbatim dialogue text; no narrator track.
@@ -15,17 +15,17 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 
 ## Pending verification
 - [ ] Add GEMINI_API_KEY to GitHub Actions repository secrets.
-- [ ] Generate real dialogue WAVs with the user's key.
-- [ ] Render a project with multiple character dialogue clips.
+- [ ] Generate real dialogue WAVs with the user's key using the dedicated two-character voice-test manifest.
+- [ ] Render the dedicated two-character voice-test project with generated dialogue clips.
 - [ ] Listen to the final voice quality and approve the character casting.
 - [ ] Verify scene image ingestion and audio/video sync.
 - [ ] Verify final MP4 and QC artifact from Actions.
 - [ ] Character body motion, lip-sync, facial expression and gestures remain separate future work.
 
 ## API
-- Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions
+- Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
 - Model: gemini-3.8-flash-tts
-- API version: v1beta
+- API version: v1beta; method: generateContent
 - Output: WAV, 24 kHz, mono, 16-bit PCM
 - Secret: GEMINI_API_KEY
 - Example voices: Hare=Puck; Tortoise=Charon (configurable).

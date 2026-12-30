@@ -1,0 +1,54 @@
+{
+  "project": {
+    "title": "Gemini Character Voice Test",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "voice-test-hare",
+      "duration": 8,
+      "eyebrow": "GEMINI TTS VOICE TEST",
+      "title": "Hare",
+      "subtitle": "A lively, confident character voice.",
+      "startColor": "#38251b",
+      "endColor": "#a75e32",
+      "accent": "#ffd28a",
+      "camera": "left"
+    },
+    {
+      "id": "voice-test-tortoise",
+      "duration": 8,
+      "eyebrow": "GEMINI TTS VOICE TEST",
+      "title": "Tortoise",
+      "subtitle": "A calm, measured character voice.",
+      "startColor": "#17372d",
+      "endColor": "#54876a",
+      "accent": "#d5e9a8",
+      "camera": "right"
+    }
+  ],
+  "audio": {
+    "speakers": {
+      "Hare": "Puck",
+      "Tortoise": "Charon"
+    },
+    "dialogues": [
+      {
+        "id": "voice-hare-sample",
+        "speaker": "Hare",
+        "text": "I'm the fastest animal around! Nobody can beat me!",
+        "start": 1,
+        "style": "Young male character, energetic, playful confidence, lively pace, clear natural American English."
+      },
+      {
+        "id": "voice-tortoise-sample",
+        "speaker": "Tortoise",
+        "text": "Perhaps we should have a race. Slow and steady wins the race.",
+        "start": 9,
+        "style": "Warm male character, calm, patient, grounded, measured pace, clear natural English."
+      }
+    ]
+  }
+}
