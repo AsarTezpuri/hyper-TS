@@ -85,7 +85,7 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
     samplePath("arm-a", pathFor([[34,49],[24,69],[22 + armSwing,82]]));
     samplePath("arm-b", pathFor([[46,49],[56,69],[58 - armSwing,82]]));
   }
-  return statements.join("") + lineArtActionTimeline(character, duration);
+  return statements.join("") + lineArtActionTimeline(character, duration, motion.easing, motion.facing);
 }
 
 export function lineArtStyles() {
