@@ -70,7 +70,7 @@ export function normalizeMotionCharacter(character, sceneDuration) {
     throw new Error("Unsupported motion gait: " + gait + ".");
   }
   const startAt = Number(character.startAt ?? 0);
-  const duration = Number(character.duration ?? sceneDuration);
+  const duration = Number(character.duration ?? (Number(sceneDuration) - startAt));
   if (!finite(startAt) || !finite(duration) || startAt < 0 || duration <= 0 ||
       startAt + duration > Number(sceneDuration) + 0.001) {
     throw new Error("Invalid motion character lifetime.");
