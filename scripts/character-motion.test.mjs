@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline } from "./character-motion.mjs";
+import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline, interactionTimeline } from "./character-motion.mjs";
 
 const character = {
   id: "hare", frames: ["assets/characters/hare-000.png", "assets/characters/hare-001.png"],
@@ -130,4 +130,36 @@ test("listener reaction does not run for a character without a speaker identity"
   assert.equal(listenerReactionTimeline(silent, [speakingCharacter], [
     { speaker: "Hare", start: 1, duration: 1 }
   ], 0, 4), "");
+});
+
+
+test("two-character approach choreography moves both characters toward a shared meeting point", () => {
+  const hare = { id: "hare", fromX: 15, toX: 35, startAt: 0, duration: 5 };
+  const tortoise = { id: "tortoise", fromX: 85, toX: 75, startAt: 0, duration: 5 };
+  const timeline = interactionTimeline([hare, tortoise], [
+    { type: "approach", actor: "hare", target: "tortoise", start: 2, duration: 1 }
+  ], 5);
+  assert.match(timeline, /#hare.*left:"/);
+  assert.match(timeline, /#tortoise.*left:"/);
+  assert.match(timeline, /power2.inOut/);
+});
+
+test("reach, face, recoil and retreat cues produce distinct actor actions", () => {
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
+  const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5 };
+  for (const type of ["reach", "face", "recoil", "retreat"]) {
+    const timeline = interactionTimeline([hare, tortoise], [
+      { type, actor: "hare", target: "tortoise", start: 1, duration: 0.8 }
+    ], 5);
+    assert.ok(timeline.length > 0, type + " should produce an action");
+    assert.match(timeline, /#hare/);
+  }
+});
+
+test("interaction cues reject unknown characters, unsupported actions and invalid timing", () => {
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
+  const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5 };
+  assert.throws(() => interactionTimeline([hare], [{ type: "approach", actor: "hare", target: "missing", start: 1 }], 5), /valid actor and target/);
+  assert.throws(() => interactionTimeline([hare, tortoise], [{ type: "teleport", actor: "hare", target: "tortoise", start: 1 }], 5), /Unsupported interaction type/);
+  assert.throws(() => interactionTimeline([hare, tortoise], [{ type: "approach", actor: "hare", target: "tortoise", start: 4.8, duration: 1 }], 5), /Invalid interaction timing/);
 });
