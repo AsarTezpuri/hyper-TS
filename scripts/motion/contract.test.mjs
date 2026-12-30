@@ -43,6 +43,8 @@ test("character motion contract validates lifetime, gait and actions", () => {
   assert.equal(motion.id, "hero");
   assert.equal(motion.gait, "run");
   assert.equal(motion.actions.length, 1);
+  const remaining = normalizeMotionCharacter({ id: "later", startAt: 1 }, 4);
+  assert.equal(remaining.duration, 3);
   assert.throws(() => normalizeMotionCharacter({ id: "bad id" }, 4), /safe id/);
   assert.throws(() => normalizeMotionCharacter({ id: "hero", gait: "fly" }, 4), /gait/);
   assert.throws(() => normalizeMotionCharacter({ id: "hero", startAt: 3, duration: 2 }, 4), /lifetime/);
