@@ -1,5 +1,6 @@
 
 import { gait } from "./upstream/gait.ts";
+import { lineArtActionTimeline } from "./actions.mjs";
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
 const num = (value) => Number(value).toFixed(2);
@@ -17,8 +18,8 @@ export function lineArtCharacterMarkup(character) {
   if (![width, scale, left, top].every(Number.isFinite) || width <= 0 || scale <= 0) throw new Error("Invalid line-art character dimensions.");
   return '<svg id="' + id + '-lineart" viewBox="0 0 100 150" aria-label="Animated line-art character" style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + Number(character.width ?? 16) + '%;height:' + Number(character.height ?? 48) + '%;overflow:visible;transform:translate(-50%,-50%) scale(' + scale + ');">' +
     '<g fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M40 43 Q28 51 31 70 L49 70 Q52 51 40 43Z" fill="' + fill + '"/>' +
-    '<circle cx="40" cy="29" r="12" fill="' + fill + '"/>' +
+    '<path id="' + id + '-lineart-body" d="M40 43 Q28 51 31 70 L49 70 Q52 51 40 43Z" fill="' + fill + '"/>' +
+    '<circle id="' + id + '-lineart-head" cx="40" cy="29" r="12" fill="' + fill + '"/>' +
     '<path id="' + id + '-lineart-arm-a" d="M34 49 L24 69 L22 82"/>' +
     '<path id="' + id + '-lineart-arm-b" d="M46 49 L56 69 L58 82"/>' +
     '<path id="' + id + '-lineart-leg-a" d="M40 70 L29 94 L28 119"/>' +
@@ -33,7 +34,6 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
   const kind = character.gait || "walk";
   const solver = gait({ kind });
   const rate = Math.max(4, Math.min(24, Number(fps) || 12));
-  const count = Math.max(2, Math.ceil(duration * rate));
   const startAt = Math.max(0, Number(character.startAt ?? 0));
   const endAt = Math.min(duration, startAt + Number(character.duration ?? duration));
   const activeDuration = Math.max(0, endAt - startAt);
@@ -56,7 +56,7 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
     statements.push('tl.set("#' + id + '-lineart-arm-a",{attr:{d:' + JSON.stringify(pathFor([[34,49],[24,69],[22 + armSwing,82]])) + '}},' + at.toFixed(4) + ');');
     statements.push('tl.set("#' + id + '-lineart-arm-b",{attr:{d:' + JSON.stringify(pathFor([[46,49],[56,69],[58 - armSwing,82]])) + '}},' + at.toFixed(4) + ');');
   }
-  return statements.join("");
+  return statements.join("") + lineArtActionTimeline(character, duration);
 }
 
 export function lineArtStyles() {
