@@ -91,7 +91,9 @@ export async function applyCharacterExpressions({ repo = process.cwd(), storyFil
         if (depth === 0) { characterEnd = match.index; break; }
       }
       if (characterEnd < 0) throw new Error("Unclosed character layer " + character.id + ".");
-      html = html.slice(0, characterEnd) + markup + html.slice(characterEnd);
+      const mouthStart = html.indexOf('<div id="' + character.id + '-mouth"', characterStart);
+      const overlayPosition = mouthStart >= 0 && mouthStart < characterEnd ? mouthStart : characterEnd;
+      html = html.slice(0, overlayPosition) + markup + html.slice(overlayPosition);
       html = html.replace("</style>", style + "</style>");
       const timelineMarker = 'window.__timelines["' + scene.id + '"]=tl;';
       if (!html.includes(timelineMarker)) throw new Error("Could not locate scene timeline in " + scene.id + ".");
