@@ -146,6 +146,7 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-world{position:absolute;inset:0;overflow:hidden;transform-origin:center center}' +
     '#' + id + '-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:center center}' +
     '#' + id + '-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.04) 85%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 60%)}' +
+    '#' + id + '-atmosphere{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 52% 58%,rgba(255,218,145,.32),transparent 68%)}' +
     '#' + id + '-copy{position:absolute;left:' + safeZone.left + '%;top:' + safeZone.top + '%;width:' + (100 - safeZone.left - safeZone.right) + '%;height:' + (100 - safeZone.top - safeZone.bottom) + '%;display:flex;flex-direction:column;justify-content:center}' +
     '#' + id + '-eyebrow{color:' + accent + ';font-size:' + eyebrowSize + 'px;letter-spacing:' + eyebrowTracking + 'px;font-weight:700;margin-bottom:' + Math.max(6, 28 * typeScale) + 'px}' +
     '#' + id + '-title{font-size:' + titleSize + 'px;line-height:1.04;font-weight:800;letter-spacing:' + titleTracking + 'px;margin:0 0 ' + titleGap + 'px}' +
@@ -153,7 +154,7 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-rule{width:' + ruleWidth + 'px;height:' + ruleHeight + 'px;background:' + accent + ';margin-top:' + ruleGap + 'px;transform-origin:left center}' +
     characterStyles(characters) + lineArtStyles() + sceneObjectStyles(objects) + sceneObjectFlightStyles(objects) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters, objects) + lineArtCharacters.map(lineArtCharacterMarkup).join('') + sceneObjectFlightMarkup(objects) + '</div>' +
+    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div><div id="' + id + '-atmosphere"></div>' + characterMarkup(characters, objects) + lineArtCharacters.map(lineArtCharacterMarkup).join('') + sceneObjectFlightMarkup(objects) + '</div>' +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
