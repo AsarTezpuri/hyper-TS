@@ -270,7 +270,8 @@ test("scene object pickup and release cues require the owning character hand", (
   const characters = [{ id:"hare", startAt:0, duration:5, arms:{right:{hand:{}}} }];
   assert.match(sceneObjectStyles(objects), /opacity:0/);
   assert.match(sceneObjectMarkup(objects)[0].marker, /hare-carrot/);
-  const nested = characterMarkup([{id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}}], objects);\n  assert.match(nested, /arm-right-hand.*hare-carrot/);
+  const nested = characterMarkup([{id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}}], objects);
+  assert.match(nested, /arm-right-hand.*hare-carrot/);
   const timeline = objectInteractionTimeline(objects, [
     {type:"pickup",actor:"hare",object:"hare-carrot",start:1,duration:.8},
     {type:"release",actor:"hare",object:"hare-carrot",start:3,duration:.8}
