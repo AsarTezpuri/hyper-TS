@@ -39,6 +39,7 @@ test("legacy manifests without continuity metadata remain valid", () => {
 test("rejects a link that skips the immediately preceding scene", () => {
   const manifest = structuredClone(base);
   manifest.scenes.unshift({ id: "scene-00", duration: 2 });
+  manifest.scenes[2].continuity.fromScene = "scene-00";
   assert.throws(() => validateShotContinuity(manifest), /immediately preceding scene/);
 });
 
