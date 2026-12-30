@@ -29,7 +29,7 @@ for (let offset = 0; offset < targets.length; offset += 3) {
       "Set focusX/focusY to the visual focal subject in normalized 0..1 coordinates. Avoid placing faces, hands, axes or story-critical objects outside the frame. Avoid arbitrary alternating moves.",
       "Intensity must be between 1.00 and 1.16. Use 1.00-1.04 for close-ups or delicate detail, 1.05-1.10 for medium shots, and at most 1.16 for wide shots needing emphasis. Prefer slow moves; use fast only for a clearly sudden impact or reveal. Use moveDuration between 0.7 and the scene duration.",
       "Flicker is a separate subtle atmospheric light pulse, not camera shake. Set flickerStrength between 0 and 0.12 and only above zero if the image visibly contains magical glow, fire, sparks or shimmering light. Never flicker faces or the whole image for ordinary scenes. Use 0 for normal scenes.",
-      "Return only valid JSON with shape {"scenes":[{"sceneId":"...","move":"...","speed":"slow|fast","intensity":1.06,"focusX":0.5,"focusY":0.5,"moveDuration":5.6,"flickerStrength":0.0,"flickerColor":"#f5c76b","reason":"short visual explanation"}]}. No markdown.",
+      "Return only valid JSON with shape {"scenes":[{"sceneId":"...","move":"...","speed":"slow|fast","intensity":1.06,"focusX":0.5,"focusY":0.5,"moveDuration":5.6,"panAmount":2.4,"flickerStrength":0.0,"flickerColor":"#f5c76b","reason":"short visual explanation"}]}. No markdown.",
       "Only use these moves: " + [...allowedMoves].join(", "),
       "SCENES: " + JSON.stringify(batch.map(s => ({sceneId:s.id,duration:Number(s.duration),title:s.title||"",description:s.description||s.visualDescription||s.subtitle||""})))
     ].join("\n")
@@ -64,14 +64,14 @@ for (const scene of targets) {
   if (!result) throw new Error("AI camera director omitted scene " + scene.id);
   if (!allowedMoves.has(result.move) || !["slow","fast"].includes(result.speed)) throw new Error("AI camera director returned an unsupported move for " + scene.id);
   const intensity = Number(result.intensity), focusX = Number(result.focusX), focusY = Number(result.focusY);
-  const moveDuration = Number(result.moveDuration), flickerStrength = Number(result.flickerStrength ?? 0);
+  const moveDuration = Number(result.moveDuration), panAmount = Number(result.panAmount ?? 2.4), flickerStrength = Number(result.flickerStrength ?? 0);
   if (!(intensity >= 1 && intensity <= 1.16) || !(focusX >= 0 && focusX <= 1) || !(focusY >= 0 && focusY <= 1) ||
-      !(moveDuration > 0 && moveDuration <= Number(scene.duration)) || !(flickerStrength >= 0 && flickerStrength <= 0.12)) {
+      !(moveDuration > 0 && moveDuration <= Number(scene.duration)) || !(panAmount >= 0 && panAmount <= 3.5) || !(flickerStrength >= 0 && flickerStrength <= 0.12)) {
     throw new Error("AI camera director returned out-of-range values for " + scene.id);
   }
   scene.camera = {
     ...(scene.camera || {}),
-    move: result.move, speed: result.speed, intensity, focusX, focusY, moveDuration,
+    move: result.move, speed: result.speed, intensity, focusX, focusY, moveDuration, panAmount,
     flickerStrength, flickerColor: /^#[0-9a-f]{6}$/i.test(result.flickerColor || "") ? result.flickerColor : (scene.accent || "#f5c76b"),
     director: "gemini-2.5-flash", reason: String(result.reason || "").slice(0,240)
   };
