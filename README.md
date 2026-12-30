@@ -143,7 +143,15 @@ The `reach` cue animates the selected arm (right by default) when that overlay e
   }
 }
 ```
-Both segment images must be transparent and aligned: the forearm's local origin and pivot must meet the elbow in the upper-arm layer. Legacy `arms.right.image` single-layer definitions remain supported. These procedural rotations still do not guarantee exact hand-to-object contact or grip; those actions need authored pose/contact artwork and visual review.
+Both segment images must be transparent and aligned: the forearm's local origin and pivot must meet the elbow in the upper-arm layer. An optional `hand` segment can be nested beside `forearm` in the arm definition; it is rendered inside the forearm and receives a small independent wrist rotation during wave/point cues:
+```json
+"hand": {
+  "image": "assets/characters/hare-hand.png",
+  "x": 78, "y": 64, "width": 42, "height": 42,
+  "pivotX": 12, "pivotY": 50
+}
+```
+The hand segment requires a forearm. Legacy `arms.right.image` single-layer definitions remain supported. These procedural rotations still do not guarantee exact hand-to-object contact or grip; those actions need authored pose/contact artwork and visual review.
 
 ## Independent head-gaze movement
 
