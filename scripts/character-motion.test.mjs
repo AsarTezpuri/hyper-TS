@@ -206,6 +206,22 @@ test("two-segment arms render a nested forearm and animate the elbow independent
   assert.match(timeline, /rotation:"\+=-32"/);
 });
 
+test("handshake cue coordinates both characters and requires both selected arms", () => {
+  const arm = { image: "arm.png", forearm: { image: "forearm.png" }, hand: { image: "hand.png" } };
+  const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5, arms: { right: arm } };
+  const tortoise = { id: "tortoise", fromX: 70, toX: 70, startAt: 0, duration: 5, arms: { left: arm } };
+  const timeline = interactionTimeline([hare, tortoise], [
+    { type: "handshake", actor: "hare", target: "tortoise", arm: "right", targetArm: "left", start: 1, duration: 0.8 }
+  ], 5);
+  assert.match(timeline, /#hare-arm-right/);
+  assert.match(timeline, /#tortoise-arm-left/);
+  assert.match(timeline, /#hare-arm-right-forearm/);
+  assert.match(timeline, /#tortoise-arm-left-hand/);
+  assert.throws(() => interactionTimeline([hare, { id: "bare", fromX: 70, toX: 70, startAt: 0, duration: 5 }], [
+    { type: "handshake", actor: "hare", target: "bare", start: 1 }
+  ], 5), /arm overlays on both/);
+});
+
 test("wave and point cues require the selected arm overlay", () => {
   const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
   const tortoise = { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 };
