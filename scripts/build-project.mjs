@@ -8,20 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_FILE || "story.json"), "utf8"));
-const requestedLength = Number(process.env.VIDEO_LENGTH || 0);
 const requestedAspect = process.env.VIDEO_ASPECT || "16:9";
 const audioMode = process.env.AUDIO_MODE || "story-audio";
 if (!["visual-only", "story-audio"].includes(audioMode)) throw new Error("AUDIO_MODE must be visual-only or story-audio.");
-if (requestedLength && ![30, 60, 90].includes(requestedLength)) throw new Error("VIDEO_LENGTH must be 30, 60 or 90 seconds.");
 if (!["9:16", "16:9"].includes(requestedAspect)) throw new Error("VIDEO_ASPECT must be 9:16 or 16:9.");
 const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
-if (requestedLength) {
-  const factor = requestedLength / sourceDuration;
-  manifest.scenes = manifest.scenes.map(scene => ({ ...scene, duration: Number(scene.duration) * factor }));
-  if (manifest.audio && Array.isArray(manifest.audio.dialogues)) {
-    manifest.audio.dialogues = manifest.audio.dialogues.map(line => ({ ...line, start: Number(line.start) * factor }));
-  }
-}
 const fps = manifest.project.fps;
 const width = requestedAspect === "9:16" ? 1080 : 1920;
 const height = requestedAspect === "9:16" ? 1920 : 1080;
