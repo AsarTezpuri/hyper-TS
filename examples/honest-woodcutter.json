@@ -18,8 +18,12 @@
       "image": "assets/images/img_01.png",
       "camera": {
         "move": "slow-zoom-in",
-        "speed": "slow",
-        "intensity": 1.08
+        "speed": "fast",
+        "intensity": 1.16,
+        "moveDuration": 3.2,
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "ease": "power2.out"
       }
     },
     {
@@ -30,9 +34,13 @@
       "description": "The woodcutter grips his axe and chops into the tree stump.",
       "image": "assets/images/img_02.png",
       "camera": {
-        "move": "fast-zoom-in",
+        "move": "slow-zoom-in",
         "speed": "fast",
-        "intensity": 1.08
+        "intensity": 1.2,
+        "moveDuration": 3,
+        "focusX": 0.28,
+        "focusY": 0.52,
+        "ease": "power2.out"
       }
     },
     {
