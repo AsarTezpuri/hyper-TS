@@ -1,6 +1,6 @@
 const DIRECTED_ACTIONS = Object.freeze({
   anticipate: "stop",
-  move: "point",
+  move: null,
   hold: "idle",
   settle: "bow",
   react: "wave",
