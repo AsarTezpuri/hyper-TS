@@ -30,3 +30,28 @@ test("single-frame characters remain supported for non-walk motion", () => {
   const timeline = characterTimeline([single]);
   assert.match(timeline, /tortoise/);
 });
+
+const speakingCharacter = {
+  ...character, id: "hare", speaker: "Hare",
+  mouth: { closed: "assets/characters/hare-mouth-closed.png", open: "assets/characters/hare-mouth-open.png", x: 48, y: 32, width: 16, height: 9, fps: 6 }
+};
+
+test("mouth poses are layered and only animate during the matching speaker audio", () => {
+  const css = characterStyles([speakingCharacter]);
+  const html = characterMarkup([speakingCharacter]);
+  const timeline = characterTimeline([speakingCharacter], [
+    { speaker: "Tortoise", start: 2, duration: 1 },
+    { speaker: "Hare", start: 3, duration: 1.2 }
+  ], 2, 4);
+  assert.match(css, /#hare-mouth/);
+  assert.match(html, /hare-mouth-open/);
+  assert.match(html, /hare-mouth-closed/);
+  assert.match(timeline, /hare-mouth-open/);
+  assert.match(timeline, /3/);
+  assert.match(timeline, /4\.2/);
+});
+
+test("characters without mouth assets retain their existing timeline", () => {
+  const timeline = characterTimeline([character], [{ speaker: "Hare", start: 1, duration: 2 }], 0, 5);
+  assert.doesNotMatch(timeline, /mouth/);
+});
