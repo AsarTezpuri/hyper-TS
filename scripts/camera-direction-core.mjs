@@ -47,7 +47,7 @@ export function cameraFor(scene) {
   if (move === "pan-right") { fromX = x - panAmount; toX = x + panAmount; }
   if (move === "pan-up") { fromY = y + panAmount; toY = y - panAmount; }
   if (move === "pan-down") { fromY = y - panAmount; toY = y + panAmount; }
-  if (move === "static") fromScale = toScale = 1.02;
+  if (move === "static") fromScale = toScale = 1;
   return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, panAmount, flickerStrength, flickerColor: authored.flickerColor || "#f5c76b", transformOrigin: Number((focusX * 100).toFixed(2)) + "% " + Number((focusY * 100).toFixed(2)) + "%", ease };
 }
 
