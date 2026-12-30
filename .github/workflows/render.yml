@@ -12,12 +12,26 @@ on:
       - 'story.json'
   workflow_dispatch:
     inputs:
+      art_style:
+        description: "Choose the visual art style"
+        required: true
+        type: choice
+        options: ["Ghibli", "Anime", "Noir", "Comic", "Vintage"]
       resolution:
         description: "Video aspect ratio"
         required: true
         type: choice
-        default: "16:9"
         options: ["9:16", "16:9"]
+      platform:
+        description: "Publishing platform / safe-zone profile"
+        required: true
+        type: choice
+        options: ["Reels", "Shorts", "YouTube"]
+      video_type:
+        description: "Visual production type"
+        required: true
+        type: choice
+        options: ["image-based", "motion-based"]
       download_quality:
         description: "Download quality (also controls output file size)"
         required: true
@@ -67,6 +81,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Validate mandatory creator intake
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          ART_STYLE: ${{ inputs.art_style }}
+          VIDEO_ASPECT: ${{ inputs.resolution }}
+          PLATFORM: ${{ inputs.platform }}
+          DOWNLOAD_QUALITY: ${{ inputs.download_quality }}
+          VIDEO_TYPE: ${{ inputs.video_type }}
+        run: node scripts/validate-intake.mjs
+      - name: Validate creator intake unit tests
+        run: node --test scripts/validate-intake.test.mjs
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
@@ -101,6 +126,9 @@ jobs:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
           VIDEO_ASPECT: ${{ inputs.resolution || '16:9' }}
           DOWNLOAD_QUALITY: ${{ inputs.download_quality || '240p' }}
+          ART_STYLE: ${{ inputs.art_style || '' }}
+          PLATFORM: ${{ inputs.platform || '' }}
+          VIDEO_TYPE: ${{ inputs.video_type || '' }}
           AUDIO_MODE: ${{ inputs.audio_mode || 'visual-only' }}
         run: npm run build:project
       - name: Apply emotion-matched character expressions
@@ -129,6 +157,7 @@ jobs:
           path: |
             artifacts/hyper-ts-demo.mp4
             artifacts/qc-report.json
+            artifacts/intake-report.json
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
             render-project/line-art-motion-report.json
