@@ -82,7 +82,7 @@ export async function applyHeadGaze({ repo = process.cwd(), storyFile = "story.j
       const marker = '<div id="' + character.id + '">';
       const at = html.indexOf(marker);
       if (at < 0) throw new Error("Could not locate character layer " + character.id + " in " + scene.id + ".");
-      const tags = /<div\\b[^>]*>|<\\/div>/g;
+      const tags = /<div\b[^>]*>|<\/div>/g;
       tags.lastIndex = at;
       let depth = 0, insertAt = -1, match;
       while ((match = tags.exec(html))) {
