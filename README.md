@@ -2,6 +2,12 @@
 
 Hyper-TS turns scene images and a timed story manifest into an animated MP4 using HyperFrames and FFmpeg.
 
+## Google AI Studio single-slot voice-over
+
+Open **Actions → Gemini Voice-over Studio → Run workflow**. Choose one voice from the feminine/masculine voice list, select a voice style, optionally select an expression cue, paste the complete dialogue into the single dialogue field, and run. The workflow generates one WAV file and uploads it with a small settings report as the `hyper-ts-voice-over` artifact. Download the artifact ZIP and extract `voice-over.wav`. The API key remains in the `GEMINI_API_KEY` repository secret.
+
+The one-slot studio is separate from the story renderer: it does not create multiple dialogue cards and does not change the existing story pipeline.
+
 ## Google AI Studio character dialogue
 
 Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. The narrator/narration track has been removed. Only named character dialogue is generated.
