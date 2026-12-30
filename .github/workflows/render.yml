@@ -170,6 +170,7 @@ jobs:
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
             artifacts/animation-direction-report.json
+            artifacts/shot-continuity-report.json
             render-project/animation-direction-adapter-report.json
             render-project/line-art-motion-report.json
             assets/audio/*.wav
