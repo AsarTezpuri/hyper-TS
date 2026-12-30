@@ -1,0 +1,45 @@
+name: HyperFrames smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyperframes-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Build three-scene project
+        run: npm run build:project
+      - name: Render with HyperFrames
+        run: npm run render
+      - name: Run output QC
+        run: npm run qc
+      - name: Upload MP4 and QC report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyper-ts-render-${{ github.run_number }}
+          path: |
+            artifacts/hyper-ts-demo.mp4
+            artifacts/qc-report.json
+          if-no-files-found: warn
+          retention-days: 7
