@@ -291,7 +291,7 @@ test("object handoff validates both hand rigs and animates a visible flight betw
     {id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}},
     {id:"tortoise",frames:["tortoise.png"],arms:{left:{image:"upper2.png",forearm:{image:"forearm2.png"},hand:{image:"hand2.png"}}}}
   ], objects);
-  assert.match(html,/parcel-handoff-tortoise-right/);
+  assert.match(html,/parcel-handoff-tortoise-left/);
   assert.match(sceneObjectFlightMarkup(objects),/parcel-flight/);
   const timeline = objectInteractionTimeline(objects,[
     {type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},
@@ -299,6 +299,8 @@ test("object handoff validates both hand rigs and animates a visible flight betw
   ],[hare,tortoise],5);
   assert.match(timeline,/parcel-flight/);
   assert.match(timeline,/parcel-handoff-tortoise-left/);
+  const afterHandoff = objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},{type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2,duration:1,targetArm:"left"},{type:"release",actor:"tortoise",object:"parcel",arm:"left",start:3.2,duration:.6}],[hare,tortoise],5);
+  assert.match(afterHandoff,/parcel-handoff-tortoise-left.*power2.in/);
   assert.match(timeline,/left:.*47\.50%/);
   assert.throws(()=>objectInteractionTimeline(objects,[
     {type:"pickup",actor:"hare",object:"parcel",start:1},
