@@ -166,16 +166,15 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     const direction = Math.sign(targetX - actorX) || 1;
     const span = Math.max(0.2, Math.min(duration, 0.65));
     if (type === "approach") {
-      const midpoint = (actorX + targetX) / 2;
-      const gap = Math.max(3, Math.abs(targetX - actorX) * 0.18);
-      const actorGoal = midpoint - direction * gap / 2;
-      const targetGoal = midpoint + direction * gap / 2;
-      parts.push('tl.to("#' + actor.id + '",{left:"' + actorGoal.toFixed(2) + '%",rotation:' + (direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
-      parts.push('tl.to("#' + target.id + '",{left:"' + targetGoal.toFixed(2) + '%",rotation:' + (-direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
+      const travel = Math.max(0, (Math.abs(targetX - actorX) - 4) / 2);
+      const actorShift = direction * travel;
+      const targetShift = -direction * travel;
+      parts.push('tl.to("#' + actor.id + '",{x:"' + (actorShift >= 0 ? "+=" : "-=") + Math.abs(actorShift).toFixed(2) + 'vw",rotation:' + (direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
+      parts.push('tl.to("#' + target.id + '",{x:"' + (targetShift >= 0 ? "+=" : "-=") + Math.abs(targetShift).toFixed(2) + 'vw",rotation:' + (-direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
     } else if (type === "retreat") {
       const distance = Number(cue.distance ?? 7);
       if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction retreat distance must be 1-30 for " + actor.id + ".");
-      parts.push('tl.to("#' + actor.id + '",{left:"' + (actorX - direction * distance).toFixed(2) + '%",rotation:' + (-direction * 4).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
+      parts.push('tl.to("#' + actor.id + '",{x:"' + (-direction * distance >= 0 ? "+=" : "-=") + distance.toFixed(2) + 'vw",rotation:' + (-direction * 4).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
     } else if (type === "face") {
       parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 5).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"sine.out"},' + start + ');');
     } else if (type === "reach") {
@@ -183,7 +182,7 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     } else if (type === "recoil") {
       const distance = Number(cue.distance ?? 5);
       if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction recoil distance must be 1-30 for " + actor.id + ".");
-      parts.push('tl.to("#' + actor.id + '",{left:"' + (actorX - direction * distance).toFixed(2) + '%",rotation:' + (-direction * 6).toFixed(1) + ',y:"-=1.4vh",duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
+      parts.push('tl.to("#' + actor.id + '",{x:"' + (-direction * distance >= 0 ? "+=" : "-=") + distance.toFixed(2) + 'vw",rotation:' + (-direction * 6).toFixed(1) + ',y:"-=1.4vh",duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
     } else {
       throw new Error("Unsupported interaction type: " + type);
     }
