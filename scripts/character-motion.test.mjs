@@ -28,7 +28,8 @@ test("character timeline advances position and cycles supplied frames", () => {
 test("single-frame characters remain supported for non-walk motion", () => {
   const single = { ...character, frames: ["assets/characters/tortoise-000.png"], motion: "idle", fromX: 44, toX: 44 };
   const timeline = characterTimeline([single]);
-  assert.match(timeline, /tortoise/);
+  assert.match(timeline, /hare-frame-0/);
+  assert.doesNotMatch(timeline, /hare-frame-1/);
 });
 
 const speakingCharacter = {
