@@ -259,6 +259,7 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
     if (cue.type === "pickup") {
       if (held.has(object.id)) throw new Error("Object " + object.id + " cannot be picked up while already held.");
       held.add(object.id);
+      parts.push('tl.set("#' + object.id + '-flight",{opacity:0},' + start + ');');
       parts.push('tl.fromTo("#' + markerId + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
     } else if (cue.type === "release" || cue.type === "place") {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be released before pickup.");
