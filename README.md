@@ -369,7 +369,7 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
 - [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
-- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries and timed gesture-action validation (CI execution pending).
+- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries, timed gesture validation and the shared style-neutral motion contract (latest CI execution pending).
 
 #### Phase 3 — Automatic character preparation and rigging
 - [ ] Define a character asset contract that records body parts, pivots, proportions, layers and neutral pose.
