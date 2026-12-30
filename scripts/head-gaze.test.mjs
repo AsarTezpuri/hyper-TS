@@ -9,6 +9,7 @@ const tortoise = { id: "tortoise", speaker: "Tortoise", fromX: 75, toX: 70, star
 test("head overlay markup and styles keep the head independently controllable", () => {
   assert.match(headOverlayMarkup(hare, head), /hare-head/);
   assert.match(headOverlayStyles(hare, head), /transform-origin:50% 75%/);
+  assert.match(headOverlayStyles(hare, head), /opacity:1/);
 });
 
 test("listener head turns toward the active speaker on the correct side", () => {
