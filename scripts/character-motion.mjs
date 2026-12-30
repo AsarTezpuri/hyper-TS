@@ -46,29 +46,42 @@ export function prepareCharacters(scene, repo, assetDir) {
     const arms = {};
     if (c.arms != null) {
       for (const side of ["left", "right"]) {
-        const arm = c.arms[side];
-        if (!arm) continue;
-        if (typeof arm.image !== "string" || !arm.image) throw new Error("Character " + id + " " + side + " arm needs an image.");
-        const source = path.resolve(repo, arm.image);
-        const rel = path.relative(repo, source);
-        if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Arm asset must be inside repository: " + arm.image);
-        const ext = path.extname(source).toLowerCase();
-        if (![".png", ".webp"].includes(ext)) throw new Error("Arm overlay must be PNG or WebP: " + ext);
-        const x = Number(arm.x ?? (side === "left" ? 22 : 58));
-        const y = Number(arm.y ?? 38);
-        const width = Number(arm.width ?? 42), height = Number(arm.height ?? 38);
-        const pivotX = Number(arm.pivotX ?? (side === "left" ? 88 : 12));
-        const pivotY = Number(arm.pivotY ?? 18);
-        const rotation = Number(arm.rotation ?? 0);
-        if (![x,y,width,height,pivotX,pivotY,rotation].every(Number.isFinite) ||
-            x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 ||
-            height < 1 || height > 100 || pivotX < 0 || pivotX > 100 || pivotY < 0 || pivotY > 100 ||
-            rotation < -180 || rotation > 180) throw new Error("Invalid " + side + " arm placement for " + id);
-        const folder = path.join(assetDir, "characters");
-        mkdirSync(folder, { recursive: true });
-        const filename = id + "-arm-" + side + ext;
-        copyFileSync(source, path.join(folder, filename));
-        arms[side] = { image: "assets/characters/" + filename, x, y, width, height, pivotX, pivotY, rotation };
+        const raw = c.arms[side];
+        if (!raw) continue;
+        const legacy = typeof raw.image === "string";
+        const upperRaw = legacy ? raw : raw.upper;
+        if (!upperRaw || typeof upperRaw.image !== "string" || !upperRaw.image)
+          throw new Error("Character " + id + " " + side + " arm needs an upper image.");
+        const copySegment = (segment, name, defaults) => {
+          if (!segment || typeof segment.image !== "string" || !segment.image)
+            throw new Error("Character " + id + " " + side + " arm needs " + name + " image.");
+          const source = path.resolve(repo, segment.image);
+          const rel = path.relative(repo, source);
+          if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Arm asset must be inside repository: " + segment.image);
+          const ext = path.extname(source).toLowerCase();
+          if (![".png", ".webp"].includes(ext)) throw new Error("Arm overlay must be PNG or WebP: " + ext);
+          const x = Number(segment.x ?? defaults.x), y = Number(segment.y ?? defaults.y);
+          const width = Number(segment.width ?? defaults.width), height = Number(segment.height ?? defaults.height);
+          const pivotX = Number(segment.pivotX ?? defaults.pivotX), pivotY = Number(segment.pivotY ?? defaults.pivotY);
+          const rotation = Number(segment.rotation ?? 0);
+          if (![x,y,width,height,pivotX,pivotY,rotation].every(Number.isFinite) ||
+              x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 ||
+              height < 1 || height > 100 || pivotX < 0 || pivotX > 100 || pivotY < 0 || pivotY > 100 ||
+              rotation < -180 || rotation > 180) throw new Error("Invalid " + side + " " + name + " placement for " + id);
+          const folder = path.join(assetDir, "characters");
+          mkdirSync(folder, { recursive: true });
+          const filename = id + "-arm-" + side + "-" + name + ext;
+          copyFileSync(source, path.join(folder, filename));
+          return { image: "assets/characters/" + filename, x, y, width, height, pivotX, pivotY, rotation };
+        };
+        const upper = copySegment(upperRaw, "upper", {
+          x: side === "left" ? 22 : 58, y: 38, width: 42, height: 38,
+          pivotX: side === "left" ? 88 : 12, pivotY: 18
+        });
+        const forearm = !legacy && raw.forearm ? copySegment(raw.forearm, "forearm", {
+          x: 55, y: 48, width: 88, height: 88, pivotX: 10, pivotY: 18
+        }) : null;
+        arms[side] = { ...upper, forearm };
       }
     }
     const motion = c.motion || "idle";
@@ -89,7 +102,11 @@ export function characterStyles(characters) {
   return characters.map(c => {
     const base = "#" + c.id + "{position:absolute;left:0;top:" + c.y + "%;width:" + c.width + "%;height:" + c.height + "%;transform:translate(-50%,-50%);pointer-events:none}#" + c.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}";
     const mouth = c.mouth ? "#" + c.id + "-mouth{position:absolute;left:" + c.mouth.x + "%;top:" + c.mouth.y + "%;width:" + c.mouth.width + "%;height:" + c.mouth.height + "%}#" + c.id + "-mouth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}" : "";
-    const arms = Object.entries(c.arms || {}).map(([side, arm]) => "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);opacity:0;pointer-events:none}#" + c.id + "-arm-" + side + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}").join("");
+    const arms = Object.entries(c.arms || {}).map(([side, arm]) => {
+      const upper = "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);opacity:0;pointer-events:none}#" + c.id + "-arm-" + side + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}";
+      const lower = arm.forearm ? "#" + c.id + "-arm-" + side + "-forearm{position:absolute;left:" + arm.forearm.x + "%;top:" + arm.forearm.y + "%;width:" + arm.forearm.width + "%;height:" + arm.forearm.height + "%;transform-origin:" + arm.forearm.pivotX + "% " + arm.forearm.pivotY + "%;transform:rotate(" + arm.forearm.rotation + "deg)}#" + c.id + "-arm-" + side + "-forearm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}" : "";
+      return upper + lower;
+    }).join("");
     return base + mouth + arms;
   }).join("");
 }
@@ -98,7 +115,8 @@ export function characterMarkup(characters) {
   return characters.map(c => '<div id="' + c.id + '">' +
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
-    Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/></div>').join("") +
+    Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
+      (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/></div>' : '') + '</div>').join("") +
     '</div>').join("");
 }
 
@@ -210,12 +228,19 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     } else if (type === "reach") {
       parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 7).toFixed(1) + ',y:"-=1.2vh",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
       const armSide = cue.arm === "left" ? "left" : "right";
-      if (actor.arms?.[armSide]) parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"-=24",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+      if (actor.arms?.[armSide]) {
+        parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"-=24",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+        if (actor.arms[armSide].forearm) parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '-forearm",{rotation:"+=34",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+      }
     } else if (type === "wave" || type === "point") {
       const armSide = cue.arm === "left" ? "left" : "right";
       if (!actor.arms?.[armSide]) throw new Error("Interaction " + type + " needs the " + armSide + " arm overlay on " + actor.id + ".");
       const delta = type === "wave" ? 28 : direction * 38;
       parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"+=' + delta.toFixed(1) + '",duration:' + Math.min(span, 0.35).toFixed(2) + ',ease:"sine.inOut",yoyo:true,repeat:' + (type === "wave" ? 3 : 1) + '},' + start + ');');
+      if (actor.arms[armSide].forearm) {
+        const elbowDelta = type === "wave" ? -32 : 18;
+        parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '-forearm",{rotation:"+=' + elbowDelta + '",duration:' + Math.min(span, 0.35).toFixed(2) + ',ease:"sine.inOut",yoyo:true,repeat:' + (type === "wave" ? 3 : 1) + '},' + start + ');');
+      }
     } else if (type === "recoil") {
       const distance = Number(cue.distance ?? 5);
       if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction recoil distance must be 1-30 for " + actor.id + ".");
