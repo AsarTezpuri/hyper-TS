@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { characterStyles, characterMarkup, characterTimeline } from "./character-motion.mjs";
+import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals } from "./character-motion.mjs";
 
 const character = {
   id: "hare", frames: ["assets/characters/hare-000.png", "assets/characters/hare-001.png"],
@@ -54,4 +54,22 @@ test("mouth poses are layered and only animate during the matching speaker audio
 test("characters without mouth assets retain their existing timeline", () => {
   const timeline = characterTimeline([character], [{ speaker: "Hare", start: 1, duration: 2 }], 0, 5);
   assert.doesNotMatch(timeline, /mouth/);
+});
+
+test("dialogue intervals clip cleanly to scene and character boundaries", () => {
+  const c = { ...speakingCharacter, startAt: 0.5, duration: 2 };
+  const intervals = characterDialogueIntervals(c, [
+    { speaker: "Hare", start: 1.5, duration: 1.5 },
+    { speaker: "Hare", start: 4.1, duration: 1 },
+    { speaker: "Tortoise", start: 2, duration: 1 }
+  ], 2, 2);
+  assert.deepEqual(intervals, [{ start: 0.5, end: 1 }]);
+});
+
+test("dialogue beginning before a scene is clipped to its first frame", () => {
+  const c = { ...speakingCharacter, startAt: 0, duration: 3 };
+  const intervals = characterDialogueIntervals(c, [
+    { speaker: "Hare", start: 1, duration: 2 }
+  ], 2, 3);
+  assert.deepEqual(intervals, [{ start: 0, end: 1 }]);
 });
