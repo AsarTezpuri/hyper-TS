@@ -73,6 +73,7 @@ function prepareSceneImage(scene) {
 }
 async function prepareDialogues() {
   const clips = [];
+  let previousDialogueEnd = 0;
   for (const [index, dialogue] of dialogueConfigs.entries()) {
     if (!/^[a-z0-9-]+$/.test(dialogue.id || "") || !dialogue.speaker || !dialogue.text) throw new Error("Dialogue entry " + index + " needs id, speaker and exact text.");
     const relativeSource = dialogue.audio || path.join("assets", "audio", dialogue.id + ".wav");
@@ -86,11 +87,14 @@ async function prepareDialogues() {
     mkdirSync(folder, { recursive: true });
     const filename = dialogue.id + ext;
     copyFileSync(source, path.join(folder, filename));
-    const start = Number(dialogue.start), volume = Number(dialogue.volume ?? 1);
+    const requestedStart = Number(dialogue.start);
+    const start = Math.max(requestedStart, previousDialogueEnd);
+    const volume = Number(dialogue.volume ?? 1);
     if (!Number.isFinite(start) || start < 0 || volume < 0 || volume > 2) throw new Error("Invalid start/volume for " + dialogue.id);
     const duration = Number(execFileSync("ffprobe", ["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",path.join(folder,filename)], { encoding:"utf8" }).trim());
     if (!(duration > 0) || start + duration > totalDuration + 0.001) throw new Error("Dialogue " + dialogue.id + " exceeds project duration.");
     clips.push({ id: dialogue.id, speaker: dialogue.speaker, text: dialogue.text, file: filename, start, duration, volume });
+    previousDialogueEnd = start + duration;
   }
   return clips;
 }
