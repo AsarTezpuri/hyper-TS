@@ -6,19 +6,23 @@ import { prepareCharacters, characterStyles, characterMarkup, characterTimeline,
 import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtStyles } from "./line-art/renderer.mjs";
 import { fileURLToPath } from "node:url";
+import { validateIntake } from "./validate-intake.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_FILE || "story.json"), "utf8"));
 const requestedAspect = process.env.VIDEO_ASPECT || "16:9";
 const downloadQuality = process.env.DOWNLOAD_QUALITY || "240p";
 const audioMode = process.env.AUDIO_MODE || "story-audio";
-const creatorIntake = {
-  artStyle: process.env.ART_STYLE || null,
-  platform: process.env.PLATFORM || null,
-  videoType: process.env.VIDEO_TYPE || null,
-  aspectRatio: requestedAspect,
-  downloadQuality
-};
+const creatorIntake = process.env.PLATFORM ? {
+  ...validateIntake({
+    artStyle: process.env.ART_STYLE,
+    aspectRatio: requestedAspect,
+    platform: process.env.PLATFORM,
+    downloadQuality,
+    videoType: process.env.VIDEO_TYPE
+  })
+} : null;
+const safeZone = creatorIntake?.safeZone || { top: 8, bottom: 8, left: 8, right: 8 };
 if (!["visual-only", "story-audio"].includes(audioMode)) throw new Error("AUDIO_MODE must be visual-only or story-audio.");
 if (!["9:16", "16:9"].includes(requestedAspect)) throw new Error("VIDEO_ASPECT must be 9:16 or 16:9.");
 const qualityHeights = { "240p": 240, "480p": 480, "720p": 720, "1080p": 1080 };
@@ -141,7 +145,7 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-world{position:absolute;inset:0;overflow:hidden;transform-origin:center center}' +
     '#' + id + '-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:center center}' +
     '#' + id + '-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.04) 85%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 60%)}' +
-    '#' + id + '-copy{position:absolute;left:11%;top:29%;width:78%}' +
+    '#' + id + '-copy{position:absolute;left:' + safeZone.left + '%;top:' + safeZone.top + '%;width:' + (100 - safeZone.left - safeZone.right) + '%;height:' + (100 - safeZone.top - safeZone.bottom) + '%;display:flex;flex-direction:column;justify-content:center}' +
     '#' + id + '-eyebrow{color:' + accent + ';font-size:' + eyebrowSize + 'px;letter-spacing:' + eyebrowTracking + 'px;font-weight:700;margin-bottom:' + Math.max(6, 28 * typeScale) + 'px}' +
     '#' + id + '-title{font-size:' + titleSize + 'px;line-height:1.04;font-weight:800;letter-spacing:' + titleTracking + 'px;margin:0 0 ' + titleGap + 'px}' +
     '#' + id + '-subtitle{font-size:' + subtitleSize + 'px;line-height:1.3;color:#e7edf3;margin:0}' +
