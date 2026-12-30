@@ -80,9 +80,18 @@ export async function applyCharacterExpressions({ repo = process.cwd(), storyFil
       const style = expressionOverlayStyles(character, expressions);
       const markup = expressionOverlayMarkup(character, expressions);
       const expressionScript = expressionTimeline(character, expressions, dialogue, sceneStart, Number(scene.duration));
-      const copyMarker = '</div><div id="' + scene.id + '-copy">';
-      if (!html.includes(copyMarker)) throw new Error("Could not locate character world boundary in " + scene.id + ".");
-      html = html.replace(copyMarker, markup + copyMarker);
+      const characterStart = html.indexOf('<div id="' + character.id + '">');
+      if (characterStart < 0) throw new Error("Could not locate character layer " + character.id + " in " + scene.id + ".");
+      const tags = /<div\\b[^>]*>|<\\/div>/g;
+      tags.lastIndex = characterStart;
+      let depth = 0, characterEnd = -1, match;
+      while ((match = tags.exec(html))) {
+        if (match[0].startsWith("</div")) depth--;
+        else depth++;
+        if (depth === 0) { characterEnd = match.index; break; }
+      }
+      if (characterEnd < 0) throw new Error("Unclosed character layer " + character.id + ".");
+      html = html.slice(0, characterEnd) + markup + html.slice(characterEnd);
       html = html.replace("</style>", style + "</style>");
       const timelineMarker = 'window.__timelines["' + scene.id + '"]=tl;';
       if (!html.includes(timelineMarker)) throw new Error("Could not locate scene timeline in " + scene.id + ".");
