@@ -8,7 +8,7 @@ The **HyperFrames story renderer** workflow uses a selected story manifest and o
 
 ## Story image ordering
 
-Put shuffled story illustrations in `assets/inbox/`. Before rendering, `images:arrange` uses Gemini vision to match each image to the scene title/subtitle/description and writes the selected image path into the story manifest. Explicit scene image paths remain supported when no inbox images are supplied.
+Put shuffled story illustrations in `assets/inbox/` only when they still need matching. Before rendering, `images:arrange` can use Gemini vision to match those unassigned inbox images to scene descriptions. When a story already has explicitly named and ordered files, its manifest image paths are canonical: preserve the supplied filename order and do not run automatic rearrangement over those assignments. The Honest Woodcutter sequence was visually checked in `img_01.png`–`img_16.png`; the scene text now follows that exact order.
 
 ## Scene-aware camera direction
 
@@ -427,6 +427,29 @@ The integration is **not complete** merely because upstream files are copied or 
 5. A real MP4 passes automated checks and visual review.
 6. Existing Hyper-TS rendering paths continue to work without regression.
 
+### Honest Woodcutter — verified image sequence
+
+The 16 existing files remain untouched and in their original order:
+
+1. `img_01.png` — woodcutter arrives carrying his axe.
+2. `img_02.png` — chops wood.
+3. `img_03.png` — axe slips from his hands.
+4. `img_04.png` — axe splashes into the pond.
+5. `img_05.png` — woodcutter panics.
+6. `img_06.png` — sits sadly beside the pond.
+7. `img_07.png` — golden glow appears in the water.
+8. `img_08.png` — fairy emerges from the pond.
+9. `img_09.png` — woodcutter points toward the pond to explain.
+10. `img_10.png` — fairy offers the golden axe.
+11. `img_11.png` — woodcutter refuses it.
+12. `img_12.png` — fairy presents another axe.
+13. `img_13.png` — woodcutter gives his honest response.
+14. `img_14.png` — fairy displays the axes together.
+15. `img_15.png` — fairy hands the axes to the woodcutter.
+16. `img_16.png` — woodcutter leaves carrying the axes.
+
+The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json` were aligned to this visual audit. The filenames and scene order were not changed.
+
 ### Progress checklist
 
 - [x] Upstream repository identified: `JDhruv14/line-art-animation`.
@@ -438,6 +461,7 @@ The integration is **not complete** merely because upstream files are copied or 
 - [x] Integration direction approved: reusable motion core with style-specific adapters.
 - [x] Plan and acceptance criteria recorded in this README.
 - [x] User approved Line Art Animation as the final motion-engine foundation for Hyper-TS.
+- [x] Visually inspect all 16 Honest Woodcutter images and align the manifest captions/descriptions without reordering assets.
 - [ ] Upstream commit pinned and full dependency/license audit completed.
 - [x] First style-neutral motion contract implemented; richer rig/joint schema and cross-style adapter contract remain pending.
 - [ ] Universal motion core integrated beyond the first gait adapter.
@@ -449,4 +473,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not the dedicated Line Art articulated-character proof. The shared motion contract now includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter now applies facing direction, gait speed, stride length and shared easing choices to gesture transitions. It still draws a simple generic SVG figure with pivoted head, torso, arms and legs. The latest rig-schema, facing/speed/stride and easing test extensions are committed; their fresh CI run is queued behind an earlier full render and has not yet reported a result. Automatic character preparation/segmentation, full articulated joint chains, non-line-art style adapters and visual approval of the dedicated Line Art proof remain pending.
+**Current status:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not the dedicated Line Art articulated-character proof. The shared motion contract now includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter now applies facing direction, gait speed, stride length and shared easing choices to gesture transitions. It still draws a simple generic SVG figure with pivoted head, torso, arms and legs. The latest rig-schema, facing/speed/stride and easing test extensions passed CI on run #98. The Honest Woodcutter manifest caption/order correction is committed separately and its CI run #99 is queued. Automatic character preparation/segmentation, full articulated joint chains, non-line-art style adapters and visual approval of the dedicated Line Art proof remain pending.
