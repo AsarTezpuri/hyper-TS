@@ -65,6 +65,7 @@ jobs:
         run: |
           npm run test:line-art
           npm run test:motion-contract
+          npm run test:woodcutter-order
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
           node --test scripts/character-expressions.test.mjs
