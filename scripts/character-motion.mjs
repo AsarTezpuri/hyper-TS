@@ -121,7 +121,7 @@ export function characterMarkup(characters, objects = []) {
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
     Object.entries(c.arms || {}).map(([side, arm]) => {
-      const props = sceneObjectMarkup(objects.filter(object => object.character === c.id && object.arm === side)).map(object => object.marker).join("");
+      const props = sceneObjectMarkup(objects.filter(object => object.arm === side), c.id).map(object => object.marker).join("");
       return '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
         (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
           (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/>' + props + '</div>' : '') + '</div>' : '') + '</div>';
@@ -225,32 +225,62 @@ export function prepareSceneObjects(scene, characters, repo, assetDir) {
 export function sceneObjectStyles(objects = []) {
   return objects.map(o => "#" + o.id + "{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);transform-origin:center center;opacity:0;pointer-events:none;z-index:12}#" + o.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}").join("");
 }
-export function sceneObjectMarkup(objects = []) {
-  return objects.map(o => ({ character:o.character, arm:o.arm, marker:'<div id="' + o.id + '"><img src="' + o.image + '"/></div>' }));
+export function sceneObjectMarkup(objects = [], characterId = null) {
+  return objects.map(o => {
+    const owner = characterId === o.character;
+    const markerId = owner ? o.id : o.id + "-handoff-" + characterId + "-" + o.arm;
+    return { character:o.character, arm:o.arm, marker:'<div id="' + markerId + '"><img src="' + o.image + '"/></div>' };
+  });
+}
+export function sceneObjectFlightMarkup(objects = []) {
+  return objects.map(o => '<div id="' + o.id + '-flight"><img src="' + o.image + '"/></div>').join("");
+}
+export function sceneObjectFlightStyles(objects = []) {
+  return objects.map(o => "#" + o.id + "-flight{position:absolute;left:50%;top:50%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;z-index:30}#" + o.id + "-flight img{width:100%;height:100%;object-fit:contain}").join("");
 }
 export function objectInteractionTimeline(objects = [], interactions = [], characters = [], sceneDuration = Infinity) {
   const byObject = new Map(objects.map(o => [o.id,o])), byCharacter = new Map(characters.map(c => [c.id,c])), parts = [];
-  const state = new Map(objects.map(object => [object.id, "hidden"]));
-  const ordered = interactions.filter(cue => ["pickup","release"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
+  const owner = new Map(objects.map(object => [object.id, object.character]));
+  const held = new Set();
+  const ordered = interactions.filter(cue => ["pickup","release","handoff"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
   for (const cue of ordered) {
     const object = byObject.get(cue.object);
     if (!object) throw new Error("Object interaction references unknown object: " + cue.object);
-    const current = state.get(object.id);
-    if (cue.type === "pickup" && current !== "hidden") throw new Error("Object " + object.id + " cannot be picked up while already held.");
-    if (cue.type === "release" && current !== "held") throw new Error("Object " + object.id + " cannot be released before pickup.");
-    state.set(object.id, cue.type === "pickup" ? "held" : "hidden");
-  }
-  for (const cue of interactions) {
-    if (!["pickup","release"].includes(cue.type)) continue;
-    const object = byObject.get(cue.object), actor = byCharacter.get(cue.actor);
-    const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8), side = cue.arm === "left" ? "left" : "right";
-    if (!object || !actor || object.character !== actor.id) throw new Error("Object " + cue.type + " needs an object owned by the cue actor.");
+    const actor = byCharacter.get(cue.actor);
+    if (!actor || owner.get(object.id) !== actor.id) throw new Error("Object " + cue.type + " needs the current owning character as actor.");
+    const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8);
+    const side = cue.arm === "left" ? "left" : object.arm;
     if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
-    if (object.arm !== side) throw new Error("Object " + object.id + " is anchored to the " + object.arm + " hand; cue must use the same arm.");
     if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
-    if (cue.type === "pickup") parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
-    else parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
-    parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:' + (cue.type === "pickup" ? '"-=12"' : '0') + ',duration:.28,ease:"sine.out"},' + start + ');');
+    if (cue.type === "pickup") {
+      if (held.has(object.id)) throw new Error("Object " + object.id + " cannot be picked up while already held.");
+      held.add(object.id);
+      parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
+    } else if (cue.type === "release") {
+      if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be released before pickup.");
+      held.delete(object.id);
+      parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
+    } else {
+      if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be handed off before pickup.");
+      const target = byCharacter.get(cue.target);
+      const targetSide = cue.targetArm === "left" ? "left" : "right";
+      if (!target || target.id === actor.id || !target.arms?.[targetSide]?.hand) throw new Error("Object handoff needs a different target with an authored " + targetSide + " hand rig.");
+      if (start < target.startAt || start + duration > Math.min(sceneDuration, target.startAt + target.duration) + .001) throw new Error("Object handoff must fit inside both characters visible windows.");
+      const fromX = Number(cue.fromX ?? actor.fromX + (actor.toX - actor.fromX) * Math.max(0, Math.min(1, (start - actor.startAt) / Math.max(.001, actor.duration))));
+      const toX = Number(cue.toX ?? target.fromX + (target.toX - target.fromX) * Math.max(0, Math.min(1, (start + duration - target.startAt) / Math.max(.001, target.duration))));
+      const fromY = Number(cue.fromY ?? actor.y ?? 55), toY = Number(cue.toY ?? target.y ?? 55);
+      if (![fromX,toX,fromY,toY].every(Number.isFinite) || [fromX,toX,fromY,toY].some(v => v < 0 || v > 100)) throw new Error("Object handoff coordinates must be percentages from 0 to 100.");
+      const receiverId = object.id + "-handoff-" + target.id + "-" + targetSide;
+      const midY = Math.max(0, Math.min(100, Math.min(fromY,toY) - Number(cue.arc ?? 8)));
+      parts.push('tl.set("#' + object.id + '-flight",{left:"' + fromX.toFixed(2) + '%",top:"' + fromY.toFixed(2) + '%",opacity:1,scale:.9},' + start + ');');
+      parts.push('tl.to("#' + object.id + '",{opacity:0,duration:.12,ease:"sine.out"},' + start + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + ((fromX+toX)/2).toFixed(2) + '%",top:"' + midY.toFixed(2) + '%",rotation:12,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + toX.toFixed(2) + '%",top:"' + toY.toFixed(2) + '%",rotation:0,scale:1,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + (start+duration/2).toFixed(2) + ');');
+      parts.push('tl.set("#' + object.id + '-flight",{opacity:0},' + (start+duration) + ');tl.set("#' + receiverId + '",{opacity:1,scale:1},' + (start+duration) + ');');
+      owner.set(object.id,target.id); held.add(object.id);
+    }
+    parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:"-=10",duration:.22,ease:"sine.out"},' + start + ');');
+    if (cue.type === "handoff") parts.push('tl.to("#' + cue.target + '-arm-' + (cue.targetArm === "left" ? "left" : "right") + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22) + ');');
   }
   return parts.join("");
 }
