@@ -128,7 +128,7 @@ function sceneHtml(scene, imageFile, characters = []) {
     '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
     characterStyles(characters) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<img id="' + id + '-bg" src="assets/' + imageFile + '"/>' + characterMarkup(characters) + '<div id="' + id + '-shade"></div>' +
+    '<img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters) +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
