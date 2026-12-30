@@ -180,6 +180,28 @@ test("arm overlays render as independent pivoted layers and support wave/point c
   }
 });
 
+test("two-segment arms render a nested forearm and animate the elbow independently", () => {
+  const hare = {
+    id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5,
+    frames: ["hare.png"], arms: {
+      right: {
+        upper: { image: "upper.png", x: 58, y: 38, width: 42, height: 38, pivotX: 12, pivotY: 18 },
+        forearm: { image: "forearm.png", x: 55, y: 48, width: 88, height: 88, pivotX: 10, pivotY: 18 }
+      }
+    }
+  };
+  const css = characterStyles([hare]);
+  const html = characterMarkup([hare]);
+  assert.match(css, /hare-arm-right-forearm/);
+  assert.match(html, /forearm.png/);
+  assert.ok(html.indexOf("hare-arm-right-forearm") > html.indexOf("hare-arm-right"));
+  const timeline = interactionTimeline([hare, { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 }], [
+    { type: "wave", actor: "hare", target: "tortoise", arm: "right", start: 1, duration: 0.8 }
+  ], 5);
+  assert.match(timeline, /hare-arm-right-forearm/);
+  assert.match(timeline, /rotation:"\+=-32"/);
+});
+
 test("wave and point cues require the selected arm overlay", () => {
   const hare = { id: "hare", fromX: 20, toX: 20, startAt: 0, duration: 5 };
   const tortoise = { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 };
