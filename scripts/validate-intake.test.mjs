@@ -13,7 +13,8 @@ const complete = {
 test("accepts a complete creator intake and selects the matching platform profile", () => {
   const result = validateIntake(complete);
   assert.equal(result.safeZoneProfile, "instagram-reels-ui");
-  assert.equal(result.safeZoneStatus, "profile-selected; layout integration pending");
+  assert.deepEqual(result.safeZone, { top: 14, bottom: 24, left: 8, right: 18 });
+  assert.equal(result.safeZoneStatus, "conservative composition insets; platform UI may vary");
 });
 
 test("rejects every missing required answer instead of guessing", () => {
