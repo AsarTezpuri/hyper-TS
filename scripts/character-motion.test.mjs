@@ -309,8 +309,8 @@ test("object handoff validates both hand rigs and animates a visible flight betw
   assert.throws(()=>objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1},{type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2,targetArm:"left"},{type:"release",actor:"tortoise",object:"parcel",arm:"right",start:3}],[hare,tortoise],5),/active hand/);
   assert.match(timeline,/left:.*47\.50%/);
   const placed = objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},{type:"place",actor:"hare",object:"parcel",start:2,duration:1,landX:42,landY:72,bounceHeight:3}],[hare,tortoise],5);
-  assert.match(placed,/bounce\\.out/);
-  assert.match(placed,/42\\.00%/);
+  assert.match(placed,/bounce\.out/);
+  assert.match(placed,/42\.00%/);
   const pickupAgain = objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1},{type:"place",actor:"hare",object:"parcel",start:2,landX:42,landY:72},{type:"pickup",actor:"hare",object:"parcel",start:3}],[hare,tortoise],5);
   assert.match(pickupAgain,/parcel-flight.*opacity:0/);
   assert.throws(()=>objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1},{type:"place",actor:"hare",object:"parcel",start:2,landX:140}],[hare,tortoise],5),/landing coordinates/);
