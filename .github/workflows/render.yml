@@ -51,6 +51,7 @@ jobs:
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
           node --test scripts/character-expressions.test.mjs
+          node --test scripts/head-gaze.test.mjs
           node --test scripts/audio-mouth-analysis.test.mjs
           node --test scripts/camera-direction.test.mjs
       - name: Arrange shuffled story images against scene descriptions
@@ -78,6 +79,10 @@ jobs:
         env:
           STORY_FILE: examples/hare-tortoise-full.json
         run: node scripts/apply-character-expressions.mjs
+      - name: Apply independent head-gaze direction
+        env:
+          STORY_FILE: examples/hare-tortoise-full.json
+        run: node scripts/apply-head-gaze.mjs
       - name: Apply scene-aware camera direction
         env:
           STORY_FILE: examples/hare-tortoise-full.json
