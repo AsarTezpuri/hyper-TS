@@ -38,6 +38,23 @@ test("subject focus controls the zoom anchor and validates normalized coordinate
   assert.throws(() => cameraFor({ id: "bad-focus", duration: 4, camera: { focusX: 1.2 } }), /focus coordinates/);
 });
 
+test("image-aware camera settings validate flicker and pan strength", () => {
+  const camera = cameraFor({ id: "magic", duration: 6, camera: { move: "slow-zoom-in", intensity: 1.06, focusX: 0.72, focusY: 0.58, flickerStrength: 0.08, panAmount: 2.8 } });
+  assert.equal(camera.flickerStrength, 0.08);
+  assert.equal(camera.panAmount, 2.8);
+  assert.equal(camera.transformOrigin, "72% 58%");
+  assert.throws(() => cameraFor({ id: "too-bright", duration: 6, camera: { flickerStrength: 0.2 } }), /flickerStrength/);
+  assert.throws(() => cameraFor({ id: "too-much-pan", duration: 6, camera: { panAmount: 5 } }), /panAmount/);
+});
+
+test("flicker timeline is emitted only when the director requests it", () => {
+  const html = '<script>tl.fromTo("#magic-world",{scale:1},{scale:1.1,duration:6,ease:"none"},0);</script>';
+  const camera = cameraFor({ id: "magic", duration: 6, camera: { move: "static", flickerStrength: 0.08 } });
+  assert.match(applyCameraTimeline(html, "magic", camera), /magic-atmosphere.*repeat:-1/);
+  const quiet = cameraFor({ id: "quiet", duration: 6, camera: { move: "static" } });
+  assert.doesNotMatch(applyCameraTimeline(html.replaceAll("magic", "quiet"), "quiet", quiet), /atmosphere.*repeat/);
+});
+
 test("invalid intensity and duration are rejected", () => {
   assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "slow-zoom-in", intensity: 1.8 } }), /intensity/);
   assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "fast-zoom-in", moveDuration: 8 } }), /moveDuration/);
