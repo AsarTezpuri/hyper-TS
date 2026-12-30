@@ -38,7 +38,7 @@ test("shared speed and stride controls tune the line-art gait solver", () => {
 test("line-art timeline samples deterministic articulated poses within character lifetime", () => {
   const timeline = lineArtCharacterTimeline({id:"woodcutter",gait:"walk",startAt:1,duration:2},5,10);
   assert.match(timeline,/woodcutter-lineart-leg-a/);
-  assert.match(timeline,/woodcutter-lineart-arm-b/);
+  assert.match(timeline,/woodcutter-lineart-arm-b/);\n  assert.match(timeline,/xPercent:-50,yPercent:-50,scale:1,scaleX:1/);
   assert.match(timeline,/duration:0\.1000,ease:"none"/);
   assert.match(timeline,/1\.0000/);
   assert.doesNotMatch(timeline,/3\.1000/);
@@ -97,4 +97,10 @@ test("line-art pose library supports stop, sit, rise, jump and fall articulation
     assert.match(timeline, /performer-lineart-leg-b/);
   }
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 0, duration: 1, repeat: "many" }] }, 5), /Invalid timing/);
+});
+
+test("line-art root transform is GSAP-owned and honors initial facing", () => {
+  const timeline = lineArtCharacterTimeline({id:"hero",facing:"left",scale:1.2,gait:"walk",duration:1},2,8);
+  assert.match(timeline,/xPercent:-50,yPercent:-50,scale:1.2,scaleX:-1/);
+  assert.doesNotMatch(lineArtCharacterMarkup({id:"hero"}),/transform:translate/);
 });
