@@ -50,7 +50,9 @@ test("image-aware camera settings validate flicker and pan strength", () => {
 test("flicker timeline is emitted only when the director requests it", () => {
   const html = '<script>tl.fromTo("#magic-world",{scale:1},{scale:1.1,duration:6,ease:"none"},0);</script>';
   const camera = cameraFor({ id: "magic", duration: 6, camera: { move: "static", flickerStrength: 0.08 } });
-  assert.match(applyCameraTimeline(html, "magic", camera), /magic-atmosphere.*repeat:-1/);
+  const directed = applyCameraTimeline(html, "magic", camera);
+  assert.match(directed, /magic-atmosphere.*repeat:-1/);
+  assert.match(directed, /circle at 72% 58%/);
   const quiet = cameraFor({ id: "quiet", duration: 6, camera: { move: "static" } });
   assert.doesNotMatch(applyCameraTimeline(html.replaceAll("magic", "quiet"), "quiet", quiet), /atmosphere.*repeat/);
 });
