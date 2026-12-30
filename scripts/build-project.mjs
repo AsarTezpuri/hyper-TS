@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { prepareCharacters, characterStyles, characterMarkup, characterTimeline, interactionTimeline, prepareSceneObjects, sceneObjectStyles, sceneObjectMarkup, objectInteractionTimeline } from "./character-motion.mjs";
+import { prepareCharacters, characterStyles, characterMarkup, characterTimeline, interactionTimeline, prepareSceneObjects, sceneObjectStyles, sceneObjectFlightMarkup, sceneObjectFlightStyles, objectInteractionTimeline } from "./character-motion.mjs";
 import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -131,9 +131,9 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-title{font-size:94px;line-height:1.04;font-weight:800;letter-spacing:-3px;margin:0 0 22px}' +
     '#' + id + '-subtitle{font-size:38px;line-height:1.3;color:#e7edf3;margin:0}' +
     '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
-    characterStyles(characters) + sceneObjectStyles(objects) +
+    characterStyles(characters) + sceneObjectStyles(objects) + sceneObjectFlightStyles(objects) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters, objects) + '</div>' +
+    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters, objects) + sceneObjectFlightMarkup(objects) + '</div>' +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
