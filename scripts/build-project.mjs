@@ -102,7 +102,7 @@ async function prepareDialogues() {
     if (!(duration > 0) || start + duration > totalDuration + 0.001) throw new Error("Dialogue " + dialogue.id + " exceeds project duration.");
     const pcm = execFileSync("ffmpeg", ["-v","error","-i",audioPath,"-f","s16le","-acodec","pcm_s16le","-ac","1","-ar","16000","pipe:1"], { maxBuffer: 64 * 1024 * 1024 });
     const mouthActivity = analyzePcm16le(pcm, { sampleRate: 16000, frameMs: 40, minOpenMs: 80 });
-    clips.push({ id: dialogue.id, speaker: dialogue.speaker, text: dialogue.text, file: filename, start, duration, volume, mouthActivity });
+    clips.push({ id: dialogue.id, speaker: dialogue.speaker, text: dialogue.text, file: filename, start, duration, volume, mouthActivity, autoDirection: dialogue.autoDirection || null });
     previousDialogueEnd = start + duration;
     previousSpeaker = dialogue.speaker;
   }
