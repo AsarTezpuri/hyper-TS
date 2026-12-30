@@ -53,6 +53,7 @@ jobs:
         env:
           STORY_FILE: examples/line-art-motion-proof.json
           VIDEO_ASPECT: "16:9"
+          DOWNLOAD_QUALITY: "1080p"
           AUDIO_MODE: visual-only
         run: npm run build:project
 
