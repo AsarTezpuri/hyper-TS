@@ -107,6 +107,25 @@ Example:
 
 Cues are validated against character IDs and scene duration, and use the generated character position as their starting point. These are procedural position/rotation/lean cues, not skeletal hand animation or physical-contact simulation. Handshake, holding, grabbing, object exchange and other contact actions still require authored pose artwork/rigs and must be visually reviewed.
 
+### Articulated arm overlays
+
+For visible arm gestures, a character can optionally provide transparent, independently pivoted arm artwork in `arms.left` and/or `arms.right`. Each arm needs its own PNG/WebP image aligned to the character canvas. Placement and pivot values are percentages within the character layer:
+
+```json
+{
+  "arms": {
+    "right": {
+      "image": "assets/characters/hare-right-arm.png",
+      "x": 58, "y": 38, "width": 42, "height": 38,
+      "pivotX": 12, "pivotY": 18,
+      "rotation": 0
+    }
+  }
+}
+```
+
+The `reach` cue animates the selected arm (right by default) when that overlay exists. New `wave` and `point` cues animate the selected arm; these two cues require the matching arm overlay. Example: `{ "type": "wave", "actor": "hare", "target": "tortoise", "arm": "right", "start": 4.2, "duration": 0.8 }`. The transparent overlay must be cropped/aligned so its pivot sits exactly on the shoulder and its base pose matches the body art. This provides a single rotating limb layer, not elbow/wrist skeletal articulation; true hand contact, holding and object exchange remain pending rigged or multi-pose artwork.
+
 ## Independent head-gaze movement
 
 A character may optionally provide a separately rendered transparent head overlay using `head.image`, with percentage-based placement (`x`, `y`, `width`, `height`) and a rotation pivot (`originX`, `originY`). During another character's dialogue, the listener head turns toward the active speaker based on their relative screen positions; urgent emotion cues increase the turn slightly. The gaze interval is clipped to both characters' visibility windows and returns the head to neutral when the line ends. To avoid a doubled head, the character's base/body artwork must be prepared without the head in the overlay region. This pass rotates the supplied head artwork as a single layer; it does not synthesize eye direction, blinking, or facial muscle movement. No head assets are bundled by default.
