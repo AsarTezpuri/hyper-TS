@@ -39,7 +39,7 @@ export function prepareCharacters(scene, repo, assetDir) {
       }
       const x = Number(c.mouth.x ?? 50), y = Number(c.mouth.y ?? 35);
       const width = Number(c.mouth.width ?? 18), height = Number(c.mouth.height ?? 10);
-      if (![x,y,width,height].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100)
+      if (![x,y,width,height].every(Number.isFinite) || x < -100 || x > 200 || y < -100 || y > 200 || width < 10 || width > 300 || height < 10 || height > 300)
         throw new Error("Invalid mouth placement for " + id);
       mouth = { ...mouthFiles, x, y, width, height };
     }
@@ -213,7 +213,7 @@ export function prepareSceneObjects(scene, characters, repo, assetDir) {
     if (!raw.image || rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Scene object asset must be inside repository: " + raw.image);
     const ext = path.extname(source).toLowerCase();
     if (![".png", ".webp", ".jpg", ".jpeg"].includes(ext)) throw new Error("Unsupported scene object image: " + ext);
-    const x = Number(raw.x ?? 76), y = Number(raw.y ?? 62), width = Number(raw.width ?? 18), height = Number(raw.height ?? 18);
+    const x = Number(raw.x ?? 90), y = Number(raw.y ?? 35), width = Number(raw.width ?? 130), height = Number(raw.height ?? 130);
     if (![x,y,width,height].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100) throw new Error("Invalid scene object placement for " + id);
     const folder = path.join(assetDir, "objects"); mkdirSync(folder, { recursive: true });
     const filename = id + ext; copyFileSync(source, path.join(folder, filename));
@@ -230,13 +230,23 @@ export function sceneObjectMarkup(objects = []) {
 }
 export function objectInteractionTimeline(objects = [], interactions = [], characters = [], sceneDuration = Infinity) {
   const byObject = new Map(objects.map(o => [o.id,o])), byCharacter = new Map(characters.map(c => [c.id,c])), parts = [];
+  const state = new Map(objects.map(object => [object.id, "hidden"]));
+  const ordered = interactions.filter(cue => ["pickup","release"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
+  for (const cue of ordered) {
+    const object = byObject.get(cue.object);
+    if (!object) throw new Error("Object interaction references unknown object: " + cue.object);
+    const current = state.get(object.id);
+    if (cue.type === "pickup" && current !== "hidden") throw new Error("Object " + object.id + " cannot be picked up while already held.");
+    if (cue.type === "release" && current !== "held") throw new Error("Object " + object.id + " cannot be released before pickup.");
+    state.set(object.id, cue.type === "pickup" ? "held" : "hidden");
+  }
   for (const cue of interactions) {
     if (!["pickup","release"].includes(cue.type)) continue;
     const object = byObject.get(cue.object), actor = byCharacter.get(cue.actor);
     const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8), side = cue.arm === "left" ? "left" : "right";
     if (!object || !actor || object.character !== actor.id) throw new Error("Object " + cue.type + " needs an object owned by the cue actor.");
     if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
-    if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
+    if (object.arm !== side) throw new Error("Object " + object.id + " is anchored to the " + object.arm + " hand; cue must use the same arm.");\n    if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
     if (cue.type === "pickup") parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
     else parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
     parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:' + (cue.type === "pickup" ? '"-=12"' : '0') + ',duration:.28,ease:"sine.out"},' + start + ');');
