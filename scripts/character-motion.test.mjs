@@ -34,7 +34,7 @@ test("single-frame characters remain supported for non-walk motion", () => {
 
 const speakingCharacter = {
   ...character, id: "hare", speaker: "Hare",
-  mouth: { closed: "assets/characters/hare-mouth-closed.png", open: "assets/characters/hare-mouth-open.png", x: 48, y: 32, width: 16, height: 9, fps: 6 }
+  mouth: { closed: "assets/characters/hare-mouth-closed.png", open: "assets/characters/hare-mouth-open.png", x: 48, y: 32, width: 16, height: 9 }
 };
 
 test("mouth poses follow audio-energy events for the matching speaker", () => {
