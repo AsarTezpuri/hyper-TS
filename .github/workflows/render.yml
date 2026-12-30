@@ -15,6 +15,12 @@ on:
         type: choice
         default: "16:9"
         options: ["9:16", "16:9"]
+      story_file:
+        description: "Story manifest"
+        required: true
+        type: choice
+        default: "examples/honest-woodcutter.json"
+        options: ["examples/honest-woodcutter.json", "examples/hare-tortoise-full.json"]
 
 permissions:
   contents: read
@@ -55,37 +61,38 @@ jobs:
           node --test scripts/audio-mouth-analysis.test.mjs
           node --test scripts/camera-direction.test.mjs
       - name: Arrange shuffled story images against scene descriptions
+        if: ${{ inputs.story_file == 'examples/hare-tortoise-full.json' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: npm run images:arrange
       - name: Analyze story and automatically direct every character voice
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: node scripts/analyze-voice-direction.mjs
       - name: Generate every character dialogue with Gemini TTS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: npm run audio:generate
       - name: Build story with selected duration and aspect ratio
         env:
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
           VIDEO_LENGTH: ${{ inputs.video_length }}
           VIDEO_ASPECT: ${{ inputs.resolution }}
         run: npm run build:project
       - name: Apply emotion-matched character expressions
         env:
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: node scripts/apply-character-expressions.mjs
       - name: Apply independent head-gaze direction
         env:
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: node scripts/apply-head-gaze.mjs
       - name: Apply scene-aware camera direction
         env:
-          STORY_FILE: examples/hare-tortoise-full.json
+          STORY_FILE: ${{ inputs.story_file }}
         run: npm run camera:apply
       - name: Render with HyperFrames
         run: npm run render
