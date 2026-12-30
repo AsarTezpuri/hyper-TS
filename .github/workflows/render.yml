@@ -1,32 +1,43 @@
-name: HyperFrames smoke test
+name: HyperFrames story renderer
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      video_length:
+        description: "Video length"
+        required: true
+        type: choice
+        default: "60"
+        options: ["30", "60", "90"]
+      resolution:
+        description: "Video aspect ratio"
+        required: true
+        type: choice
+        default: "16:9"
+        options: ["9:16", "16:9"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: hyperframes-smoke-${{ github.ref }}
-  cancel-in-progress: true
+  group: hyperframes-render-\${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
-      - name: Download source archive (SHA-256 repository compatible)
+      - name: Download source archive
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           curl -fL --retry 3 \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_REF_NAME}" \
+            -H "Authorization: Bearer \${GH_TOKEN}" \
+            "https://api.github.com/repos/\${GITHUB_REPOSITORY}/tarball/\${GITHUB_REF_NAME}" \
             -o /tmp/hyper-ts-source.tar.gz
-          tar -xzf /tmp/hyper-ts-source.tar.gz --strip-components=1 -C "${GITHUB_WORKSPACE}"
+          tar -xzf /tmp/hyper-ts-source.tar.gz --strip-components=1 -C "\${GITHUB_WORKSPACE}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -35,31 +46,28 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Generate character dialogue with Gemini TTS
+      - name: Generate every character dialogue with Gemini TTS
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: examples/hare-tortoise-full.json
         run: npm run audio:generate
-      - name: Build project
+      - name: Build story with selected duration and aspect ratio
         env:
           STORY_FILE: examples/hare-tortoise-full.json
+          VIDEO_LENGTH: \${{ inputs.video_length }}
+          VIDEO_ASPECT: \${{ inputs.resolution }}
         run: npm run build:project
-      - name: Stage standalone soundtrack
-        run: |
-          mkdir -p artifacts
-          cp render-project/assets/music-bed.mp3 artifacts/hyper-ts-ambient-bed.mp3
       - name: Render with HyperFrames
         run: npm run render
-      - name: Run output QC
+      - name: Run strict output QC
         run: npm run qc
-      - name: Upload MP4 and QC report
+      - name: Upload final MP4 and QC report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hyper-ts-render-${{ github.run_number }}
+          name: hyper-ts-render-\${{ github.run_number }}
           path: |
             artifacts/hyper-ts-demo.mp4
-            artifacts/hyper-ts-ambient-bed.mp3
             artifacts/qc-report.json
             assets/audio/*.wav
           if-no-files-found: warn
