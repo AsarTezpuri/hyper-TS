@@ -127,7 +127,7 @@ Example scene fragment:
       "mouth": {
         "closed": "assets/characters/hare-mouth-closed.png",
         "open": "assets/characters/hare-mouth-open.png",
-        "x": 48, "y": 32, "width": 16, "height": 9, "fps": 7
+        "x": 48, "y": 32, "width": 16, "height": 9
       },
       "motion": "run",
       "fps": 12,
