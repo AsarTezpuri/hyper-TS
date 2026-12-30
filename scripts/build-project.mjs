@@ -108,7 +108,7 @@ async function prepareDialogues() {
     if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("Dialogue audio must be inside repository: " + relativeSource);
     const ext = path.extname(source).toLowerCase();
     if (![".wav", ".mp3", ".m4a", ".aac", ".ogg", ".flac"].includes(ext)) throw new Error("Unsupported dialogue audio format: " + ext);
-    await readFile(source).catch(() => { throw new Error("Missing audio for " + dialogue.id + ". Run npm run audio:generate first."); });
+    await readFile(source).catch(() => { throw new Error("Missing audio for " + dialogue.id + ". Supply a prepared audio file via dialogue.audio or assets/audio/" + dialogue.id + ".wav."); });
     const folder = path.join(assetDir, "dialogue");
     mkdirSync(folder, { recursive: true });
     const filename = dialogue.id + ext;
