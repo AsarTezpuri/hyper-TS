@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { prepareCharacters, characterStyles, characterMarkup, characterTimeline } from "./character-motion.mjs";
+import { prepareCharacters, characterStyles, characterMarkup, characterTimeline, interactionTimeline } from "./character-motion.mjs";
 import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -139,7 +139,7 @@ function sceneHtml(scene, imageFile, characters = [], dialogueClips = [], sceneS
     '<div id="' + id + '-rule"></div></div></div><script>' +
     'window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});' +
     'tl.fromTo("#' + id + '-world",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
-    characterTimeline(characters, dialogueClips, sceneStart, duration) +
+    characterTimeline(characters, dialogueClips, sceneStart, duration) + interactionTimeline(characters, scene.interactions || [], duration) +
     'tl.fromTo("#' + id + '-eyebrow",{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:"power3.out"},.35);' +
     'tl.fromTo("#' + id + '-title",{opacity:0,y:42,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out"},.8);' +
     'tl.fromTo("#' + id + '-subtitle",{opacity:0,y:24},{opacity:1,y:0,duration:.9,ease:"power2.out"},1.7);' +
