@@ -49,7 +49,8 @@ test("mouth poses follow audio-energy events for the matching speaker", () => {
   assert.match(timeline, /hare-mouth-open/);
   assert.match(timeline, /opacity:1/);
   assert.match(timeline, /1.32/);
-  assert.doesNotMatch(timeline, /3\\.32/);
+  assert.ok(timeline.includes("opacity:0},3.5"));
+  assert.ok(html.includes('style="opacity:0"'));
 });
 
 test("characters without mouth assets retain their existing timeline", () => {
