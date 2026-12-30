@@ -18,8 +18,9 @@ const qualityHeights = { "240p": 240, "480p": 480, "720p": 720, "1080p": 1080 };
 if (!Object.hasOwn(qualityHeights, downloadQuality)) throw new Error("DOWNLOAD_QUALITY must be 240p, 480p, 720p or 1080p.");
 const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
 const fps = manifest.project.fps;
-const height = qualityHeights[downloadQuality];
-const width = requestedAspect === "9:16" ? Math.round(height * 9 / 16) : Math.round(height * 16 / 9);
+const shortSide = qualityHeights[downloadQuality];
+const width = requestedAspect === "9:16" ? shortSide : Math.round(shortSide * 16 / 9);
+const height = requestedAspect === "9:16" ? Math.round(shortSide * 16 / 9) : shortSide;
 manifest.project.width = width;
 manifest.project.height = height;
 if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
