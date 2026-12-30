@@ -14,6 +14,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 - [x] Story-aware image arrangement step: Gemini vision matches shuffled images from `assets/inbox/` to scene descriptions and writes the scene image assignments before rendering.
 - [x] Dialogue audio is placed on the absolute story timeline; generated clip durations are probed before building.
 - [x] Dialogue clips are automatically queued sequentially using measured WAV durations, preventing overlap and truncation when requested cue points are too close.
+- [x] Configurable dialogue gaps: separate same-speaker and character-change pauses; actual downstream captions/audio use the adjusted start times.
 - [x] QC checks that every generated dialogue has a caption entry and valid in-project start/end timing.
 - [x] Dialogue captions are burned at the exact generated clip start/end times, using white text on a dark translucent backing for contrast across light and dark backgrounds.
 - [ ] Verify image arrangement against a real shuffled user image set and confirm all images are assigned correctly.
@@ -26,6 +27,8 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 - [x] Gemini 3.8 Flash TTS integration through the Gemini Developer API `generateContent` endpoint (corrected; Interactions API is not supported by this model).
 - [x] API key read from GEMINI_API_KEY; never stored in source.
 - [x] Per-line character voice assignment and speech-style metadata.
+- [x] Per-character baseline voice style plus per-dialogue style override for emotion, tone, pace and delivery.
+- [x] Optional per-dialogue expression cues (gasp, sigh, laugh, breath and pause tags) passed as Gemini inline vocal tags, separate from spoken words.
 - [x] Verbatim dialogue text; no narrator track.
 - [x] Dialogue WAV clips inserted into the HyperFrames audio timeline.
 - [x] Example manifest and setup instructions.
@@ -35,6 +38,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 - [x] Add GEMINI_API_KEY to GitHub Actions repository secrets (user confirmed).
 - [x] Generate real dialogue WAVs with the user's key using the dedicated two-character voice-test manifest.
 - [x] Render the dedicated two-character voice-test project with generated dialogue clips.
+- [ ] Listen to emotion/style/expression results and tune prompts based on actual generated clips.
 - [ ] Listen to the final voice quality and approve the character casting.
 - [ ] Verify scene image ingestion and audio/video sync on a complete story render.
 - [x] Verify final MP4 and QC artifact from Actions.
