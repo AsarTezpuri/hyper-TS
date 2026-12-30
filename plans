@@ -78,7 +78,11 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add dialogue-aware listener reactions for non-speaking characters, clipped to scene and character visibility.
 - [x] Orient listener body subtly toward the active speaker using their relative on-screen positions; urgent dialogue gets a slightly stronger attentive reaction.
 - [x] Add tests for listener/speaker isolation and reaction timing. (Execution still pending.)
-- [ ] Add separate head/eye gaze assets or rig controls; current listener orientation is a restrained whole-character body turn, not independent eye tracking.
+- [x] Add an optional independent head-overlay pass with listener head turns toward the active speaker, direction inferred from relative screen positions and urgency-scaled.
+- [x] Clip head-gaze timing to both listener and speaker visibility; return the head to neutral after the dialogue line.
+- [x] Add focused head-gaze direction, timing, self-dialogue isolation and missing-asset tests; include the suite in the render workflow test gate.
+- [ ] Supply headless body art and aligned transparent head overlays for each character; inspect head pivots and overlap in a real MP4.
+- [ ] Independent eye tracking/blinking remains pending; current head-gaze rotates the supplied head layer only.
 - [ ] Interaction phase 3: authored hand gestures, two-character choreography, physical contact and object interaction.
 
 ## Pending end-to-end verification
