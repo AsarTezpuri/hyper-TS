@@ -124,7 +124,8 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
       for (let frame = 0; frame < c.frames.length; frame++)
         script += 'tl.set("#' + c.id + '-frame-' + frame + '",{opacity:' + (frame === active ? 1 : 0) + '},' + (c.startAt + step * frameDuration) + ');';
     }
-    script += dialogueBodyActionTimeline(c, dialogues, sceneStart, sceneDuration);\n    if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
+    script += dialogueBodyActionTimeline(c, dialogues, sceneStart, sceneDuration);
+    if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
     if (c.mouth) {
