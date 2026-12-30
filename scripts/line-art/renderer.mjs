@@ -1,22 +1,18 @@
 
 import { gait } from "./upstream/gait.ts";
 import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
+import { motionPoseWeight } from "../motion/contract.mjs";
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
 const num = (value) => Number(value).toFixed(2);
 const pathFor = (points) => "M" + points.map(([x,y]) => num(x) + " " + num(y)).join(" L");
-const smoothstep = (value) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
 const GAIT_SUPPRESSING_ACTIONS = new Set(["stop", "sit", "rise", "jump", "fall"]);
 
 export function lineArtGaitDrive(time, actions) {
   let drive = 1;
   for (const action of actions) {
-    if (!GAIT_SUPPRESSING_ACTIONS.has(action.type) || time < action.start || time > action.start + action.duration) continue;
-    const elapsed = time - action.start;
-    const remaining = action.start + action.duration - time;
-    const blendIn = action.blendIn > 0 ? smoothstep(elapsed / action.blendIn) : 1;
-    const blendOut = action.blendOut > 0 ? smoothstep(remaining / action.blendOut) : 1;
-    drive = Math.min(drive, 1 - Math.min(blendIn, blendOut));
+    if (!GAIT_SUPPRESSING_ACTIONS.has(action.type)) continue;
+    drive = Math.min(drive, 1 - motionPoseWeight(action, time));
   }
   return drive;
 }
