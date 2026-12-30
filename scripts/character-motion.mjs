@@ -89,7 +89,7 @@ export function characterStyles(characters) {
   return characters.map(c => {
     const base = "#" + c.id + "{position:absolute;left:0;top:" + c.y + "%;width:" + c.width + "%;height:" + c.height + "%;transform:translate(-50%,-50%);pointer-events:none}#" + c.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}";
     const mouth = c.mouth ? "#" + c.id + "-mouth{position:absolute;left:" + c.mouth.x + "%;top:" + c.mouth.y + "%;width:" + c.mouth.width + "%;height:" + c.mouth.height + "%}#" + c.id + "-mouth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}" : "";
-    const arms = Object.entries(c.arms || {}).map(([side, arm]) => "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);pointer-events:none}#" + c.id + "-arm-" + side + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}").join("");
+    const arms = Object.entries(c.arms || {}).map(([side, arm]) => "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);opacity:0;pointer-events:none}#" + c.id + "-arm-" + side + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}").join("");
     return base + mouth + arms;
   }).join("");
 }
@@ -237,6 +237,10 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
     const steps = Math.max(1, Math.ceil(c.duration * c.fps));
     let script = 'tl.set("#' + c.id + '",{left:"' + c.fromX + '%"},' + c.startAt + ');';
     script += 'tl.to("#' + c.id + '",{left:"' + c.toX + '%",duration:' + c.duration + ',ease:"none"},' + c.startAt + ');';
+    for (const side of Object.keys(c.arms || {})) {
+      script += 'tl.set("#' + c.id + '-arm-' + side + '",{opacity:1},' + c.startAt + ');';
+      script += 'tl.set("#' + c.id + '-arm-' + side + '",{opacity:0},' + (c.startAt + c.duration) + ');';
+    }
     for (let step = 0; step < steps; step++) {
       const active = step % c.frames.length;
       for (let frame = 0; frame < c.frames.length; frame++)
