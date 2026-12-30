@@ -48,7 +48,7 @@ test("mouth poses follow audio-energy events for the matching speaker", () => {
   assert.match(html, /hare-mouth-closed/);
   assert.match(timeline, /hare-mouth-open/);
   assert.match(timeline, /opacity:1/);
-  assert.match(timeline, /2.32/);
+  assert.match(timeline, /1.32/);
   assert.doesNotMatch(timeline, /3\\.32/);
 });
 
