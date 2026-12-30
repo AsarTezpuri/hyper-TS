@@ -37,6 +37,8 @@ Fast moves use a short configurable move duration and then hold their final fram
 
 ## Director-led animation direction
 
+**Integration status:** The first validator/report layer and CI tests are implemented on `feat/diko-director-integration`. This establishes an auditable direction contract; it does not yet auto-generate new poses or make the raster characters articulate.
+
 Hyper-TS uses an original, Diko-inspired adaptation of animation-directing principles: identify the audience's attention target, separate camera movement from subject movement, plan key poses and visible changes, and time anticipation, action, hold and settle beats. This is a directing/validation layer; it does not copy or install Diko's agent skills, and it does not replace Hyper-TS renderers.
 
 A scene can optionally declare an `animationDirection` plan. Each beat is scene-local and must name a real character, the camera or the environment, describe a visible key pose, and give a timing, spacing and reason. Example:
