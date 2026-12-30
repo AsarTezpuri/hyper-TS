@@ -374,5 +374,12 @@
         "start": 84
       }
     ]
+  },
+  "cameraDirection": {
+    "engine": "gemini-2.5-flash-vision",
+    "lockedSceneIds": [
+      "scene-01",
+      "scene-02"
+    ]
   }
 }
