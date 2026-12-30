@@ -86,8 +86,11 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add timed scene-level two-character interaction cues with validated actor/target IDs and scene-local timing.
 - [x] Implement coordinated approach, face-target, reach, recoil and retreat choreography using character position and restrained body transforms.
 - [x] Add focused tests for paired approach movement, individual action cues and invalid interaction definitions; these run in the existing character-motion test gate.
-- [ ] Author interaction cues for each story beat and visually tune spacing, timing and character facing in a real MP4.
-- [ ] Add true hand/arm articulation, physical contact (handshake, holding, grabbing) and object exchange using authored rigs/pose assets; procedural body transforms alone cannot create these actions.
+- [x] Add optional independently pivoted transparent left/right arm overlay layers with validated placement and PNG/WebP assets.
+- [x] Extend interaction cues with arm-driven reach, wave and point gestures; wave/point require the matching arm overlay.
+- [x] Add focused tests for arm overlay markup, visibility, pivots and wave/point/reach cue generation. (Execution still pending.)
+- [ ] Supply shoulder-aligned arm artwork for each character and visually tune pivots/gesture direction in a real MP4.
+- [ ] Add elbow/wrist articulation and physical contact (handshake, holding, grabbing) and object exchange using authored rigs/pose assets; single-layer arm rotation is not skeletal animation.
 
 ## Pending end-to-end verification
 - [x] GEMINI_API_KEY configured in GitHub Actions repository secrets (user confirmed).
