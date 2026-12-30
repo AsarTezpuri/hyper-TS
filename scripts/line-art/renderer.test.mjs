@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gait } from "./upstream/gait.ts";
-import { lineArtCharacterMarkup, lineArtCharacterTimeline } from "./renderer.mjs";
+import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtGaitDrive } from "./renderer.mjs";
 import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
 
 test("upstream gait solver produces stable walk, shuffle and run poses", () => {
@@ -32,6 +32,19 @@ test("line-art timeline samples deterministic articulated poses within character
   assert.match(timeline,/woodcutter-lineart-arm-b/);
   assert.match(timeline,/1\.0000/);
   assert.doesNotMatch(timeline,/3\.1000/);
+});
+
+
+test("gait eases into stationary actions and resumes after their blend-out", () => {
+  const [stop] = normalizeLineArtActions({ actions: [{ type: "stop", start: 1, duration: 1 }] }, 4);
+  assert.equal(lineArtGaitDrive(1, [stop]), 1);
+  assert.ok(lineArtGaitDrive(1.09, [stop]) < 0.6);
+  assert.equal(lineArtGaitDrive(1.18, [stop]), 0);
+  assert.equal(lineArtGaitDrive(1.5, [stop]), 0);
+  assert.ok(lineArtGaitDrive(1.82, [stop]) > 0.99);
+  assert.equal(lineArtGaitDrive(2, [stop]), 1);
+  const [wave] = normalizeLineArtActions({ actions: [{ type: "wave", start: 1, duration: 1 }] }, 4);
+  assert.equal(lineArtGaitDrive(1.5, [wave]), 1);
 });
 
 test("line-art action contract validates gesture timing and emits head/body/arm motion", () => {
