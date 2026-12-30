@@ -24,7 +24,16 @@ test("compiles director beats into Line Art pose actions", () => {
   assert.equal(result.scene.characters[0].actions[2].blendIn, 0.18);
 });
 
-test("react beats map the described visible pose instead of a generic gesture", () => {\n  const input = { id: "pose-choice", duration: 3, characters: [{ id: "hero", engine: "line-art" }], animationDirection: { beats: [\n    { at: 0, duration: 0.6, subject: "hero", action: "react", keyPose: "Character turns to face the doorway", spacing: "snappy" },\n    { at: 1, duration: 0.6, subject: "hero", action: "react", keyPose: "The arm reaches and points toward the doorway", spacing: "ease-out" }\n  ] } };\n  const result = applyAnimationDirection(input);\n  assert.deepEqual(result.scene.characters[0].actions.map(a => a.type), ["turn", "point"]);\n});\n\ntest("does not mutate the source manifest or its authored action list", () => {
+test("react beats map the described visible pose instead of a generic gesture", () => {
+  const input = { id: "pose-choice", duration: 3, characters: [{ id: "hero", engine: "line-art" }], animationDirection: { beats: [
+    { at: 0, duration: 0.6, subject: "hero", action: "react", keyPose: "Character turns to face the doorway", spacing: "snappy" },
+    { at: 1, duration: 0.6, subject: "hero", action: "react", keyPose: "The arm reaches and points toward the doorway", spacing: "ease-out" }
+  ] } };
+  const result = applyAnimationDirection(input);
+  assert.deepEqual(result.scene.characters[0].actions.map(a => a.type), ["turn", "point"]);
+});
+
+test("does not mutate the source manifest or its authored action list", () => {
   const before = JSON.stringify(scene);
   applyAnimationDirection(scene);
   assert.equal(JSON.stringify(scene), before);
