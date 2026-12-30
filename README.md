@@ -397,7 +397,7 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 6 — Hyper-TS rendering integration
 - [x] Add an opt-in engine=line-art character path to scene composition.
-- [x] Convert sampled gait poses into deterministic SVG path timeline updates inside HyperFrames scene compositions, interpolating between samples with eased-free GSAP attribute tweens rather than frame-stepped path swaps.
+- [x] Convert sampled gait poses into deterministic SVG path timeline updates inside HyperFrames scene compositions, interpolating between samples with linear GSAP attribute tweens rather than frame-stepped path swaps.
 - [ ] Support mixed scenes containing generated animated characters, existing illustrations, backgrounds and props.
 - [ ] Add frame caching and reuse so unchanged assets/motions are not needlessly regenerated.
 - [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
