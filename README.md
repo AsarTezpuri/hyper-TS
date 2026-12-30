@@ -2,26 +2,26 @@
 
 Hyper-TS turns scene images and a timed story manifest into an animated MP4 using HyperFrames and FFmpeg.
 
-## Google AI Studio single-slot voice-over
+## Single-slot voice-over — replacement provider pending
 
-Open **Actions → Gemini Voice-over Studio → Run workflow**. Choose one voice from the feminine/masculine voice list, select a voice style, optionally select an expression cue, paste the complete dialogue into the single dialogue field, and run. The workflow generates one WAV file and uploads it with a small settings report as the `hyper-ts-voice-over` artifact. The API key remains in the `GEMINI_API_KEY` repository secret.
+The existing Gemini-based voice-over workflow is legacy and is no longer the selected TTS path. A replacement provider and workflow will be selected and integrated before voice-over generation is considered production-ready. Do not use Google TTS for new story renders.
 
 The one-slot studio is separate from the story renderer: it does not create multiple dialogue cards and does not change the existing story pipeline.
 
-## Google AI Studio character dialogue
+## Character dialogue and narration — TTS provider to be selected
 
-Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. Narration is supported as an optional named speaker when requested in a story manifest, alongside character dialogue.
+Google Gemini TTS has been removed from the approved Hyper-TS plan. The project will use a different TTS provider; provider selection, API integration, voice mapping and validation are pending. Narration remains an optional named speaker when requested in a story manifest, alongside character dialogue.
 
-1. Create an API key at [Google AI Studio API keys](https://aistudio.google.com/apikey).
+1. Select and configure the replacement TTS provider. Provider-specific credentials and setup instructions will be documented after selection.
 2. In GitHub, open this repo's **Settings → Secrets and variables → Actions → New repository secret**.
-3. Set the secret name to `GEMINI_API_KEY` and paste the key as its value. Never put the key in source code or story.json.
+3. Store the replacement provider's API key in GitHub Actions Secrets. Never put credentials in source code or story.json.
 4. Add dialogue entries to `story.json`; see `examples/story-with-dialogue.json`.
 5. Run **Actions → HyperFrames story renderer**. The workflow uses `examples/hare-tortoise-full.json` to generate dialogue, build the project, apply camera direction, render an MP4, run QC and upload artifacts.
 
 Local usage (Node 22.19+, FFmpeg and FFprobe required):
 
 ```bash
-export GEMINI_API_KEY="your-key"
+export TTS_API_KEY="your-key"
 npm run audio:generate
 npm run build:project
 npm run camera:apply
@@ -29,7 +29,7 @@ npm run render
 npm run qc
 ```
 
-The generator uses the Gemini Developer API REST endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, authenticates with the `x-goog-api-key` header, and makes one API request per dialogue line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed. Set `STORY_FILE` to select a different story manifest for both audio generation and project building.
+The replacement TTS adapter must preserve supplied dialogue verbatim and send voice/delivery instructions separately from spoken text. Provider model, endpoint, authentication and request batching will be documented after selection. Set `STORY_FILE` to select a different story manifest for audio generation and project building.
 
 ## Render choices and automatic duration
 
@@ -41,7 +41,7 @@ Put shuffled story illustrations in `assets/inbox/`. Before TTS and rendering, `
 
 ## Story-aware automatic voice direction
 
-Before TTS, Hyper-TS sends the story premise, ordered scenes, timestamp-matched scene context, character profiles and the full dialogue sequence to Gemini Flash. It assigns each line an emotion, intensity, acting direction, pace, pitch tendency, Gemini TTS style instruction and (only when justified) one supported inline expression cue. The generated direction is stored in each dialogue's `autoDirection` object and an `artifacts/voice-direction-report.json` audit report. The TTS stage consumes this automatic direction by default. Set `styleMode: "manual"` or `expressionMode: "manual"` on a dialogue entry to force its authored `style` or `expression` value instead. Exact spoken dialogue text is never altered. A validation layer rejects missing/duplicate IDs, unsupported expression tags and invalid delivery controls; unit tests cover these cases and scene-to-dialogue mapping.
+Before TTS, Hyper-TS analyses the story premise, ordered scenes, timestamp-matched scene context, character profiles and full dialogue sequence to assign each line an emotion, intensity, acting direction, pace, pitch tendency and provider-neutral voice direction, plus (only when justified) a supported inline expression cue. The generated direction is stored in each dialogue's `autoDirection` object and an `artifacts/voice-direction-report.json` audit report. The replacement TTS stage must consume these directions without changing exact spoken dialogue text. Set `styleMode: "manual"` or `expressionMode: "manual"` on a dialogue entry to force its authored `style` or `expression` value instead. A validation layer rejects missing/duplicate IDs, unsupported expression tags and invalid delivery controls; unit tests cover these cases and scene-to-dialogue mapping.
 
 ## Scene-aware camera direction
 
@@ -217,19 +217,19 @@ Each generated WAV is placed at its absolute manifest start time and measured wi
 
 - `project`: width, height and fps.
 - `scenes[]`: scene id, duration, optional image, visual description and camera settings.
-- `audio.speakers`: speaker-name to Gemini voice mapping.
+- `audio.speakers`: speaker-name to replacement-provider voice mapping (pending provider selection).
 - `audio.dialogues[]`: `id`, `speaker`, exact `text`, absolute `start` in seconds, optional `style`, `voice`, `volume`, and `audio` path.
 
 Example voice mapping: Hare=`Puck`; Tortoise=`Charon`. Change these in the manifest. Dialogue clip duration is measured from the generated audio using FFprobe, and the builder rejects clips that exceed the video timeline.
 
-Gemini unary TTS returns WAV audio (24 kHz, mono, 16-bit PCM). Ambient music remains a separate low-volume track.
+The replacement TTS adapter must normalize generated speech to the pipeline's required WAV format. Ambient music remains a separate low-volume track.
 
 ## Pipeline
 
 ```
 scene images + story.json
         ↓
-Gemini story-aware voice direction + TTS → character WAV clips
+Provider-neutral story-aware voice direction + selected TTS provider → character WAV clips
         ↓
 HyperFrames scene composition + timed dialogue + music
         ↓
@@ -286,7 +286,7 @@ Camera movement is generated as a scene-level timeline pass, but its visual qual
 
 ## Security
 
-Keep `GEMINI_API_KEY` in GitHub Actions Secrets or a local environment variable. Never commit the key or private voice recordings. API usage is subject to Google model availability, quotas and pricing.
+Keep credentials for each retained service in GitHub Actions Secrets or a local environment variable. Never commit keys or private voice recordings. Replacement TTS provider availability, quotas and pricing remain to be evaluated.
 
 
 ### Cross-character object handoff
@@ -338,7 +338,7 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | HyperFrames 0.10.82 | Scene composition and MP4 rendering | In use |
 | FFmpeg / FFprobe | Audio decoding, media rendering, duration probing and QC | In use |
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
-| Google Gemini Developer API | Story-aware voice direction, image matching and Gemini TTS | In use when the selected workflow requires it |
+| Google Gemini Developer API | Image matching and story-aware voice analysis only; Gemini TTS is not selected | In use for non-TTS tasks when required |
 | GitHub Actions | Automated render and voice-over workflows | In use |
 | Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Approved; integration pending |
 
@@ -384,7 +384,7 @@ Story + character references + scene assets + selected art style
 The target motion system separates movement from appearance. A compatible motion specification should drive line-art, Ghibli-inspired, anime, wool/felt and watercolor character adapters. This is a target architecture, not a claim that those adapters already exist. Flattened illustrations still require reliable automatic segmentation, rigging, missing-region reconstruction and style-preserving preparation before articulated movement can be applied.
 
 ## Project objective
-Standalone image-to-motion MP4 engine with timed character dialogue and optional narration, story-aware voice direction, scene-aware camera movement and progressively richer character animation. Google AI Studio Gemini API is the selected TTS provider. Narration is enabled only when requested for a story.
+Standalone image-to-motion MP4 engine with timed character dialogue and optional narration, provider-neutral story-aware voice direction, scene-aware camera movement and progressively richer character animation. Google TTS is not part of the approved plan; a replacement TTS provider is pending selection. Narration is enabled only when requested for a story.
 
 ## Render configuration
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
@@ -417,9 +417,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue and optional
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
 ## Voice and character animation status
-- [x] Separate single-slot Voice-over Studio workflow with voice selection, style selection, optional expression cue, one dialogue field and downloadable WAV artifact.
-- [x] Gemini 3.8 Flash TTS integration through Gemini Developer API generateContent.
-- [x] API key read from GEMINI_API_KEY; never stored in source.
+- [ ] Replace the legacy Gemini-based single-slot Voice-over Studio with a provider-neutral workflow after selecting the new TTS provider.
+- [x] Previous Gemini TTS integration documented as legacy; removed from the approved provider plan.
+- [ ] Select and integrate a replacement TTS provider; document licensing, commercial-use terms, supported languages, voice controls, costs and rate limits.
+- [ ] Configure replacement TTS credentials through GitHub Actions Secrets; never store credentials in source.
 - [x] Per-line character voice assignment and speech-style metadata.
 - [x] Story-Aware Voice Director assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
 - [x] Strict voice-direction validation and unit tests.
@@ -427,10 +428,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue and optional
 - [x] Persist an auditable voice-direction report for each run.
 - [x] Optional per-dialogue expression cues passed separately from spoken words.
 - [x] Verbatim dialogue text; narrator is supported as an explicitly configured story speaker when narration is requested.
-- [ ] Run refined voice director and Gemini TTS together in Actions; inspect report and listen to generated clips.
+- [ ] Run refined provider-neutral voice director with the replacement TTS provider in Actions; inspect the report and listen to generated clips.
 - [ ] Listen to emotion/style/expression results and tune prompts.
 - [ ] Approve final voice quality and character casting.
-- [ ] Run Voice-over Studio with a real dialogue and verify downloaded WAV by listening.
+- [ ] Run the replacement Voice-over Studio with real dialogue and verify the WAV by listening.
 - [x] Add character overlay layers with transparent image or ordered frame-sequence assets.
 - [x] Add frame-sequence playback with configurable FPS and scene-timed placement.
 - [x] Add unit tests for character layer markup and frame timeline generation.
@@ -503,12 +504,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue and optional
 - [ ] Supply aligned neutral/panic/regret (and other needed) transparent expression overlays for each character and inspect transitions in a full MP4.
 
 ## Current API configuration
-- Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
-- Model: gemini-3.8-flash-tts
-- API version: v1beta; method: generateContent
-- Output: WAV, 24 kHz, mono, 16-bit PCM
-- Secret: GEMINI_API_KEY
-- Example voices: Hare=Puck; Tortoise=Charon (configurable).
+- TTS provider: Not selected yet.
+- Model and endpoint: Pending provider selection.
+- Output: Normalize to the pipeline's required WAV format.
+- Credential secret: Pending provider selection.
 
 ## Project rules
 - Never commit API keys.
@@ -521,11 +520,11 @@ Standalone image-to-motion MP4 engine with timed character dialogue and optional
 ## Current practical story test — The Honest Woodcutter
 - [x] Create a dedicated English story manifest using all 16 ordered images in assets/images/img_01.png–img_16.png.
 - [x] Add three distinct speaking roles: Narrator, Woodcutter and Fairy.
-- [x] Assign separate Gemini TTS voices and stable baseline delivery profiles to all three roles.
+- [ ] Map separate voices and stable baseline delivery profiles for narrator and each character in the replacement TTS provider.
 - [x] Write complete narration and character dialogue covering the axe falling, the fairy's arrival, the golden and second axe tests, the honest refusals, the reward and the return home.
 - [x] Add scene descriptions and scene-specific camera direction for the full sequence.
 - [x] Add a workflow story selector so this story can be rendered without replacing the existing hare-and-tortoise example.
-- [ ] Generate all story WAV clips with Gemini TTS and listen for voice identity, pronunciation, emotional delivery and timing.
+- [ ] Generate all story WAV clips with the replacement TTS provider and listen for voice identity, pronunciation, emotional delivery and timing.
 - [ ] Render the complete 90-second story and inspect the MP4, camera framing, scene order, captions, audio sync and final duration.
 - [ ] Natural character walking, lip-sync and independent gestures remain unverified for these 16 full-frame illustrations; separate transparent character poses/rig assets may be required.
 
