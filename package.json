@@ -19,6 +19,7 @@
     "test:voice-direction": "node --test scripts/voice-direction.test.mjs",
     "test:character-motion": "node --test scripts/character-motion.test.mjs",
     "test:camera-direction": "node --test scripts/camera-direction.test.mjs",
-    "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs"
+    "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs",
+    "test:character-expressions": "node --test scripts/character-expressions.test.mjs"
   }
 }
