@@ -63,6 +63,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Replace fixed-rate mouth flapping with short-window PCM speech-energy analysis from each measured dialogue WAV; schedule open/closed pose changes from audio activity on the same scene timeline.
 - [x] Add PCM activity-analysis tests and include them in the render workflow's test gate.
 - [x] Run the focused character-motion and PCM mouth-analysis test suites in an isolated Node 22 check: 10/10 passed; GitHub Actions CI still pending.
+- [x] Exercise the FFmpeg WAV-to-PCM decode path with a synthetic voice interval; the detector returned matching 0.20s open / 0.60s close events.
 - [ ] Speaking phase 2: phoneme/viseme-level lip-sync, emotion-matched facial expressions and visual render verification.
 - [ ] Current mouth motion follows coarse audio-energy activity; it is not phoneme/viseme recognition and does not select distinct speech mouth shapes.
 - [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
