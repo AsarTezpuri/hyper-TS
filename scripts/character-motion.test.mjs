@@ -276,5 +276,5 @@ test("scene object pickup and release cues require the owning character hand", (
   ], characters, 5);
   assert.match(timeline,/back.out/);
   assert.match(timeline,/power2.in/);
-  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);
+  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);\n  assert.throws(() => objectInteractionTimeline(objects,[{type:"release",actor:"hare",object:"hare-carrot",start:1}],characters,5),/released before pickup/);\n  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1},{type:"pickup",actor:"hare",object:"hare-carrot",start:2}],characters,5),/already held/);
 });
