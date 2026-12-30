@@ -31,9 +31,9 @@ npm run qc
 
 The generator uses the Gemini Developer API REST endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, authenticates with the `x-goog-api-key` header, and makes one API request per dialogue line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed. Set `STORY_FILE` to select a different story manifest for both audio generation and project building.
 
-## Initial render choices
+## Render choices and automatic duration
 
-The **HyperFrames story renderer** workflow asks for video length (30, 60, or 90 seconds), aspect ratio (9:16 or 16:9), and story manifest. The Honest Woodcutter story is available alongside the Hare and Tortoise example. Scene durations and dialogue start times are scaled proportionally to the selected total runtime.
+The **HyperFrames story renderer** workflow asks for an aspect ratio (9:16 or 16:9) and a story manifest. It does not impose a fixed 30/60/90-second duration or a default runtime. The finished duration is derived from the selected story manifest: scene durations define the visual timeline, and generated dialogue clips are measured and placed with the configured speaker gaps. Each story can therefore be as short or long as its scenes and spoken content require. When changing a story, adjust its scene durations and dialogue start times in that story manifest rather than selecting a global runtime. The builder rejects dialogue that extends beyond the scene timeline instead of silently truncating it.
 
 ## Story image ordering
 
