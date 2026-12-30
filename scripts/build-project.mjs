@@ -30,8 +30,9 @@ if (!Object.hasOwn(qualityHeights, downloadQuality)) throw new Error("DOWNLOAD_Q
 const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
 const fps = manifest.project.fps;
 const shortSide = qualityHeights[downloadQuality];
-const width = requestedAspect === "9:16" ? shortSide : Math.round(shortSide * 16 / 9);
-const height = requestedAspect === "9:16" ? Math.round(shortSide * 16 / 9) : shortSide;
+const longSide = Math.ceil(shortSide * 16 / 9 / 2) * 2;
+const width = requestedAspect === "9:16" ? shortSide : longSide;
+const height = requestedAspect === "9:16" ? longSide : shortSide;
 const typeScale = Math.min(width / 1920, height / 1080);
 const eyebrowSize = Math.max(8, 28 * typeScale);
 const titleSize = Math.max(18, 94 * typeScale);
