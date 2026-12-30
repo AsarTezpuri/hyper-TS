@@ -304,6 +304,9 @@ test("object handoff validates both hand rigs and animates a visible flight betw
   const thrown = objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},{type:"throw",actor:"hare",target:"tortoise",object:"parcel",start:2,duration:.8,targetArm:"left"}],[hare,tortoise],5);
   assert.match(thrown,/rotation:180/);
   assert.match(thrown,/rotation:360/);
+  const roundTrip = objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},{type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2,duration:1,targetArm:"left"},{type:"throw",actor:"tortoise",target:"hare",object:"parcel",start:3.2,duration:.8,targetArm:"right"}],[hare,tortoise],5);
+  assert.match(roundTrip,/parcel-handoff-hare-right/);
+  assert.throws(()=>objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"parcel",start:1},{type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2,targetArm:"left"},{type:"release",actor:"tortoise",object:"parcel",arm:"right",start:3}],[hare,tortoise],5),/active hand/);
   assert.match(timeline,/left:.*47\.50%/);
   assert.throws(()=>objectInteractionTimeline(objects,[
     {type:"pickup",actor:"hare",object:"parcel",start:1},
