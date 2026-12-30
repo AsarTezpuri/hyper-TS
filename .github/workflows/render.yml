@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Validate voice-direction and character-motion unit tests
+      - name: Validate voice, character-motion and camera-direction unit tests
         run: |
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
