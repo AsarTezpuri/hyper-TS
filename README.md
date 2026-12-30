@@ -511,8 +511,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 
 ## Image-aware camera direction
 
-- Every image-backed render runs the Gemini Vision visual director before project build.
-- The director inspects each assigned image and selects a composition-aware camera move, focal point, move strength and optional subtle atmospheric flicker. Close-ups may be held static; wide shots may receive a measured push or pan.
-- The first two Honest Woodcutter shots are explicitly locked to the creator-approved camera directions and are not overwritten by AI.
-- AI decisions are range-validated and written to `artifacts/ai-visual-direction.json`; applied camera moves and flicker are recorded in `artifacts/camera-direction-report.json`.
+- Each image-backed story needs an image-by-image visual direction plan: move, focal point, strength, duration and optional atmospheric flicker. Close-ups can be held static; wide shots can receive a measured push or pan.
+- The first two Honest Woodcutter shots are locked to creator-approved camera directions; the remaining 14 shots have individual directions based on their actual compositions.
+- The camera-plan validator blocks image-backed scenes that have no valid direction instead of silently applying a generic move. Applied moves, focal points, rationale and flicker strength are recorded in `artifacts/camera-direction-report.json`.
 - The existing Line Art renderer is a separate vector-character engine. It is not forced onto fully painted raster illustrations because doing so would introduce a mismatched character style. Image-based motion uses the shared GSAP camera and atmospheric animation layer instead.
