@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { gait } from "./upstream/gait.ts";
 import { lineArtCharacterMarkup, lineArtCharacterTimeline } from "./renderer.mjs";
+import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
 
 test("upstream gait solver produces stable walk, shuffle and run poses", () => {
   for (const kind of ["walk","shuffle","run"]) {
@@ -28,4 +29,20 @@ test("line-art timeline samples deterministic articulated poses within character
   assert.match(timeline,/woodcutter-lineart-arm-b/);
   assert.match(timeline,/1\.0000/);
   assert.doesNotMatch(timeline,/3\.1000/);
+});
+
+test("line-art action contract validates gesture timing and emits head/body/arm motion", () => {
+  const character = { id: "woodcutter", actions: [
+    { type: "wave", start: 1, duration: 1.2, repeat: 3 },
+    { type: "bow", start: 3, duration: 0.8 }
+  ] };
+  const normalized = normalizeLineArtActions(character, 5);
+  assert.equal(normalized.length, 2);
+  assert.equal(normalized[0].repeat, 3);
+  const timeline = lineArtActionTimeline(character, 5);
+  assert.match(timeline, /woodcutter-lineart-head/);
+  assert.match(timeline, /woodcutter-lineart-body/);
+  assert.match(timeline, /woodcutter-lineart-arm-b/);
+  assert.throws(() => normalizeLineArtActions({ actions: [{ type: "teleport", start: 0, duration: 1 }] }, 5), /Unsupported/);
+  assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 4.5, duration: 1 }] }, 5), /Invalid timing/);
 });
