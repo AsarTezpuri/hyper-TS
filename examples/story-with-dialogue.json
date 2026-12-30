@@ -28,10 +28,6 @@
     }
   ],
   "audio": {
-    "speakers": {
-      "Hare": "Puck",
-      "Tortoise": "Charon"
-    },
     "dialogues": [
       {
         "id": "hare-line-01",
