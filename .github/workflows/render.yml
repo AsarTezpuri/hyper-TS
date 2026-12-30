@@ -100,6 +100,10 @@ jobs:
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run camera:validate
+      - name: Validate director-led animation plan
+        env:
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: npm run animation:validate
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
@@ -111,6 +115,7 @@ jobs:
           node --test scripts/head-gaze.test.mjs
           node --test scripts/audio-mouth-analysis.test.mjs
           node --test scripts/camera-direction.test.mjs
+          npm run test:animation-direction
       - name: Arrange shuffled story images against scene descriptions
         if: ${{ inputs.story_file == 'examples/hare-tortoise-full.json' }}
         env:
