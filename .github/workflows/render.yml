@@ -50,6 +50,7 @@ jobs:
         run: |
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
+          node --test scripts/audio-mouth-analysis.test.mjs
           node --test scripts/camera-direction.test.mjs
       - name: Arrange shuffled story images against scene descriptions
         env:
