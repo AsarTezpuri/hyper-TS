@@ -17,11 +17,17 @@ const audioStream = streams.find((s) => s.codec_type === "audio");
 const actualDuration = Number(probe.format && probe.format.duration || 0);
 const dialogueExpected = expected.audio && expected.audio.dialogues || [];
 const dialogueAssetsPresent = dialogueExpected.every((clip) => statSync(path.join(repo, "render-project", "assets", "dialogue", clip.file)).size > 1000);
+const captionsText = await readFile(path.join(repo, "artifacts", "dialogues.srt"), "utf8").catch(() => "");
+const captionEntries = captionsText.split("\n\n").filter(block => block.includes(" --> "));
+const captionsMatchDialogue = captionEntries.length === dialogueExpected.length;
+const dialogueTimingsValid = dialogueExpected.every(clip => Number(clip.start) >= 0 && Number(clip.duration) > 0 && Number(clip.start) + Number(clip.duration) <= expected.duration + 0.05);
 const checks = {
   fileExistsAndNonEmpty: bytes > 10000,
   videoStreamPresent: Boolean(videoStream),
   audioStreamPresent: Boolean(audioStream),
   dialogueAssetsPresent,
+  captionsMatchDialogue,
+  dialogueTimingsValid,
   dimensionsMatch: videoStream && videoStream.width === expected.width && videoStream.height === expected.height,
   durationWithinOneSecond: Math.abs(actualDuration - expected.duration) <= 1
 };
