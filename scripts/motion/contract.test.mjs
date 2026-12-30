@@ -5,7 +5,8 @@ import {
   MOTION_GAITS,
   normalizeTimedMotionActions,
   motionPoseWeight,
-  normalizeMotionCharacter
+  normalizeMotionCharacter,
+  normalizeCharacterRig
 } from "./contract.mjs";
 
 test("shared motion contract exposes style-neutral actions and gait choices", () => {
@@ -54,4 +55,45 @@ test("shared motion contract rejects invalid timing and unknown actions", () => 
   assert.throws(() => normalizeTimedMotionActions([{ type: "teleport", duration: 1 }], 4), /Unsupported/);
   assert.throws(() => normalizeTimedMotionActions([{ type: "wave", start: 3.5, duration: 1 }], 4), /Invalid timing/);
   assert.throws(() => normalizeTimedMotionActions([{ type: "wave", duration: 1, blendIn: 0.8, blendOut: 0.4 }], 4), /blend values/);
+});
+
+test("articulated rig contract normalizes joints and attached artwork layers", () => {
+  const rig = normalizeCharacterRig({
+    id: "woodcutter",
+    width: 1000,
+    height: 1600,
+    joints: [
+      { id: "root", kind: "root", x: 0.5, y: 0.95 },
+      { id: "pelvis", parent: "root", kind: "pelvis", x: 0.5, y: 0.62 },
+      { id: "chest", parent: "pelvis", kind: "chest", x: 0.5, y: 0.42 },
+      { id: "head", parent: "chest", kind: "head", x: 0.5, y: 0.2, minAngle: -25, maxAngle: 25 },
+      { id: "left-shoulder", parent: "chest", kind: "shoulder", x: 0.35, y: 0.4 },
+      { id: "left-elbow", parent: "left-shoulder", kind: "elbow", x: 0.22, y: 0.55 }
+    ],
+    layers: [
+      { id: "torso-art", joint: "chest", zIndex: 2, asset: "characters/woodcutter/torso.png" },
+      { id: "head-art", joint: "head", zIndex: 3, asset: "characters/woodcutter/head.png" }
+    ]
+  });
+  assert.equal(rig.joints.length, 6);
+  assert.equal(rig.layers[1].joint, "head");
+  assert.equal(rig.joints[3].minAngle, -25);
+});
+
+test("articulated rig contract rejects missing parents, cycles, duplicate ids and bad anchors", () => {
+  assert.throws(() => normalizeCharacterRig({
+    id: "hero", joints: [{ id: "root", kind: "root", x: 0.5, y: 0.5 }, { id: "arm", parent: "missing", x: 0.2, y: 0.3 }]
+  }), /missing parent/);
+  assert.throws(() => normalizeCharacterRig({
+    id: "hero", joints: [{ id: "root", parent: "arm", x: 0.5, y: 0.5 }, { id: "arm", parent: "root", x: 0.2, y: 0.3 }]
+  }), /exactly one root/);
+  assert.throws(() => normalizeCharacterRig({
+    id: "hero", joints: [{ id: "root", kind: "root", x: 0.5, y: 0.5 }, { id: "root", parent: "root", x: 0.2, y: 0.3 }]
+  }), /duplicate joint id/);
+  assert.throws(() => normalizeCharacterRig({
+    id: "hero", joints: [{ id: "root", kind: "root", x: 1.2, y: 0.5 }]
+  }), /invalid joint data/);
+  assert.throws(() => normalizeCharacterRig({
+    id: "hero", joints: [{ id: "root", kind: "root", x: 0.5, y: 0.5 }], layers: [{ id: "coat", joint: "unknown" }]
+  }), /invalid layer/);
 });
