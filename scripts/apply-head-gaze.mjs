@@ -31,7 +31,7 @@ export function headOverlayStyles(character, head) {
   if (!head) return "";
   return "#" + character.id + "-head{position:absolute;left:" + head.x + "%;top:" + head.y + "%;width:" + head.width +
     "%;height:" + head.height + "%;transform:translate(-50%,-50%);transform-origin:" + head.originX + "% " + head.originY +
-    "%;pointer-events:none}#" + character.id + "-head img{width:100%;height:100%;object-fit:contain;display:block;transform:scaleX(" +
+    "%;pointer-events:none}#" + character.id + "-head img{width:100%;height:100%;object-fit:contain;display:block;opacity:1;transform:scaleX(" +
     (character.flipX ? -1 : 1) + ")}";
 }
 
