@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { attachSceneContext, mapVoiceDirections } from "./voice-direction.mjs";
@@ -36,19 +36,20 @@ const input = {
   })),
   dialogue: attachSceneContext(dialogues, scenes)
 };
-const prompt = `You are a professional film voice director. Analyze the complete story, scene context, character identity and each dialogue's intent. Return ONLY valid JSON with this exact shape:
-{"directions":[{"id":"existing dialogue id","emotion":"one concise emotion","intensity":"subtle|moderate|strong","delivery":"specific acting direction","pace":"slow|measured|natural|brisk|rapid","pitch":"lower|slightly lower|natural|slightly higher|higher","style":"one concise natural-language Gemini TTS style instruction","expression":""}]}
-Rules:
-- Create a distinct, contextually justified direction for every supplied dialogue id.
-- Consider what happened before and after the line, the scene mapped to its timestamp, the character arc and relationship dynamics; do not classify by keywords alone.\n- When scene context is sparse, infer cautiously from the complete dialogue sequence and story premise; do not invent plot facts.
-- Keep each character recognizably consistent with their baseline voice identity, but allow believable emotional change.
-- Distinguish sustained delivery (style) from momentary vocal events (expression).
-- expression must be exactly one of "", "<short pause>", "<long pause>", "<sigh>", "<gasp>", "<laugh>", "<chuckle>", "<giggle>", "<breath>", "<cough>", "<yawn>". Use sparingly and only when clearly justified; never add sound effects or spoken words.
-- Do not add, remove, rewrite, translate or punctuate dialogue. Do not include the dialogue text in the output.
-- Avoid melodramatic overacting; match intensity to the story and character.
-- style should be directly usable as a concise Gemini TTS instruction, including emotional quality, vocal energy, pacing and delivery.
-- Return one and only one direction per input dialogue id. No markdown fences or extra keys.
-
+const prompt = `Act as a senior film voice director. Analyze the whole story before directing individual lines. Return ONLY JSON:
+{"directions":[{"id":"existing id","emotion":"concise emotion","intensity":"subtle|moderate|strong","delivery":"specific acting direction","pace":"slow|measured|natural|brisk|rapid","pitch":"lower|slightly lower|natural|slightly higher|higher","style":"concise Gemini TTS style instruction","expression":""}]}
+Direction rules:
+- Produce exactly one direction for every dialogue ID; IDs must match exactly.
+- Use each line's timestamp-matched scene, its visual/action context, the story arc, earlier and later dialogue, relationships and character profile. Do not classify from keywords alone.
+- Keep each character's vocal identity stable while allowing credible emotional change and intensity progression.
+- Make neighbouring turns feel like a continuous performance; account for the emotional state left by the previous line.
+- Style describes sustained delivery across the whole line. Expression is only a momentary vocal event and should usually be empty.
+- expression must be exactly "", "<short pause>", "<long pause>", "<sigh>", "<gasp>", "<laugh>", "<chuckle>", "<giggle>", "<breath>", "<cough>" or "<yawn>".
+- Never invent spoken words, sound effects, plot facts, or actions absent from the story.
+- Never rewrite, translate, shorten, expand or punctuate the supplied dialogue. The text is context only and must not be returned.
+- Avoid exaggerated theatre acting. Make choices specific, playable and natural for TTS.
+- The style field must contain a usable instruction, not a label such as "sad".
+- Return no markdown, commentary or extra keys.
 STORY INPUT:
 ${JSON.stringify(input)}`;
 const response = await fetch(endpoint, {
@@ -56,14 +57,20 @@ const response = await fetch(endpoint, {
   headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
   body: JSON.stringify({
     contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: {
-      type: "OBJECT", properties: { directions: { type: "ARRAY", items: { type: "OBJECT", properties: {
-        id: { type: "STRING" }, emotion: { type: "STRING" }, intensity: { type: "STRING" },
-        delivery: { type: "STRING" }, pace: { type: "STRING" }, pitch: { type: "STRING" },
-        style: { type: "STRING" }, expression: { type: "STRING" }
-      }, required: ["id","emotion","intensity","delivery","pace","pitch","style","expression"] } } },
-      required: ["directions"]
-    } }
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          directions: { type: "ARRAY", items: { type: "OBJECT", properties: {
+            id: { type: "STRING" }, emotion: { type: "STRING" }, intensity: { type: "STRING" },
+            delivery: { type: "STRING" }, pace: { type: "STRING" }, pitch: { type: "STRING" },
+            style: { type: "STRING" }, expression: { type: "STRING" }
+          }, required: ["id","emotion","intensity","delivery","pace","pitch","style","expression"] } }
+        },
+        required: ["directions"]
+      }
+    }
   })
 });
 const payload = await response.json().catch(() => ({}));
@@ -71,25 +78,24 @@ if (!response.ok) throw new Error("Gemini voice-direction analysis failed (" + r
 const raw = payload.candidates?.[0]?.content?.parts?.find(part => part.text)?.text;
 if (!raw) throw new Error("Gemini returned no voice-direction JSON.");
 const result = JSON.parse(raw);
-const allowed = new Set(["", "<short pause>", "<long pause>", "<sigh>", "<gasp>", "<laugh>", "<chuckle>", "<giggle>", "<breath>", "<cough>", "<yawn>"]);
-const byId = new Map((result.directions || []).map(item => [item.id, item]));
-if (byId.size !== dialogues.length) throw new Error("Voice director returned " + byId.size + " directions for " + dialogues.length + " dialogue lines.");
+const byId = mapVoiceDirections(dialogues, result.directions);
 for (const line of dialogues) {
   const direction = byId.get(line.id);
-  if (!direction || !direction.style?.trim() || !allowed.has(direction.expression || "")) {
-    throw new Error("Invalid or missing voice direction for dialogue " + line.id + ".");
-  }
-  // Store automatic direction separately; TTS uses it unless manual mode is selected.
   line.autoDirection = {
     emotion: direction.emotion, intensity: direction.intensity, delivery: direction.delivery,
-    pace: direction.pace, pitch: direction.pitch, style: direction.style,
+    pace: direction.pace, pitch: direction.pitch, style: direction.style.trim(),
     expression: direction.expression || ""
   };
-  if (!line.style) line.style = direction.style;
-  if (!line.expression && direction.expression) line.expression = direction.expression;
 }
 await writeFile(storyPath, JSON.stringify(manifest, null, 2) + "\n");
 const reportPath = path.join(repo, "artifacts", "voice-direction-report.json");
-await import("node:fs/promises").then(fs => fs.mkdir(path.dirname(reportPath), { recursive: true }));
-await writeFile(reportPath, JSON.stringify({ model, story: input.story.title, directions: dialogues.map(line => ({ id: line.id, speaker: line.speaker, ...line.autoDirection, manuallyOverriddenStyle: line.styleMode === "manual", manuallyOverriddenExpression: line.expressionMode === "manual" })) }, null, 2) + "\n");
+await mkdir(path.dirname(reportPath), { recursive: true });
+await writeFile(reportPath, JSON.stringify({
+  model, story: input.story.title,
+  directions: dialogues.map(line => ({
+    id: line.id, speaker: line.speaker, ...line.autoDirection,
+    manuallyOverriddenStyle: line.styleMode === "manual",
+    manuallyOverriddenExpression: line.expressionMode === "manual"
+  }))
+}, null, 2) + "\n");
 console.log("Story-aware voice direction generated for " + dialogues.length + " dialogue lines using " + model + ".");
