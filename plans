@@ -3,19 +3,41 @@
 Last updated: 2026-12-30
 
 ## Objective
-Build and verify an isolated 30-second, three-scene story-to-MP4 prototype using the open-source HyperFrames CLI. This is a test lab, not a TaleSmith production integration.
 
-## Approved pipeline
-1. Structured story manifest (story.json).
-2. Scene planner / project builder.
-3. Procedural test asset generation (SVG backgrounds and a generated audio bed).
-4. HyperFrames HTML composition with deterministic camera and text animation.
-5. HyperFrames lint and composition checks.
-6. Local MP4 render through HyperFrames + FFmpeg.
-7. FFprobe-based output inspection and machine-readable QC report.
-8. GitHub Actions workflow to repeat the full test and retain output artifacts.
+Build a standalone image-to-motion MP4 engine using manually supplied scene images and open-source rendering tools. The target is a story-driven 2.5D engine with a future character-animation layer. This repository remains isolated from TaleSmith and pawn-storage.
+
+## Product scope
+
+### A. Core image-to-motion pipeline
+- [ ] User-supplied scene image input (no image-generation API required).
+- [ ] Story/scene manifest with per-scene duration, asset paths and motion instructions.
+- [ ] Asset validation: file existence, supported formats, dimensions and missing-asset errors.
+- [ ] Camera pan, zoom, tilt and framing controls.
+- [ ] Layered composition and parallax when separate layers are supplied.
+- [ ] Scene transitions and optional environmental effects.
+- [ ] Optional audio track support and timing.
+- [ ] MP4 render, FFprobe inspection and machine-readable QC.
+- [ ] GitHub Actions workflow uploads MP4 and QC report.
+
+### B. Character animation capability
+- [ ] Evaluate open-source/local character animation approaches compatible with the no-paid-API requirement.
+- [ ] Define an asset contract for character layers, pose frames or rigged assets.
+- [ ] Implement reusable walking-cycle playback.
+- [ ] Implement speaking/lip-sync using supplied viseme/mouth frames or compatible local tooling.
+- [ ] Implement facial-expression and gesture/pose changes.
+- [ ] Document that a single flat still image cannot provide natural full-body motion by itself.
+
+### C. Reliability and delivery
+- [ ] CI checkout/build succeeds.
+- [ ] HyperFrames lint/check succeeds.
+- [ ] Actual MP4 render succeeds.
+- [ ] QC verifies non-empty output, video/audio streams, dimensions, duration and codec.
+- [ ] Artifact upload and download verified.
+- [ ] Failure handling and rerun behavior verified.
+- [ ] README and examples match the tested implementation.
 
 ## Checkpoints
+
 - [x] Repository created and isolated from TaleSmith and pawn-storage.
 - [x] HyperFrames upstream and CLI requirements inspected.
 - [x] Pinned HyperFrames CLI scaffold command and project builder implemented.
@@ -23,25 +45,36 @@ Build and verify an isolated 30-second, three-scene story-to-MP4 prototype using
 - [x] Procedural SVG/audio generation code implemented.
 - [x] Three-scene camera and text animation composition implemented.
 - [x] Render/QC scripts and GitHub Actions workflow committed.
-- [ ] CI build step completes successfully and generated assets are verified.
-- [ ] HyperFrames lint/check passes in CI.
-- [ ] Actual MP4 render succeeds in CI.
-- [ ] QC confirms duration, dimensions, codec, audio stream and non-empty output.
-- [ ] Rendered MP4 and QC report uploaded as workflow artifacts.
-- [ ] Failure handling and rerun behavior verified.
+- [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
+- [ ] CI checkout/build succeeds and generated assets are verified.
+- [ ] HyperFrames lint/check succeeds.
+- [ ] Actual MP4 render succeeds.
+- [ ] QC passes against the actual MP4.
+- [ ] MP4 and QC report uploaded as workflow artifacts.
+- [ ] Manual scene-image input is implemented and tested.
+- [ ] 2.5D motion controls are implemented and tested.
+- [ ] Open-source/local character animation approach is selected and prototyped.
+- [ ] Walking, speaking/lip-sync, expressions and gestures are implemented and tested.
 
 ## Current execution
-- Workflow run #1 is in progress.
-- No MP4 or QC result has been verified yet.
-- Progress reflects implementation files, not successful runtime completion.
+
+- Workflow run #1 and #2 both failed during Checkout.
+- Latest logs show Actions attempting to fetch the event commit SHA as a remote ref and receiving `couldn't find remote ref`.
+- Node setup, dependency installation, project build, HyperFrames validation, render and QC were skipped.
+- No MP4, QC report or artifact has been verified.
+- README and this plan now reflect the approved broader product scope.
+- Progress is tracked against verified implementation and runtime checkpoints, not documentation alone.
 
 ## Rules
-- Pin HyperFrames CLI version; do not float to latest silently.
+
+- Pin HyperFrames CLI version; do not silently float to latest.
 - Do not copy the HyperFrames monorepo into this project; consume the published CLI.
-- No HeyGen Studio account, credits, AI-generation APIs, paid services, or secrets for the deterministic smoke test.
+- No paid AI media API, credits, or secrets for the core pipeline.
+- Prefer open-source/local tools for character animation; document hardware/runtime needs honestly.
 - Procedural test visuals/audio are placeholders, not production artwork or narration.
-- Do not claim a successful render until a real MP4 is produced and inspected.
-- Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or the upstream HyperFrames fork.
+- Do not claim a successful render or feature until it has been run and inspected.
+- Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or upstream HyperFrames fork.
 
 ## Completion definition
-The prototype is complete only when the automated workflow produces a playable MP4 of the declared duration and QC passes against the actual file.
+
+The core engine is complete when a user can provide scene images and a manifest, render an animated MP4 through the workflow, and receive a passing QC report plus downloadable artifact. Character-animation milestones must be separately demonstrated with actual walking, speaking/lip-sync, expression and gesture tests; documentation alone does not count.
