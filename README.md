@@ -153,6 +153,24 @@ Both segment images must be transparent and aligned: the forearm's local origin 
 ```
 The hand segment requires a forearm. Legacy `arms.right.image` single-layer definitions remain supported. These procedural rotations still do not guarantee exact hand-to-object contact or grip; those actions need authored pose/contact artwork and visual review.
 
+A paired handshake can be authored as a scene interaction. Both characters must have a transparent arm rig on the selected sides; the actor uses `arm` and the target uses `targetArm` (each defaults to `right`). The cue animates both shoulders, elbows and wrists when those segments exist, then eases the layers back to neutral:
+```json
+{
+  "interactions": [
+    {
+      "type": "handshake",
+      "actor": "hare",
+      "target": "tortoise",
+      "arm": "right",
+      "targetArm": "left",
+      "start": 4.2,
+      "duration": 0.8
+    }
+  ]
+}
+```
+This is paired procedural choreography, not automatic collision/contact solving. Exact palm alignment still requires artwork-specific pivot calibration and MP4 review.
+
 ## Independent head-gaze movement
 
 A character may optionally provide a separately rendered transparent head overlay using `head.image`, with percentage-based placement (`x`, `y`, `width`, `height`) and a rotation pivot (`originX`, `originY`). During another character's dialogue, the listener head turns toward the active speaker based on their relative screen positions; urgent emotion cues increase the turn slightly. The gaze interval is clipped to both characters' visibility windows and returns the head to neutral when the line ends. To avoid a doubled head, the character's base/body artwork must be prepared without the head in the overlay region. This pass rotates the supplied head artwork as a single layer; it does not synthesize eye direction, blinking, or facial muscle movement. No head assets are bundled by default.
