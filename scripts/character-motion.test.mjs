@@ -186,7 +186,8 @@ test("two-segment arms render a nested forearm and animate the elbow independent
     frames: ["hare.png"], arms: {
       right: {
         upper: { image: "upper.png", x: 58, y: 38, width: 42, height: 38, pivotX: 12, pivotY: 18 },
-        forearm: { image: "forearm.png", x: 55, y: 48, width: 88, height: 88, pivotX: 10, pivotY: 18 }
+        forearm: { image: "forearm.png", x: 55, y: 48, width: 88, height: 88, pivotX: 10, pivotY: 18 },
+        hand: { image: "hand.png", x: 78, y: 64, width: 42, height: 42, pivotX: 12, pivotY: 50 }
       }
     }
   };
@@ -194,11 +195,14 @@ test("two-segment arms render a nested forearm and animate the elbow independent
   const html = characterMarkup([hare]);
   assert.match(css, /hare-arm-right-forearm/);
   assert.match(html, /forearm.png/);
+  assert.match(html, /hand.png/);
+  assert.match(css, /hare-arm-right-hand/);
   assert.ok(html.indexOf("hare-arm-right-forearm") > html.indexOf("hare-arm-right"));
   const timeline = interactionTimeline([hare, { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 }], [
     { type: "wave", actor: "hare", target: "tortoise", arm: "right", start: 1, duration: 0.8 }
   ], 5);
   assert.match(timeline, /hare-arm-right-forearm/);
+  assert.match(timeline, /hare-arm-right-hand/);
   assert.match(timeline, /rotation:"\+=-32"/);
 });
 
