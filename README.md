@@ -303,3 +303,16 @@ Example (inside a scene's `interactions` array):
 ```
 
 The flight endpoints default to the two characters' interpolated scene positions (`fromX`/`toX`, `fromY`/`toY` can override them as 0–100 scene percentages). `arc` controls the raised midpoint offset. This is a procedural 2D transfer, not rigid-body throw physics; exact palm contact, grip and perspective still require artwork-specific calibration and MP4 review.
+
+
+### Throw and catch
+
+A `throw` cue uses the same validated ownership transfer as `handoff`, but applies a higher default arc and a full 360-degree flight rotation. It requires a receiver character with the selected hand rig, and both characters must remain visible for the full cue. The receiver becomes the new owner and can subsequently release or transfer the caught object.
+
+Example:
+
+```json
+{ "type": "throw", "actor": "hare", "target": "tortoise", "object": "parcel", "arm": "right", "targetArm": "left", "start": 4.0, "duration": 0.8, "arc": 18 }
+```
+
+This is authored 2D ballistic-style choreography, not a physics simulation: gravity, collision, mass and bounce are not simulated. Tune endpoint percentages and arc for each composition.
