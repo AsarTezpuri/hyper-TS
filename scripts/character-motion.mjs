@@ -210,7 +210,7 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     const type = String(cue.type || "");
     if (!actor || !target) throw new Error("Interaction " + type + " needs valid actor and target character ids.");
     if (actor.id === target.id) throw new Error("Interaction actor and target must be different characters.");
-    if (!Number.isFinite(start) || !Number.isFinite(duration) || start < 0 || duration <= 0 || start + duration > sceneDuration + 0.001)
+    if (!Number.isFinite(start) || !Number.isFinite(duration) || start < 0 || duration < 0.24 || start + duration > sceneDuration + 0.001)
       throw new Error("Invalid interaction timing for " + actor.id + " -> " + target.id + ".");
     for (const character of [actor, target]) {
       const characterStart = Number(character.startAt ?? 0);
@@ -226,7 +226,7 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     };
     const actorX = at(actor), targetX = at(target);
     const direction = Math.sign(targetX - actorX) || 1;
-    const span = Math.max(0.2, Math.min(duration, 0.65));
+    const span = Math.min(duration - 0.18, 0.65);
     if (type === "approach") {
       const travel = Math.max(0, (Math.abs(targetX - actorX) - 4) / 2);
       const actorShift = direction * travel;
