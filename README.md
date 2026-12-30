@@ -35,6 +35,42 @@ Example explicit scene override:
 
 Fast moves use a short configurable move duration and then hold their final framing; slow moves span the scene. Each render writes an auditable camera-direction report. The camera pass replaces the generated shared-world transform (not the background-only transform), so background and character layers move together while text overlays remain fixed. An integration-level unit test covers this replacement. Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
 
+## Director-led animation direction
+
+Hyper-TS uses an original, Diko-inspired adaptation of animation-directing principles: identify the audience's attention target, separate camera movement from subject movement, plan key poses and visible changes, and time anticipation, action, hold and settle beats. This is a directing/validation layer; it does not copy or install Diko's agent skills, and it does not replace Hyper-TS renderers.
+
+A scene can optionally declare an `animationDirection` plan. Each beat is scene-local and must name a real character, the camera or the environment, describe a visible key pose, and give a timing, spacing and reason. Example:
+
+```json
+{
+  "animationDirection": {
+    "attention": "The woodcutter's hand reaching after the slipping axe",
+    "cameraRelationship": "subject-led",
+    "motionLayer": "character-layer",
+    "beats": [
+      {
+        "at": 0.0, "duration": 0.7, "subject": "woodcutter",
+        "action": "anticipate",
+        "keyPose": "The hand hesitates as the axe begins to slip",
+        "spacing": "held",
+        "reason": "Give the audience time to register the loss."
+      },
+      {
+        "at": 0.7, "duration": 1.1, "subject": "woodcutter",
+        "action": "move",
+        "keyPose": "Fingers extend after the falling axe",
+        "spacing": "ease-out",
+        "reason": "The reach follows the object's actual direction."
+      }
+    ]
+  }
+}
+```
+
+Supported actions are `anticipate`, `move`, `hold`, `settle`, `react`, `reveal`, `transfer` and `follow-through`. Spacing choices are `even`, `ease-in`, `ease-out`, `ease-in-out`, `snappy` and `held`. The validator checks scene timing, subject identity, key-pose descriptions and consistency between the declared motion layer and its beats. It writes `artifacts/animation-direction-report.json`, which is included in the render artifact.
+
+**Execution boundary:** the direction plan does not invent missing artwork or create articulated limbs from a flattened image. Actual character motion still uses the existing character-frame, arm-rig, interaction or Line Art adapters. Camera-only scenes remain camera-only; a character-action beat requires a character layer in the scene. A single cut-out can translate as one layer but cannot produce a natural walk cycle without pose frames or a compatible rig. The new validator is backward-compatible: existing scenes without an `animationDirection` block continue to build.
+
 ## Two-character interaction choreography
 
 Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:
