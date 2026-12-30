@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals } from "./character-motion.mjs";
+import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline } from "./character-motion.mjs";
 
 const character = {
   id: "hare", frames: ["assets/characters/hare-000.png", "assets/characters/hare-001.png"],
@@ -110,4 +110,24 @@ test("neutral dialogue and unrelated speakers do not invent body gestures", () =
     { speaker: "Hare", start: 2, duration: 1, autoDirection: { emotion: "neutral", intensity: "subtle" } }
   ], 0, 4);
   assert.doesNotMatch(timeline, /sine\.out/);
+});
+
+test("non-speaking character reacts and turns toward the active speaker", () => {
+  const hare = { ...speakingCharacter, id: "hare", fromX: 20, toX: 30 };
+  const tortoise = { ...speakingCharacter, id: "tortoise", speaker: "Tortoise", fromX: 75, toX: 70, startAt: 0, duration: 4 };
+  const dialogues = [
+    { speaker: "Hare", start: 1, duration: 1.1, autoDirection: { emotion: "panic" } },
+    { speaker: "Tortoise", start: 2.5, duration: 0.8, autoDirection: { emotion: "calm" } }
+  ];
+  const reaction = listenerReactionTimeline(tortoise, [hare, tortoise], dialogues, 0, 4);
+  assert.match(reaction, /rotation:2.2/);
+  assert.match(reaction, /y:"-=0.85vh"/);
+  assert.doesNotMatch(reaction, /2.5/);
+});
+
+test("listener reaction does not run for a character without a speaker identity", () => {
+  const silent = { ...character, speaker: null };
+  assert.equal(listenerReactionTimeline(silent, [speakingCharacter], [
+    { speaker: "Hare", start: 1, duration: 1 }
+  ], 0, 4), "");
 });
