@@ -4,7 +4,7 @@ Hyper-TS turns scene images and a timed story manifest into an animated MP4 usin
 
 ## Google AI Studio single-slot voice-over
 
-Open **Actions → Gemini Voice-over Studio → Run workflow**. Choose one voice from the feminine/masculine voice list, select a voice style, optionally select an expression cue, paste the complete dialogue into the single dialogue field, and run. The workflow generates one WAV file and uploads it with a small settings report as the `hyper-ts-voice-over` artifact. Download the artifact ZIP and extract `voice-over.wav`. The API key remains in the `GEMINI_API_KEY` repository secret.
+Open **Actions → Gemini Voice-over Studio → Run workflow**. Choose one voice from the feminine/masculine voice list, select a voice style, optionally select an expression cue, paste the complete dialogue into the single dialogue field, and run. The workflow generates one WAV file and uploads it with a small settings report as the `hyper-ts-voice-over` artifact. The API key remains in the `GEMINI_API_KEY` repository secret.
 
 The one-slot studio is separate from the story renderer: it does not create multiple dialogue cards and does not change the existing story pipeline.
 
@@ -16,7 +16,7 @@ Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. 
 2. In GitHub, open this repo's **Settings → Secrets and variables → Actions → New repository secret**.
 3. Set the secret name to `GEMINI_API_KEY` and paste the key as its value. Never put the key in source code or story.json.
 4. Add dialogue entries to `story.json`; see `examples/story-with-dialogue.json`.
-5. Run **Actions → HyperFrames smoke test**. The current workflow uses `examples/gemini-voice-test.json` to generate two character samples, build the project, render an MP4, run QC and upload artifacts.
+5. Run **Actions → HyperFrames story renderer**. The workflow uses `examples/hare-tortoise-full.json` to generate dialogue, build the project, apply camera direction, render an MP4, run QC and upload artifacts.
 
 Local usage (Node 22.19+, FFmpeg and FFprobe required):
 
@@ -24,6 +24,7 @@ Local usage (Node 22.19+, FFmpeg and FFprobe required):
 export GEMINI_API_KEY="your-key"
 npm run audio:generate
 npm run build:project
+npm run camera:apply
 npm run render
 npm run qc
 ```
@@ -31,27 +32,60 @@ npm run qc
 The generator uses the Gemini Developer API REST endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, authenticates with the `x-goog-api-key` header, and makes one API request per dialogue line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed. Set `STORY_FILE` to select a different story manifest for both audio generation and project building.
 
 ## Initial render choices
+
 The **HyperFrames story renderer** workflow asks for two initial choices: video length (30, 60, or 90 seconds) and aspect ratio (9:16 or 16:9). Scene durations are scaled proportionally to the selected total runtime.
 
 ## Story image ordering
+
 Put shuffled story illustrations in `assets/inbox/`. Before TTS and rendering, `images:arrange` uses Gemini vision to match each image to the scene title/subtitle/description and writes the selected image path into the story manifest. Explicit scene image paths remain supported when no inbox images are supplied.
 
-## Story-aware automatic voice direction\n\nBefore TTS, Hyper-TS sends the story premise, ordered scenes, timestamp-matched scene context, character profiles and the full dialogue sequence to Gemini Flash. It assigns each line an emotion, intensity, acting direction, pace, pitch tendency, Gemini TTS style instruction and (only when justified) one supported inline expression cue. The generated direction is stored in each dialogue's `autoDirection` object and an `artifacts/voice-direction-report.json` audit report. The TTS stage consumes this automatic direction by default. Set `styleMode: "manual"` or `expressionMode: "manual"` on a dialogue entry to force its authored `style` or `expression` value instead. Exact spoken dialogue text is never altered. A validation layer rejects missing/duplicate IDs, unsupported expression tags and invalid delivery controls; unit tests cover these cases and scene-to-dialogue mapping.\n\n## Dialogue spacing and emotional delivery
+## Story-aware automatic voice direction
+
+Before TTS, Hyper-TS sends the story premise, ordered scenes, timestamp-matched scene context, character profiles and the full dialogue sequence to Gemini Flash. It assigns each line an emotion, intensity, acting direction, pace, pitch tendency, Gemini TTS style instruction and (only when justified) one supported inline expression cue. The generated direction is stored in each dialogue's `autoDirection` object and an `artifacts/voice-direction-report.json` audit report. The TTS stage consumes this automatic direction by default. Set `styleMode: "manual"` or `expressionMode: "manual"` on a dialogue entry to force its authored `style` or `expression` value instead. Exact spoken dialogue text is never altered. A validation layer rejects missing/duplicate IDs, unsupported expression tags and invalid delivery controls; unit tests cover these cases and scene-to-dialogue mapping.
+
+## Scene-aware camera direction
+
+After project build and before HyperFrames rendering, `camera:apply` assigns a camera move to every scene. It can infer the move from the scene title, subtitle and visual description, or use an explicit per-scene override. Supported moves:
+
+- Slow or fast zoom-in / zoom-out
+- Push-in / pull-out
+- Pan left / right / up / down
+- Static hold
+
+Example explicit scene override:
+
+```json
+{
+  "id": "scene-closeup",
+  "duration": 6,
+  "camera": {
+    "move": "fast-zoom-in",
+    "speed": "fast",
+    "intensity": 1.16
+  }
+}
+```
+
+Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
+
+## Dialogue spacing and emotional delivery
+
 Set optional audio timing values in the story manifest: `audio.timing.sameSpeakerGap` and `audio.timing.speakerChangeGap` (seconds). The scheduler measures each WAV and ensures the next turn begins only after the previous clip plus the configured pause; actual audio and caption timings share this adjusted timeline.
 
 Set a baseline `style` per speaker under `audio.speakers`. Automatic story direction supplies each dialogue's style by default. To force a creator-authored per-line style, set `styleMode: "manual"` alongside `style`; use `expressionMode: "manual"` to force a specific expression cue. These are natural-language delivery instructions for sustained emotion, tone, pace and prosody. Optional per-dialogue `expression` accepts one supported inline vocal cue (`<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<giggle>`, `<breath>`, `<cough>`, `<yawn>`, `<short pause>`, `<long pause>`). Expression cues are sent separately from the exact spoken transcript.
 
 ## Dialogue synchronization and captions
+
 Each generated WAV is placed at its absolute manifest start time and measured with FFprobe. The post-render caption pass burns each character's exact dialogue onto the MP4 using the corresponding generated clip start and end. Captions use white lettering with a dark translucent backing and outline so they remain legible over both light and dark imagery.
 
 ## Manifest contract
 
 - `project`: width, height and fps.
-- `scenes[]`: scene id, duration, optional image and motion.
+- `scenes[]`: scene id, duration, optional image, visual description and camera settings.
 - `audio.speakers`: speaker-name to Gemini voice mapping.
 - `audio.dialogues[]`: `id`, `speaker`, exact `text`, absolute `start` in seconds, optional `style`, `voice`, `volume`, and `audio` path.
 
-Example voice mapping: Hare=`Puck` (lively character); Tortoise=`Charon` (calm character). Change these in the manifest. Dialogue clip duration is measured from the generated audio using FFprobe, and the builder rejects clips that exceed the video timeline.
+Example voice mapping: Hare=`Puck`; Tortoise=`Charon`. Change these in the manifest. Dialogue clip duration is measured from the generated audio using FFprobe, and the builder rejects clips that exceed the video timeline.
 
 Gemini unary TTS returns WAV audio (24 kHz, mono, 16-bit PCM). Ambient music remains a separate low-volume track.
 
@@ -60,18 +94,24 @@ Gemini unary TTS returns WAV audio (24 kHz, mono, 16-bit PCM). Ambient music rem
 ```
 scene images + story.json
         ↓
-Gemini 3.8 Flash TTS → character WAV clips
+Gemini story-aware voice direction + TTS → character WAV clips
         ↓
 HyperFrames scene composition + timed dialogue + music
         ↓
-FFmpeg render → MP4
+scene-aware camera direction pass
+        ↓
+FFmpeg render + synchronized captions
         ↓
 FFprobe/QC → downloadable artifact
 ```
 
+## Character animation roadmap
+
+Walking, running, turning, gestures and other body motion are the next character-animation phase. Audio-aligned lip-sync, mouth shapes and emotion-matched facial expressions follow that. These require suitable layered/rigged character assets or pose frames; a flat still image alone cannot provide genuine character animation.
+
 ## Limits
 
-Camera motion and timed character dialogue audio are supported. A flat still image alone cannot produce natural walking, lip-sync, facial expression or gestures; those need rigged/layered assets or pose frames.
+Camera movement is now generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Character walking, lip-sync, facial expression and gestures are not implemented yet.
 
 ## Security
 
