@@ -147,7 +147,7 @@ For a natural walk/run cycle, supply multiple transparent pose frames in the cor
 
 ## Limits
 
-Camera movement is generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Frame-based character overlays and motion presets are implemented; natural walk/run quality depends on supplied multi-pose frame sequences and still needs render verification. A single cut-out moves as one layer and does not create articulated limbs. Audio-aligned lip-sync and emotion-matched facial expression are not implemented yet.
+Camera movement is generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Frame-based character overlays and motion presets are implemented; natural walk/run quality depends on supplied multi-pose frame sequences and still needs render verification. A single cut-out moves as one layer and does not create articulated limbs. Dialogue-timed open/closed mouth animation is implemented when pose overlays are supplied. Phoneme/viseme-level lip-sync and emotion-matched facial expression are not implemented yet.
 
 ## Security
 
