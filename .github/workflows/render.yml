@@ -38,11 +38,11 @@ jobs:
       - name: Generate character dialogue with Gemini TTS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: examples/gemini-voice-test.json
+          STORY_FILE: examples/hare-tortoise-full.json
         run: npm run audio:generate
       - name: Build project
         env:
-          STORY_FILE: examples/gemini-voice-test.json
+          STORY_FILE: examples/hare-tortoise-full.json
         run: npm run build:project
       - name: Stage standalone soundtrack
         run: |
@@ -61,5 +61,6 @@ jobs:
             artifacts/hyper-ts-demo.mp4
             artifacts/hyper-ts-ambient-bed.mp3
             artifacts/qc-report.json
+            assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
