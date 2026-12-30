@@ -92,8 +92,12 @@ test("articulated rig contract rejects missing parents, cycles, duplicate ids an
     id: "hero", joints: [{ id: "root", kind: "root", x: 0.5, y: 0.5 }, { id: "arm", parent: "missing", x: 0.2, y: 0.3 }]
   }), /missing parent/);
   assert.throws(() => normalizeCharacterRig({
-    id: "hero", joints: [{ id: "root", parent: "arm", x: 0.5, y: 0.5 }, { id: "arm", parent: "root", x: 0.2, y: 0.3 }]
-  }), /exactly one root/);
+    id: "hero", joints: [
+      { id: "root", kind: "root", x: 0.5, y: 0.5 },
+      { id: "island-a", parent: "island-b", x: 0.2, y: 0.3 },
+      { id: "island-b", parent: "island-a", x: 0.3, y: 0.4 }
+    ]
+  }), /joint cycle/);
   assert.throws(() => normalizeCharacterRig({
     id: "hero", joints: [{ id: "root", kind: "root", x: 0.5, y: 0.5 }, { id: "root", parent: "root", x: 0.2, y: 0.3 }]
   }), /duplicate joint id/);
