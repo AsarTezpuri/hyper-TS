@@ -26,7 +26,11 @@ export function cameraFor(scene) {
   if (!allowed.has(move)) throw new Error("Unsupported camera move in " + scene.id + ": " + move);
   if (!["fast", "slow"].includes(speed)) throw new Error("Camera speed must be fast or slow in " + scene.id);
   const intensity = Number(authored.intensity ?? inferred.intensity);
+  const flickerStrength = Number(authored.flickerStrength ?? 0);
+  const panAmount = Number(authored.panAmount ?? 2.4);
   if (!(intensity >= 1 && intensity <= 1.3)) throw new Error("Camera intensity must be between 1 and 1.3 in " + scene.id);
+  if (!(flickerStrength >= 0 && flickerStrength <= 0.12)) throw new Error("Camera flickerStrength must be between 0 and 0.12 in " + scene.id);
+  if (!(panAmount >= 0 && panAmount <= 3.5)) throw new Error("Camera panAmount must be between 0 and 3.5 in " + scene.id);
   const x = Number(authored.x ?? 0), y = Number(authored.y ?? 0);
   const focusX = Number(authored.focusX ?? 0.5), focusY = Number(authored.focusY ?? 0.5);
   if (![focusX, focusY].every(Number.isFinite) || focusX < 0 || focusX > 1 || focusY < 0 || focusY > 1)
@@ -39,12 +43,12 @@ export function cameraFor(scene) {
   let fromScale = 1.02, toScale = 1.02, fromX = x, toX = x, fromY = y, toY = y;
   if (move === "slow-zoom-in" || move === "push-in" || move === "fast-zoom-in") { fromScale = 1; toScale = intensity; }
   if (move === "slow-zoom-out" || move === "pull-out" || move === "fast-zoom-out") { fromScale = intensity; toScale = 1.02; }
-  if (move === "pan-left") { fromX = x + 1.8; toX = x - 1.8; }
-  if (move === "pan-right") { fromX = x - 1.8; toX = x + 1.8; }
-  if (move === "pan-up") { fromY = y + 1.8; toY = y - 1.8; }
-  if (move === "pan-down") { fromY = y - 1.8; toY = y + 1.8; }
+  if (move === "pan-left") { fromX = x + panAmount; toX = x - panAmount; }
+  if (move === "pan-right") { fromX = x - panAmount; toX = x + panAmount; }
+  if (move === "pan-up") { fromY = y + panAmount; toY = y - panAmount; }
+  if (move === "pan-down") { fromY = y - panAmount; toY = y + panAmount; }
   if (move === "static") fromScale = toScale = 1.02;
-  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, transformOrigin: Number((focusX * 100).toFixed(2)) + "% " + Number((focusY * 100).toFixed(2)) + "%", ease };
+  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, panAmount, flickerStrength, flickerColor: authored.flickerColor || "#f5c76b", transformOrigin: Number((focusX * 100).toFixed(2)) + "% " + Number((focusY * 100).toFixed(2)) + "%", ease };
 }
 
 export function applyCameraTimeline(html, sceneId, camera) {
@@ -52,5 +56,10 @@ export function applyCameraTimeline(html, sceneId, camera) {
   const line = 'tl.set("#' + sceneId + '-world",{transformOrigin:"' + camera.transformOrigin + '"} ,0);tl.fromTo("#' + sceneId + '-world",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
   const pattern = new RegExp('tl\\.fromTo\\("#' + sceneId + '-world".*?\\);');
   if (!pattern.test(html)) throw new Error("Could not locate generated shared scene camera timeline for " + sceneId);
-  return html.replace(pattern, line);
+  let updated = html.replace(pattern, line);
+  if (camera.flickerStrength > 0) {
+    const flicker = 'tl.to("#' + sceneId + '-atmosphere",{opacity:' + camera.flickerStrength + ',duration:0.42,repeat:-1,yoyo:true,ease:"sine.inOut"},0);';
+    updated = updated.replace("</script>", flicker + "</script>");
+  }
+  return updated;
 }
