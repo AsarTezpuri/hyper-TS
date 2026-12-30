@@ -310,7 +310,7 @@ The target motion system separates movement from appearance. A compatible motion
 
 ## Line-art action authoring
 
-The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. The current presets are `wave`, `point`, `explain`, `bow` and `turn`; the renderer applies head, torso and arm articulation on top of the gait layer.
+The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. The current presets are `idle`, `wave`, `point`, `explain`, `bow`, `turn`, `stop`, `sit`, `rise`, `jump` and `fall`; the renderer applies head, torso, arm and leg articulation on top of the gait layer. The `gait` field separately selects the reusable walk, shuffle or run cycle.
 
 ```json
 {
@@ -363,7 +363,7 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 2 — Universal 2D motion core
 - [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
-- [x] Add a validated action contract for idle, wave, point, explain, bow and turn gestures, with timed GSAP articulation for head, torso and arms.\n- [ ] Implement reusable start/stop, sit, rise, jump, fall and blended transitions.
+- [x] Add a validated action contract for idle, wave, point, explain, bow, turn, stop, sit, rise, jump and fall poses, with timed GSAP articulation for head, torso, arms and legs.\n- [ ] Add smooth blended transitions between gait cycles and the new stop/sit/rise/jump/fall poses; current poses are timed articulations, not a complete physical rig.
 - [ ] Support head, torso, shoulder, elbow, wrist, hip, knee and ankle articulation where a rig exposes those joints.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
@@ -443,4 +443,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; basic timed head/torso/arm gestures (wave, point, explain, bow and turn) are now wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
+**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; timed head/torso/arm/leg poses (wave, point, explain, bow, turn, stop, sit, rise, jump and fall) are now wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
