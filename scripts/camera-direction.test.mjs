@@ -41,6 +41,9 @@ test("subject focus controls the zoom anchor and validates normalized coordinate
 test("image-aware camera settings validate flicker and pan strength", () => {
   const camera = cameraFor({ id: "magic", duration: 6, camera: { move: "slow-zoom-in", intensity: 1.06, focusX: 0.72, focusY: 0.58, flickerStrength: 0.08, panAmount: 2.8 } });
   assert.equal(camera.flickerStrength, 0.08);
+  const staticShot = cameraFor({ id: "closeup", duration: 4, camera: { move: "static", intensity: 1 } });
+  assert.equal(staticShot.fromScale, 1);
+  assert.equal(staticShot.toScale, 1);
   assert.equal(camera.panAmount, 2.8);
   assert.equal(camera.transformOrigin, "72% 58%");
   assert.throws(() => cameraFor({ id: "too-bright", duration: 6, camera: { flickerStrength: 0.2 } }), /flickerStrength/);
