@@ -286,7 +286,7 @@ The target motion system separates movement from appearance. A compatible motion
 ## Camera direction status
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
 - [x] Apply camera transforms to a shared scene world containing the background and character layers, keeping title/caption overlays stable.
-- [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.
+- [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.\n- [x] Support normalized subject focal points (`focusX`/`focusY`) so zoom anchors to the important subject instead of always zooming around frame center.\n- [x] Make zoom intensity and movement duration independently configurable, with focal point and strength included in the camera audit report.
 - [x] Fast camera moves complete in a short configurable move duration, then hold the resulting frame for the remainder of the scene.
 - [x] Emit an auditable per-scene camera-direction report as a render artifact.
 - [x] Add unit tests for camera inference, explicit overrides, fast timing and invalid settings.
@@ -294,7 +294,7 @@ The target motion system separates movement from appearance. A compatible motion
 - [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
 - [x] Validate camera direction in the 90-second Honest Woodcutter story render; sampled frames confirm scene framing and camera motion. Detailed crop/transition review remains pending.
-- [ ] Tune scene-specific camera speed/intensity against real image compositions and story beats.
+- [x] Tune the Honest Woodcutter opening shots: arrival zooms toward the centered woodcutter; chopping zoom anchors left toward the woodcutter, with stronger 1.16×/1.20× zooms over 3.2s/3.0s.\n- [ ] Review focal points for the remaining 14 scenes against their actual image compositions and story beats.
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
 ## End-to-end verification checklist
