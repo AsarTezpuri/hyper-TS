@@ -169,6 +169,9 @@ test("arm overlays render as independent pivoted layers and support wave/point c
   assert.match(css, /opacity:1/);
   assert.match(html, /hare-arm-right/);
   assert.match(html, /hare-arm.png/);
+  const lifetime = characterTimeline([hare]);
+  assert.match(lifetime, /hare-arm-right.*opacity:1/);
+  assert.match(lifetime, /hare-arm-right.*opacity:0/);
   for (const type of ["wave", "point", "reach"]) {
     const timeline = interactionTimeline([hare, { id: "tortoise", fromX: 75, toX: 75, startAt: 0, duration: 5 }], [
       { type, actor: "hare", target: "tortoise", arm: "right", start: 1, duration: 0.8 }
