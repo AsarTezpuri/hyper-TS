@@ -227,7 +227,7 @@ export function sceneObjectStyles(objects = []) {
 }
 export function sceneObjectMarkup(objects = [], characterId = null, handSide = null) {
   return objects.map(o => {
-    const owner = characterId === o.character;
+    const owner = characterId === o.character && handSide === o.arm;
     const markerId = owner ? o.id : o.id + "-handoff-" + characterId + "-" + handSide;
     return { character:o.character, arm:o.arm, marker:'<div id="' + markerId + '"><img src="' + o.image + '"/></div>' };
   });
