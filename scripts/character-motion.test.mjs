@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline, interactionTimeline } from "./character-motion.mjs";
+import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline, interactionTimeline, sceneObjectStyles, sceneObjectMarkup, objectInteractionTimeline } from "./character-motion.mjs";
 
 const character = {
   id: "hare", frames: ["assets/characters/hare-000.png", "assets/characters/hare-001.png"],
