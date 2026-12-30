@@ -58,7 +58,7 @@ If `image` is omitted, the current smoke test generates a procedural SVG placeho
 
 ## Current smoke-test scaffold
 
-The current prototype contains a deterministic multi-scene test, procedural fallback SVGs, an original layered-tone ambient soundtrack and basic camera/text animation. The soundtrack is exported separately as `hyper-ts-ambient-bed.mp3` alongside the MP4 and QC report. User-image ingestion and per-scene camera parameters have now been added to the builder, but they still need CI/runtime verification. These are scaffolding assets, not production art or narration.
+The current prototype contains a deterministic multi-scene test, procedural fallback SVGs, an original layered-tone ambient soundtrack and basic camera/text animation. The soundtrack is exported separately as `hyper-ts-ambient-bed.mp3` alongside the MP4 and QC report. User-image ingestion and per-scene camera parameters have now been added to the builder, but they still need CI/runtime verification. Optional HayaiTTS narration import has also passed a clean CI build/render with narration disabled; a real narration-file mix is still pending. These are scaffolding assets, not production art or narration.
 
 A successful CI run with a non-empty MP4 and passing QC is still required before the render pipeline can be considered operational.
 
@@ -78,6 +78,8 @@ Voice generation happens separately on the user's Android device with HayaiTTS. 
 ```
 
 Supported input formats: WAV, MP3, M4A, AAC, OGG and FLAC. Paths must remain inside the repository. The narration is copied into the HyperFrames project as a separate audio clip; the procedural ambient bed remains a quieter, independent background track. Set `narrationDuration` to the intended clip duration and keep it within the project timeline. If no narration is configured, the existing ambient-only demo behavior remains unchanged.
+
+A ready-to-copy manifest example is available at `examples/story-with-narration.json`. Copy its `audio` object into the root `story.json` and replace the sample path/timing with your exported HayaiTTS file. Do not commit private voice recordings to a public repository; use a private repository or a local render when the recording is personal.
 
 HayaiTTS currently lists Hindi voices (including Pratham, Priyamvada and Rohan) and an Urdu voice (Fasih, ur-PK). Voice availability is not a quality guarantee; audition the voices on-device before using them. HayaiTTS is an Android on-device TTS engine, so this workflow intentionally uses exported audio rather than trying to call the phone-local engine from GitHub Actions.
 

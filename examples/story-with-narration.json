@@ -1,0 +1,14 @@
+{
+  "project": { "title": "Narrated Story", "width": 1920, "height": 1080, "fps": 30 },
+  "audio": {
+    "narration": "assets/audio/narration.wav",
+    "narrationStart": 0,
+    "narrationDuration": 30,
+    "narrationVolume": 1.0
+  },
+  "scenes": [
+    { "id": "scene-01", "duration": 10, "title": "Opening", "subtitle": "First scene", "image": "assets/input/scene-01.jpg" },
+    { "id": "scene-02", "duration": 10, "title": "Middle", "subtitle": "Second scene", "image": "assets/input/scene-02.jpg" },
+    { "id": "scene-03", "duration": 10, "title": "Ending", "subtitle": "Third scene", "image": "assets/input/scene-03.jpg" }
+  ]
+}

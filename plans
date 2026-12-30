@@ -20,7 +20,9 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [ ] Verify the generated soundtrack by listening and confirm its audio metadata.
 - [ ] Verify a practical audio-file export/handoff from HayaiTTS on Android (the upstream README documents sample history/replay but not an explicit export action).
 - [ ] Test a real HayaiTTS narration file through render and QC.
+- [ ] Test a synthetic narration fixture through render/QC to verify the separate narration clip is actually mixed (not just copied).
 - [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
+- [x] Workflow run #17 passed build, HyperFrames render, QC and artifact upload after adding the optional narration input path (ambient-only fallback still intact).
 - [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
 - [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.
 - [x] Visual QC passed after the scene-host newline rendering correction.
@@ -58,6 +60,9 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
 - [x] Manual image ingestion and configurable pan/zoom added to builder; dedicated image-file render test pending.
 - [x] HayaiTTS external narration input contract added; actual audio-file test pending.
+- [x] Run #17 passed with narration disabled, confirming no regression to the existing ambient-only render.
+- [x] Downloaded Run #17 artifact and inspected QC report: ok=true, 30s, 1920×1080, H.264/AAC, narration-asset check true for the no-narration case.
+- [x] Added a copy-ready narration manifest example and privacy guidance.
 - [x] Workflow run #11 passed render, QC and artifact upload.
 - [x] Run #11 artifact inspected; 30-second MP4, H.264/AAC, 1920×1080 at 30 fps.
 - [x] Manual frame inspection identified literal backslash-n text between scene hosts.
@@ -71,19 +76,18 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 
 ## Current execution
 
-- Workflow run #13 completed successfully on commit 54e3a67de8f7d037a3205e2fdb8c484530d7331044d73e4bdc38058c432d99e1.
-- Run #13: https://github.com/AsarTezpuri/hyper-TS/actions/runs/52696468895
-- Artifact: hyper-ts-render-13 (artifact ID 18217933660), containing hyper-ts-demo.mp4 and qc-report.json.
-- QC report: ok=true; duration 30 seconds; 1920×1080; H.264 video; AAC audio; non-empty output; all automated checks passed.
-- MP4 size: 7,544,856 bytes (about 7.54 MB); frame rate independently confirmed at 30 fps.
-- Manual inspection of representative frames at 2.8s, 12.8s and 22.8s confirmed the scene titles/subtitles render correctly and the literal backslash-n defect is gone.
+- Workflow run #17 completed successfully on commit b68729e837babf7e600ef63b7be9e481faf0bd3e5360f37f70af194eaf1fa459.
+- Run #17: https://github.com/AsarTezpuri/hyper-TS/actions/runs/52714221184
+- Artifact: hyper-ts-render-17 (artifact ID 18224784062), containing hyper-ts-demo.mp4, hyper-ts-ambient-bed.mp3 and qc-report.json.
+- QC report: ok=true; duration 30 seconds; 1920×1080; H.264 video; AAC audio; all automated checks passed.
+- MP4 size: 7,549,884 bytes (about 7.55 MB). The run used the ambient-only fallback; it did not contain a HayaiTTS narration file.
 - User-supplied image-file rendering is still unverified. The current smoke test uses procedural fallback SVGs; a dedicated image fixture will be the next practical test.
 - Walking, speaking/lip-sync, expressions and gestures remain roadmap items, not implemented features.
 
 ## Progress accounting
 
-- Provisional verified progress: 50%.
-- The three-scene render pipeline, automated QC, artifact delivery and clean visual output are demonstrated. HayaiTTS audio import support is implemented in code but not yet verified with a real exported voice file.
+- Provisional verified progress: 52%.
+- The three-scene render pipeline, automated QC, artifact delivery and clean visual output are demonstrated. HayaiTTS audio import code passed CI without breaking the ambient-only render; actual narration mixing and Android file handoff remain unverified.
 - Do not count roadmap documentation as implemented functionality.
 - Increase progress only when additional features pass real build/render/QC checks.
 
