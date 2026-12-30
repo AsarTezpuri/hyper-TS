@@ -106,7 +106,6 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
     if (c.mouth) {
       script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},0);tl.set("#' + c.id + '-mouth-open",{opacity:0},0);';
       script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + c.startAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + c.startAt + ');';
-      script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},' + (c.startAt + c.duration) + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + (c.startAt + c.duration) + ');';
       for (const interval of characterDialogueIntervals(c, dialogues, sceneStart, sceneDuration)) {
         const activeStart = interval.start;
         const activeEnd = interval.end;
@@ -124,6 +123,7 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
         }
         script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeEnd + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeEnd + ');';
       }
+      script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},' + (c.startAt + c.duration) + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + (c.startAt + c.duration) + ');';
     }
     return script;
   }).join("");
