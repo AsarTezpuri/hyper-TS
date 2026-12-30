@@ -1,10 +1,25 @@
 
 import { gait } from "./upstream/gait.ts";
-import { lineArtActionTimeline } from "./actions.mjs";
+import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
 const num = (value) => Number(value).toFixed(2);
 const pathFor = (points) => "M" + points.map(([x,y]) => num(x) + " " + num(y)).join(" L");
+const smoothstep = (value) => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
+const GAIT_SUPPRESSING_ACTIONS = new Set(["stop", "sit", "rise", "jump", "fall"]);
+
+export function lineArtGaitDrive(time, actions) {
+  let drive = 1;
+  for (const action of actions) {
+    if (!GAIT_SUPPRESSING_ACTIONS.has(action.type) || time < action.start || time > action.start + action.duration) continue;
+    const elapsed = time - action.start;
+    const remaining = action.start + action.duration - time;
+    const blendIn = action.blendIn > 0 ? smoothstep(elapsed / action.blendIn) : 1;
+    const blendOut = action.blendOut > 0 ? smoothstep(remaining / action.blendOut) : 1;
+    drive = Math.min(drive, 1 - Math.min(blendIn, blendOut));
+  }
+  return drive;
+}
 
 export function lineArtCharacterMarkup(character) {
   const id = character.id;
@@ -39,9 +54,11 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
   const activeDuration = Math.max(0, endAt - startAt);
   if (!activeDuration) return "";
   const statements = [];
+  const actions = normalizeLineArtActions(character, duration);
   for (let i = 0; i <= Math.ceil(activeDuration * rate); i++) {
     const local = Math.min(activeDuration, i / rate);
-    const pose = solver.pose(local / solver.period);
+    const absoluteTime = startAt + local;
+    const pose = solver.pose(local / solver.period, lineArtGaitDrive(absoluteTime, actions));
     const leftFoot = pose.feet[0], rightFoot = pose.feet[1];
     const leftLeg = pathFor([pose.hip, leftFoot.knee, leftFoot.ankle]);
     const rightLeg = pathFor([pose.hip, rightFoot.knee, rightFoot.ankle]);
