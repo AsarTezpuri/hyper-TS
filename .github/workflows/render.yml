@@ -18,6 +18,12 @@ on:
         type: choice
         default: "16:9"
         options: ["9:16", "16:9"]
+      download_quality:
+        description: "Download quality (also controls output file size)"
+        required: true
+        type: choice
+        default: "240p"
+        options: ["240p", "480p", "720p", "1080p"]
       story_file:
         description: "Story manifest"
         required: true
@@ -94,6 +100,7 @@ jobs:
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
           VIDEO_ASPECT: ${{ inputs.resolution || '16:9' }}
+          DOWNLOAD_QUALITY: ${{ inputs.download_quality || '240p' }}
           AUDIO_MODE: ${{ inputs.audio_mode || 'visual-only' }}
         run: npm run build:project
       - name: Apply emotion-matched character expressions
