@@ -46,6 +46,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Arrange shuffled story images against scene descriptions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_FILE: examples/hare-tortoise-full.json
+        run: npm run images:arrange
       - name: Generate every character dialogue with Gemini TTS
         env:
           GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
