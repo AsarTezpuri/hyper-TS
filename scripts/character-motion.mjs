@@ -81,7 +81,11 @@ export function prepareCharacters(scene, repo, assetDir) {
         const forearm = !legacy && raw.forearm ? copySegment(raw.forearm, "forearm", {
           x: 55, y: 48, width: 88, height: 88, pivotX: 10, pivotY: 18
         }) : null;
-        arms[side] = { ...upper, forearm };
+        if (!legacy && raw.hand && !forearm) throw new Error("Character " + id + " " + side + " hand overlay needs a forearm segment.");
+        const hand = !legacy && raw.hand ? copySegment(raw.hand, "hand", {
+          x: 78, y: 64, width: 42, height: 42, pivotX: 12, pivotY: 50
+        }) : null;
+        arms[side] = { ...upper, forearm, hand };
       }
     }
     const motion = c.motion || "idle";
@@ -105,7 +109,8 @@ export function characterStyles(characters) {
     const arms = Object.entries(c.arms || {}).map(([side, arm]) => {
       const upper = "#" + c.id + "-arm-" + side + "{position:absolute;left:" + arm.x + "%;top:" + arm.y + "%;width:" + arm.width + "%;height:" + arm.height + "%;transform-origin:" + arm.pivotX + "% " + arm.pivotY + "%;transform:rotate(" + arm.rotation + "deg);opacity:0;pointer-events:none}#" + c.id + "-arm-" + side + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}";
       const lower = arm.forearm ? "#" + c.id + "-arm-" + side + "-forearm{position:absolute;left:" + arm.forearm.x + "%;top:" + arm.forearm.y + "%;width:" + arm.forearm.width + "%;height:" + arm.forearm.height + "%;transform-origin:" + arm.forearm.pivotX + "% " + arm.forearm.pivotY + "%;transform:rotate(" + arm.forearm.rotation + "deg)}#" + c.id + "-arm-" + side + "-forearm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}" : "";
-      return upper + lower;
+      const wrist = arm.hand && arm.forearm ? "#" + c.id + "-arm-" + side + "-hand{position:absolute;left:" + arm.hand.x + "%;top:" + arm.hand.y + "%;width:" + arm.hand.width + "%;height:" + arm.hand.height + "%;transform-origin:" + arm.hand.pivotX + "% " + arm.hand.pivotY + "%;transform:rotate(" + arm.hand.rotation + "deg)}#" + c.id + "-arm-" + side + "-hand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:1}" : "";
+      return upper + lower + wrist;
     }).join("");
     return base + mouth + arms;
   }).join("");
@@ -116,7 +121,8 @@ export function characterMarkup(characters) {
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
     Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
-      (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/></div>' : '') + '</div>').join("") +
+      (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
+        (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/></div>' : '') + '</div>' : '') + '</div>').join("") +
     '</div>').join("");
 }
 
@@ -240,6 +246,10 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
       if (actor.arms[armSide].forearm) {
         const elbowDelta = type === "wave" ? -32 : 18;
         parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '-forearm",{rotation:"+=' + elbowDelta + '",duration:' + Math.min(span, 0.35).toFixed(2) + ',ease:"sine.inOut",yoyo:true,repeat:' + (type === "wave" ? 3 : 1) + '},' + start + ');');
+      }
+      if (actor.arms[armSide].hand) {
+        const wristDelta = type === "wave" ? 24 : -12;
+        parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '-hand",{rotation:"+=' + wristDelta + '",duration:' + Math.min(span, 0.25).toFixed(2) + ',ease:"sine.inOut",yoyo:true,repeat:' + (type === "wave" ? 3 : 1) + '},' + start + ');');
       }
     } else if (type === "recoil") {
       const distance = Number(cue.distance ?? 5);
