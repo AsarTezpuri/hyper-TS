@@ -14,6 +14,7 @@
     "audio:voiceover": "node scripts/generate-voice-over.mjs",
     "captions:burn": "node scripts/burn-captions.mjs",
     "images:arrange": "node scripts/arrange-images.mjs",
-    "voice:direct": "node scripts/analyze-voice-direction.mjs"
+    "voice:direct": "node scripts/analyze-voice-direction.mjs",
+    "test:voice-direction": "node --test scripts/voice-direction.test.mjs"
   }
 }
