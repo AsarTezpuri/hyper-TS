@@ -72,7 +72,7 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
       const selector = '"#' + id + '-lineart-' + part + '-shape"';
       const attr = '{attr:{d:' + JSON.stringify(path) + '}}';
       if (i === 0 || stepDuration === 0) statements.push('tl.set(' + selector + ',' + attr + ',' + at.toFixed(4) + ');');
-      else statements.push('tl.to(' + selector + ',' + attr + ',{duration:' + stepDuration.toFixed(4) + ',ease:"none"},' + (startAt + previousLocal).toFixed(4) + ');');
+      else statements.push('tl.to(' + selector + ',{attr:{d:' + JSON.stringify(path) + '},duration:' + stepDuration.toFixed(4) + ',ease:"none"},' + (startAt + previousLocal).toFixed(4) + ');');
     };
     samplePath("leg-a", leftLeg);
     samplePath("leg-b", rightLeg);
