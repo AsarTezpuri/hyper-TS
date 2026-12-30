@@ -124,7 +124,7 @@ For visible arm gestures, a character can optionally provide transparent, indepe
 }
 ```
 
-The `reach` cue animates the selected arm (right by default) when that overlay exists. New `wave` and `point` cues animate the selected arm; these two cues require the matching arm overlay. Example: `{ "type": "wave", "actor": "hare", "target": "tortoise", "arm": "right", "start": 4.2, "duration": 0.8 }`. The transparent overlay must be cropped/aligned so its pivot sits exactly on the shoulder and its base pose matches the body art. This provides a single rotating limb layer, not elbow/wrist skeletal articulation; true hand contact, holding and object exchange remain pending rigged or multi-pose artwork.
+The `reach` cue animates the selected arm (right by default) when that overlay exists. New `wave` and `point` cues animate the selected arm; these two cues require the matching arm overlay. Example: `{ "type": "wave", "actor": "hare", "target": "tortoise", "arm": "right", "start": 4.2, "duration": 0.8 }`. The transparent overlay must be cropped/aligned so its pivot sits exactly on the shoulder and its base pose matches the body art. Arm layers remain hidden until the character enters and are hidden again when the character exits. This provides a single rotating limb layer, not elbow/wrist skeletal articulation; true hand contact, holding and object exchange remain pending rigged or multi-pose artwork.
 
 ## Independent head-gaze movement
 
