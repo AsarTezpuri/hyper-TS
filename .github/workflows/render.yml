@@ -69,6 +69,10 @@ jobs:
           VIDEO_LENGTH: ${{ inputs.video_length }}
           VIDEO_ASPECT: ${{ inputs.resolution }}
         run: npm run build:project
+      - name: Apply scene-aware camera direction
+        env:
+          STORY_FILE: examples/hare-tortoise-full.json
+        run: npm run camera:apply
       - name: Render with HyperFrames
         run: npm run render
       - name: Run strict output QC
