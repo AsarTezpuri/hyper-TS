@@ -159,7 +159,7 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     if (!Number.isFinite(start) || !Number.isFinite(duration) || start < 0 || duration <= 0 || start + duration > sceneDuration + 0.001)
       throw new Error("Invalid interaction timing for " + actor.id + " -> " + target.id + ".");
     const at = character => {
-      const progress = Math.max(0, Math.min(1, start / Math.max(0.001, character.duration)));
+      const progress = Math.max(0, Math.min(1, (start - character.startAt) / Math.max(0.001, character.duration)));
       return character.fromX + (character.toX - character.fromX) * progress;
     };
     const actorX = at(actor), targetX = at(target);
