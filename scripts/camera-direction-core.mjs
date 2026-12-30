@@ -59,7 +59,7 @@ export function applyCameraTimeline(html, sceneId, camera) {
   let updated = html.replace(pattern, line);
   if (camera.flickerStrength > 0) {
     const glow = 'tl.set("#' + sceneId + '-atmosphere",{background:"radial-gradient(circle at ' + Number((camera.focusX * 100).toFixed(1)) + '% ' + Number((camera.focusY * 100).toFixed(1)) + '%,rgba(255,218,145,.32),transparent 68%)"},0);';
-    const flicker = glow + 'tl.to("#' + sceneId + '-atmosphere",{opacity:' + camera.flickerStrength + ',duration:0.42,repeat:-1,yoyo:true,ease:"sine.inOut"},0);';
+    const flicker = glow + 'tl.to("#' + sceneId + '-atmosphere",{opacity:' + camera.flickerStrength + ',duration:0.42,repeat:' + Math.max(0, Math.floor(camera.duration / 0.42) - 1) + ',yoyo:true,ease:"sine.inOut"},0);';
     updated = updated.replace("</script>", flicker + "</script>");
   }
   return updated;
