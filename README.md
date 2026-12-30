@@ -310,7 +310,7 @@ The target motion system separates movement from appearance. A compatible motion
 
 ## Line-art action authoring
 
-The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. Each action can optionally set `blendIn` and `blendOut` (seconds); defaults are capped at 0.18s and 0.22s respectively, and the remaining interval holds the target pose. The current presets are `idle`, `wave`, `point`, `explain`, `bow`, `turn`, `stop`, `sit`, `rise`, `jump` and `fall`; the renderer applies head, torso, arm and leg articulation on top of the gait layer. The `gait` field separately selects the reusable walk, shuffle or run cycle.
+The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. Each action can optionally set `blendIn` and `blendOut` (seconds); defaults are capped at 0.18s and 0.22s respectively, and the remaining interval holds the target pose. Stop, sit, rise, jump and fall also fade the gait solver's movement drive to zero during the pose and restore it on exit; wave/point/explain/bow keep the selected gait active. The current presets are `idle`, `wave`, `point`, `explain`, `bow`, `turn`, `stop`, `sit`, `rise`, `jump` and `fall`; the renderer applies head, torso, arm and leg articulation on top of the gait layer. The `gait` field separately selects the reusable walk, shuffle or run cycle.
 
 ```json
 {
