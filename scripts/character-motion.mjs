@@ -212,6 +212,14 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
     if (actor.id === target.id) throw new Error("Interaction actor and target must be different characters.");
     if (!Number.isFinite(start) || !Number.isFinite(duration) || start < 0 || duration <= 0 || start + duration > sceneDuration + 0.001)
       throw new Error("Invalid interaction timing for " + actor.id + " -> " + target.id + ".");
+    for (const character of [actor, target]) {
+      const characterStart = Number(character.startAt ?? 0);
+      const characterEnd = characterStart + Number(character.duration ?? sceneDuration);
+      if (!Number.isFinite(characterStart) || !Number.isFinite(characterEnd) ||
+          start < characterStart - 0.001 || start + duration > characterEnd + 0.001) {
+        throw new Error("Interaction " + type + " must fit inside both characters visible windows: " + actor.id + " -> " + target.id + ".");
+      }
+    }
     const at = character => {
       const progress = Math.max(0, Math.min(1, (start - character.startAt) / Math.max(0.001, character.duration)));
       return character.fromX + (character.toX - character.fromX) * progress;
