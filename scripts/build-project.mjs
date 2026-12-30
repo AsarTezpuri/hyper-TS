@@ -28,6 +28,16 @@ const fps = manifest.project.fps;
 const shortSide = qualityHeights[downloadQuality];
 const width = requestedAspect === "9:16" ? shortSide : Math.round(shortSide * 16 / 9);
 const height = requestedAspect === "9:16" ? Math.round(shortSide * 16 / 9) : shortSide;
+const typeScale = Math.min(width / 1920, height / 1080);
+const eyebrowSize = Math.max(8, 28 * typeScale);
+const titleSize = Math.max(18, 94 * typeScale);
+const subtitleSize = Math.max(12, 38 * typeScale);
+const eyebrowTracking = Math.max(1.5, 7 * typeScale);
+const titleTracking = Math.min(-0.5, -3 * typeScale);
+const titleGap = Math.max(6, 22 * typeScale);
+const ruleWidth = Math.max(32, 140 * typeScale);
+const ruleHeight = Math.max(2, 6 * typeScale);
+const ruleGap = Math.max(10, 42 * typeScale);
 manifest.project.width = width;
 manifest.project.height = height;
 if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
@@ -132,10 +142,10 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:center center}' +
     '#' + id + '-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.04) 85%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 60%)}' +
     '#' + id + '-copy{position:absolute;left:11%;top:29%;width:78%}' +
-    '#' + id + '-eyebrow{color:' + accent + ';font-size:28px;letter-spacing:7px;font-weight:700;margin-bottom:28px}' +
-    '#' + id + '-title{font-size:94px;line-height:1.04;font-weight:800;letter-spacing:-3px;margin:0 0 22px}' +
-    '#' + id + '-subtitle{font-size:38px;line-height:1.3;color:#e7edf3;margin:0}' +
-    '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
+    '#' + id + '-eyebrow{color:' + accent + ';font-size:' + eyebrowSize + 'px;letter-spacing:' + eyebrowTracking + 'px;font-weight:700;margin-bottom:' + Math.max(6, 28 * typeScale) + 'px}' +
+    '#' + id + '-title{font-size:' + titleSize + 'px;line-height:1.04;font-weight:800;letter-spacing:' + titleTracking + 'px;margin:0 0 ' + titleGap + 'px}' +
+    '#' + id + '-subtitle{font-size:' + subtitleSize + 'px;line-height:1.3;color:#e7edf3;margin:0}' +
+    '#' + id + '-rule{width:' + ruleWidth + 'px;height:' + ruleHeight + 'px;background:' + accent + ';margin-top:' + ruleGap + 'px;transform-origin:left center}' +
     characterStyles(characters) + lineArtStyles() + sceneObjectStyles(objects) + sceneObjectFlightStyles(objects) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
     '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters, objects) + lineArtCharacters.map(lineArtCharacterMarkup).join('') + sceneObjectFlightMarkup(objects) + '</div>' +
