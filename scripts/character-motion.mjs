@@ -88,6 +88,31 @@ export function characterDialogueIntervals(character, dialogues = [], sceneStart
     .filter(Boolean);
 }
 
+
+export function dialogueBodyActionTimeline(character, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
+  const intervals = characterDialogueIntervals(character, dialogues, sceneStart, sceneDuration);
+  const parts = [];
+  for (const interval of intervals) {
+    const direction = interval.dialogue.autoDirection || {};
+    const emotion = String(direction.emotion || "").toLowerCase();
+    const intensity = direction.intensity || "moderate";
+    const end = interval.end;
+    const span = Math.max(0.25, Math.min(0.8, end - interval.start));
+    const power = intensity === "strong" ? 1.8 : intensity === "subtle" ? 0.65 : 1.15;
+    let rotation = 0, lift = 0, scale = 1;
+    if (/panic|fear|startl|shock|surpris/.test(emotion)) { rotation = -5 * power; lift = -1.4 * power; scale = 1.035; }
+    else if (/anger|frustrat|determined|defian/.test(emotion)) { rotation = 3 * power; lift = -0.6 * power; scale = 1.02; }
+    else if (/regret|sad|disappoint|sorrow/.test(emotion)) { rotation = -2.5 * power; lift = 1.0 * power; scale = 0.985; }
+    else if (/confiden|boast|amused|joy|happy|excite/.test(emotion)) { rotation = 2.5 * power; lift = -0.9 * power; scale = 1.025; }
+    else if (/curious|skeptic|question/.test(emotion)) { rotation = 3 * power; lift = -0.4 * power; scale = 1.01; }
+    if (!rotation && !lift) continue;
+    const start = interval.start;
+    parts.push('tl.to("#' + character.id + '",{rotation:' + rotation.toFixed(2) + ',y:"' + (lift >= 0 ? "+=" : "-=") + Math.abs(lift).toFixed(2) + 'vh",scale:' + scale.toFixed(3) + ',duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+    parts.push('tl.set("#' + character.id + '",{rotation:0,scale:1},' + end + ');');
+  }
+  return parts.join("");
+}
+
 export function characterTimeline(characters, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
@@ -99,7 +124,7 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
       for (let frame = 0; frame < c.frames.length; frame++)
         script += 'tl.set("#' + c.id + '-frame-' + frame + '",{opacity:' + (frame === active ? 1 : 0) + '},' + (c.startAt + step * frameDuration) + ');';
     }
-    if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
+    script += dialogueBodyActionTimeline(c, dialogues, sceneStart, sceneDuration);\n    if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
     if (c.mouth) {
