@@ -19,6 +19,31 @@ export function prepareCharacters(scene, repo, assetDir) {
       copyFileSync(source, path.join(folder, filename));
       return "assets/characters/" + filename;
     });
+    let mouth = null;
+    if (c.mouth) {
+      if (!c.speaker) throw new Error("Character " + id + " needs speaker when mouth animation is configured.");
+      const mouthFiles = {};
+      for (const pose of ["closed", "open"]) {
+        const asset = c.mouth[pose];
+        if (typeof asset !== "string" || !asset) throw new Error("Character " + id + " mouth needs " + pose + " image.");
+        const source = path.resolve(repo, asset);
+        const rel = path.relative(repo, source);
+        if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Mouth asset must be inside repository: " + asset);
+        const ext = path.extname(source).toLowerCase();
+        if (![".png", ".webp"].includes(ext)) throw new Error("Mouth pose must be PNG or WebP: " + ext);
+        const folder = path.join(assetDir, "characters");
+        mkdirSync(folder, { recursive: true });
+        const filename = id + "-mouth-" + pose + ext;
+        copyFileSync(source, path.join(folder, filename));
+        mouthFiles[pose] = "assets/characters/" + filename;
+      }
+      const x = Number(c.mouth.x ?? 50), y = Number(c.mouth.y ?? 35);
+      const width = Number(c.mouth.width ?? 18), height = Number(c.mouth.height ?? 10);
+      const mouthFps = Number(c.mouth.fps ?? 7);
+      if (![x,y,width,height,mouthFps].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100 || mouthFps < 2 || mouthFps > 12)
+        throw new Error("Invalid mouth placement or speaking rate for " + id);
+      mouth = { ...mouthFiles, x, y, width, height, fps: mouthFps };
+    }
     const motion = c.motion || "idle";
     if (!["idle","walk","run","enter-left","enter-right","exit-left","exit-right","gesture","turn","sit","fall"].includes(motion))
       throw new Error("Unsupported motion " + motion + " for " + id);
@@ -29,19 +54,26 @@ export function prepareCharacters(scene, repo, assetDir) {
     const startAt = Number(c.startAt ?? 0), duration = Number(c.duration ?? scene.duration);
     if (!(fps >= 1 && fps <= 30) || ![x,fromX,toX,y,width,height,startAt,duration].every(Number.isFinite) || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100 || startAt < 0 || duration <= 0 || startAt + duration > Number(scene.duration) + 0.001)
       throw new Error("Invalid character timing or placement for " + id);
-    return { id, frames: copied, motion, fps, fromX, toX, y, width, height, startAt, duration, flipX: Boolean(c.flipX) };
+    return { id, speaker: c.speaker || null, frames: copied, motion, fps, fromX, toX, y, width, height, startAt, duration, flipX: Boolean(c.flipX), mouth };
   });
 }
 
 export function characterStyles(characters) {
-  return characters.map(c => "#" + c.id + "{position:absolute;left:0;top:" + c.y + "%;width:" + c.width + "%;height:" + c.height + "%;transform:translate(-50%,-50%);pointer-events:none}#" + c.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}").join("");
+  return characters.map(c => {
+    const base = "#" + c.id + "{position:absolute;left:0;top:" + c.y + "%;width:" + c.width + "%;height:" + c.height + "%;transform:translate(-50%,-50%);pointer-events:none}#" + c.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}";
+    const mouth = c.mouth ? "#" + c.id + "-mouth{position:absolute;left:" + c.mouth.x + "%;top:" + c.mouth.y + "%;width:" + c.mouth.width + "%;height:" + c.mouth.height + "%}#" + c.id + "-mouth img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scaleX(" + (c.flipX ? -1 : 1) + ")}" : "";
+    return base + mouth;
+  }).join("");
 }
 
 export function characterMarkup(characters) {
-  return characters.map(c => '<div id="' + c.id + '">' + c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") + '</div>').join("");
+  return characters.map(c => '<div id="' + c.id + '">' +
+    c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
+    (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:1"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
+    '</div>').join("");
 }
 
-export function characterTimeline(characters) {
+export function characterTimeline(characters, dialogues = [], sceneStart = 0) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
     const steps = Math.max(1, Math.ceil(c.duration * c.fps));
@@ -55,6 +87,24 @@ export function characterTimeline(characters) {
     if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
+    if (c.mouth) {
+      for (const dialogue of dialogues.filter(d => d.speaker === c.speaker)) {
+        const start = Math.max(0, Number(dialogue.start) - sceneStart);
+        const end = Math.min(Number(dialogue.start) + Number(dialogue.duration), sceneStart + Number(c.duration)) - sceneStart;
+        const activeStart = Math.max(start, c.startAt);
+        const activeEnd = Math.min(end, c.startAt + c.duration);
+        if (!(activeEnd > activeStart)) continue;
+        script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeStart + ');';
+        const step = 1 / c.mouth.fps;
+        for (let t = activeStart; t < activeEnd; t += step) {
+          const openAt = Math.min(t + step * 0.52, activeEnd);
+          const closeAt = Math.min(t + step, activeEnd);
+          script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},' + openAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:1},' + openAt + ');';
+          script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + closeAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + closeAt + ');';
+        }
+        script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeEnd + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeEnd + ');';
+      }
+    }
     return script;
   }).join("");
 }
