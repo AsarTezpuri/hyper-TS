@@ -45,7 +45,7 @@ Before TTS, Hyper-TS sends the story premise, ordered scenes, timestamp-matched 
 
 ## Scene-aware camera direction
 
-After project build and before HyperFrames rendering, `camera:apply` assigns a camera move to every scene. It can infer the move from the scene title, subtitle and visual description, or use an explicit per-scene override. Supported moves:
+After project build and before HyperFrames rendering, `camera:apply` assigns a camera move to every scene. The camera transform applies to the shared scene world (background plus character layers), while title overlays stay stable. It can infer the move from the scene title, subtitle and visual description, or use an explicit per-scene override. Supported moves:
 
 - Slow or fast zoom-in / zoom-out
 - Push-in / pull-out
