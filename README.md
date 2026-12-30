@@ -280,21 +280,28 @@ The target motion system separates movement from appearance. A compatible motion
 
 ## Mandatory creator intake polls
 
-The initial intake must be completed before generation. These are required inputs, not optional suggestions; if any required answer is missing, pause the pipeline and ask for it rather than silently guessing.
+The render workflow exposes these five required creator choices before a manual generation. The intake validator rejects missing or unsupported values rather than silently guessing.
 
-1. **Art style** — choose the visual treatment (current planned choices: Ghibli, Anime, Noir, Comic or Vintage).
+1. **Art style** — Ghibli, Anime, Noir, Comic or Vintage.
 2. **Aspect ratio** — 9:16 or 16:9.
-3. **Platform / content niche** — Reels, Shorts or YouTube video. Use this choice to calculate the platform-specific safe zones and keep titles, captions, creator information and other important content out of interface-covered areas.
-4. **Download quality** — 240p, 480p, 720p or 1080p. This determines output dimensions and is the primary resolution/file-size control.
+3. **Platform** — Reels, Shorts or YouTube.
+4. **Download quality** — 240p, 480p, 720p or 1080p. This controls output dimensions and is the primary resolution/file-size setting.
 5. **Video type** — image-based or motion-based.
 
-Aspect ratio and download quality are independent selections. The same quality tier must scale correctly in either aspect ratio. Platform safe-zone layout must be applied after the platform choice and before final composition; do not place essential story content beneath creator/profile information or platform controls.
+Aspect ratio and download quality are independent. Each quality tier is scaled for either aspect ratio and rounded to encoder-safe even dimensions. Platform selection currently applies conservative text-layout insets: Reels (top 14%, bottom 24%, left 8%, right 18%), Shorts (12%, 22%, 8%, 16%) and YouTube (8%, 10%, 7%, 7%). These are protective composition margins, not a guarantee against every device/UI variation.
+
+**Implementation boundary:** the current safe-zone pass keeps the title/copy overlay inside those insets; automatic reframing of all story subjects and camera focal points around platform UI is still pending. Art style and video type are collected, validated and recorded in the render manifest, but style-specific rendering adapters and a separate image-based/motion-based pipeline switch are not yet complete. The GitHub workflow inputs are the current creator intake surface; a dedicated TaleSmith front-end poll screen is outside this renderer repository.
 
 ## Render configuration
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
 - [x] Aspect ratio selector: 9:16 / 16:9.
-- [x] Download quality selector in the render workflow: 240p / 480p / 720p / 1080p; default is 240p for lightweight testing.
-- [x] Build scales scene durations proportionally to the selected total length and applies dimensions derived from the selected aspect ratio and quality.
+- [x] Download quality selector in the render workflow: 240p / 480p / 720p / 1080p; manual generation requires an explicit choice, while push-based smoke renders use 240p.
+- [x] Build applies dimensions derived from the selected aspect ratio and quality, with even dimensions for H.264 encoding.
+- [x] Validate the five creator intake fields and write an auditable intake report.
+- [x] Apply conservative platform-specific safe insets to the title/copy overlay.
+- [ ] Reframe important story subjects and camera focal points inside each platform safe zone.
+- [ ] Connect the selected art style to a validated style adapter.
+- [ ] Connect image-based / motion-based selection to distinct production paths.
 
 ## Camera direction status
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
