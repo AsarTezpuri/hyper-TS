@@ -105,9 +105,39 @@ FFmpeg render + synchronized captions
 FFprobe/QC → downloadable artifact
 ```
 
-## Character animation roadmap
+## Character motion layers
 
-Walking, running, turning, gestures and other body motion are the next character-animation phase. Audio-aligned lip-sync, mouth shapes and emotion-matched facial expressions follow that. These require suitable layered/rigged character assets or pose frames; a flat still image alone cannot provide genuine character animation.
+A scene can include transparent character cut-outs or an ordered set of pose/frame images. The builder copies these into the render project, places each character independently and generates a GSAP timeline for the selected motion. Supported presets are `idle`, `walk`, `run`, `enter-left`, `enter-right`, `exit-left`, `exit-right`, `gesture`, `turn`, `sit` and `fall`. Frame playback rate is configurable (1–30 fps).
+
+Example scene fragment:
+
+```json
+{
+  "id": "scene-race",
+  "duration": 8,
+  "characters": [
+    {
+      "id": "hare",
+      "frames": [
+        "assets/characters/hare-run-01.png",
+        "assets/characters/hare-run-02.png",
+        "assets/characters/hare-run-03.png"
+      ],
+      "motion": "run",
+      "fps": 12,
+      "fromX": 8,
+      "toX": 82,
+      "y": 62,
+      "width": 24,
+      "height": 48,
+      "startAt": 0.4,
+      "duration": 4.5
+    }
+  ]
+}
+```
+
+For a natural walk/run cycle, supply multiple transparent pose frames in the correct order. A single cut-out can be positioned and moved, but cannot invent leg articulation or realistic body mechanics. Lip-sync and emotion-matched facial animation remain a later phase and need mouth/face pose assets or a suitable character rig.
 
 ## Limits
 
