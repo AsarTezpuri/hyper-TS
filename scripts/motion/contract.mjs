@@ -83,3 +83,72 @@ export function normalizeMotionCharacter(character, sceneDuration) {
     actions: normalizeTimedMotionActions(character.actions, sceneDuration)
   };
 }
+
+const JOINT_KINDS = new Set([
+  "root", "pelvis", "spine", "chest", "neck", "head",
+  "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "custom"
+]);
+
+/**
+ * Validate a style-neutral 2D character rig.
+ * Joint coordinates are normalized to the rig's 0..1 canvas.
+ * Layers attach artwork to a joint; renderers decide how to deform it.
+ */
+export function normalizeCharacterRig(rig) {
+  if (!rig || !safeId(rig.id)) throw new Error("Character rig needs a safe id.");
+  const width = Number(rig.width ?? 1);
+  const height = Number(rig.height ?? 1);
+  if (!finite(width) || !finite(height) || width <= 0 || height <= 0) {
+    throw new Error("Character rig needs positive canvas dimensions.");
+  }
+  if (!Array.isArray(rig.joints) || rig.joints.length < 1) {
+    throw new Error("Character rig needs at least one joint.");
+  }
+  const byId = new Map();
+  const joints = rig.joints.map((joint, index) => {
+    if (!joint || !safeId(joint.id) || byId.has(joint.id)) {
+      throw new Error("Character rig has an invalid or duplicate joint id at index " + index + ".");
+    }
+    const kind = joint.kind ?? "custom";
+    const x = Number(joint.x);
+    const y = Number(joint.y);
+    const minAngle = joint.minAngle == null ? null : Number(joint.minAngle);
+    const maxAngle = joint.maxAngle == null ? null : Number(joint.maxAngle);
+    if (!JOINT_KINDS.has(kind) || !finite(x) || !finite(y) || x < 0 || x > 1 || y < 0 || y > 1 ||
+        (minAngle !== null && !finite(minAngle)) || (maxAngle !== null && !finite(maxAngle)) ||
+        (minAngle !== null && maxAngle !== null && minAngle > maxAngle)) {
+      throw new Error("Character rig has invalid joint data for " + joint.id + ".");
+    }
+    const normalized = { id: joint.id, parent: joint.parent ?? null, kind, x, y, minAngle, maxAngle };
+    byId.set(joint.id, normalized);
+    return normalized;
+  });
+  const roots = joints.filter(joint => joint.parent === null);
+  if (roots.length !== 1) throw new Error("Character rig must have exactly one root joint.");
+  for (const joint of joints) {
+    if (joint.parent !== null && !byId.has(joint.parent)) {
+      throw new Error("Character rig joint " + joint.id + " references missing parent " + joint.parent + ".");
+    }
+    if (joint.parent === joint.id) throw new Error("Character rig joint cannot parent itself: " + joint.id + ".");
+  }
+  for (const joint of joints) {
+    const visited = new Set();
+    let cursor = joint;
+    while (cursor.parent !== null) {
+      if (visited.has(cursor.id)) throw new Error("Character rig contains a joint cycle at " + cursor.id + ".");
+      visited.add(cursor.id);
+      cursor = byId.get(cursor.parent);
+    }
+  }
+  const layerIds = new Set();
+  const layers = (rig.layers ?? []).map((layer, index) => {
+    if (!layer || !safeId(layer.id) || layerIds.has(layer.id) || !byId.has(layer.joint)) {
+      throw new Error("Character rig has an invalid layer or joint reference at index " + index + ".");
+    }
+    const zIndex = Number(layer.zIndex ?? 0);
+    if (!finite(zIndex)) throw new Error("Character rig layer has invalid zIndex: " + layer.id + ".");
+    layerIds.add(layer.id);
+    return { id: layer.id, joint: layer.joint, zIndex, asset: layer.asset == null ? null : String(layer.asset) };
+  });
+  return { id: rig.id, width, height, joints, layers };
+}
