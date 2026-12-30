@@ -56,7 +56,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add character movement presets: idle, walk, run, enter/exit left/right, gesture, turn, sit and fall.
 - [ ] Supply/prepare actual multi-pose character frame assets and verify natural walk/run cycles in a rendered story.
 - [ ] Character motion phase 1: walking, running, turning/looking, sitting/standing/falling and hand gestures.
-- [ ] Speaking phase 2: audio-aligned lip-sync, mouth shapes, facial expressions and correct active-speaker animation.
+- [x] Add optional per-character closed/open mouth overlay assets with configurable placement and flap cadence.\n- [x] Schedule mouth movement only over the matching speaker’s measured dialogue audio intervals, after dialogue-gap scheduling.\n- [x] Add tests for mouth-layer markup, active-speaker filtering and scene-local timing.\n- [ ] Speaking phase 2: phoneme/viseme-level lip-sync, emotion-matched facial expressions and visual render verification.
 - [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
 
 ## Pending end-to-end verification
@@ -65,7 +65,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Render dedicated two-character voice-test project and verify its QC artifact.
 - [ ] Verify scene image ingestion and audio/video sync on a complete story render.
 - [ ] Verify camera pass in rendered MP4; code presence alone is not render verification.
-- [ ] Verify character layer frame switching, placement and motion in rendered MP4.
+- [ ] Verify character layer frame switching, placement and motion in rendered MP4.\n- [ ] Verify dialogue-timed mouth overlays against actual generated voice clips in a rendered MP4.
 
 ## API
 - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
