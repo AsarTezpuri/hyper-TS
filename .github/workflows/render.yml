@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/render.yml'
       - 'scripts/**'
+      - 'scripts/line-art/**'
       - 'examples/**'
       - 'assets/**'
       - 'package.json'
@@ -22,7 +23,7 @@ on:
         required: true
         type: choice
         default: "examples/honest-woodcutter.json"
-        options: ["examples/honest-woodcutter.json", "examples/hare-tortoise-full.json"]
+        options: ["examples/honest-woodcutter.json", "examples/hare-tortoise-full.json", "examples/line-art-motion-proof.json"]
       audio_mode:
         description: "Audio output mode"
         required: true
@@ -60,8 +61,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Validate voice, character-motion and camera-direction unit tests
+      - name: Validate visual motion and camera unit tests
         run: |
+          npm run test:line-art
+          npm run test:motion-contract
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
           node --test scripts/character-expressions.test.mjs

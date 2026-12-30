@@ -7,7 +7,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "build:project": "node scripts/build-project.mjs",
+    "build:project": "node --experimental-strip-types scripts/build-project.mjs",
     "camera:apply": "node scripts/apply-camera-direction.mjs",
     "render": "node scripts/render.mjs",
     "qc": "node scripts/qc.mjs",
@@ -21,6 +21,8 @@
     "test:camera-direction": "node --test scripts/camera-direction.test.mjs",
     "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs",
     "test:character-expressions": "node --test scripts/character-expressions.test.mjs",
-    "test:head-gaze": "node --test scripts/head-gaze.test.mjs"
+    "test:head-gaze": "node --test scripts/head-gaze.test.mjs",
+    "test:line-art": "node --experimental-strip-types --test scripts/line-art/renderer.test.mjs",
+    "test:motion-contract": "node --test scripts/motion/contract.test.mjs"
   }
 }

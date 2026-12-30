@@ -58,8 +58,8 @@ export function headGazeTimeline(character, head, characters, dialogues, sceneSt
     const emotion = String(line.autoDirection?.emotion || "").toLowerCase();
     const alert = /panic|fear|startl|shock|surpris|urgent/.test(emotion);
     const amount = alert ? rotation * 1.35 : rotation;
-    parts.push('tl.to("#' + character.id + '-head",{rotation:' + amount.toFixed(2) + ',duration:0.22,ease:"sine.out"},' + start + ');');
-    parts.push('tl.to("#' + character.id + '-head",{rotation:0,duration:0.24,ease:"sine.inOut"},' + end + ');');
+    parts.push('tl.to("#' + character.id + '-head",{rotation:' + amount.toFixed(2) + ',duration:0.22,ease:"sine.out"},' + start.toFixed(4) + ');');
+    parts.push('tl.to("#' + character.id + '-head",{rotation:0,duration:0.24,ease:"sine.inOut"},' + end.toFixed(4) + ');');
   }
   return parts.join("");
 }

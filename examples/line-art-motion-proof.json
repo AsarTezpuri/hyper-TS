@@ -1,0 +1,44 @@
+{
+  "project": {
+    "title": "Line Art Motion Proof",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080
+  },
+  "audio": {
+    "dialogues": []
+  },
+  "scenes": [
+    {
+      "id": "line-art-motion-proof",
+      "duration": 8,
+      "title": "Line Art Motion Test",
+      "subtitle": "Walk • wave • bow • turn",
+      "eyebrow": "HYPER-TS MOTION ENGINE",
+      "startColor": "#18283b",
+      "endColor": "#54758a",
+      "accent": "#f2cf83",
+      "camera": "static",
+      "characters": [
+        {
+          "id": "demo-character",
+          "engine": "line-art",
+          "gait": "walk",
+          "fps": 12,
+          "left": 50,
+          "top": 58,
+          "width": 18,
+          "height": 52,
+          "startAt": 0,
+          "duration": 2,
+          "actions": [
+            { "type": "wave", "start": 2.2, "duration": 1.2, "repeat": 3 },
+            { "type": "explain", "start": 3.7, "duration": 1.0 },
+            { "type": "bow", "start": 5.0, "duration": 0.9 },
+            { "type": "turn", "start": 6.1, "duration": 0.7 }
+          ]
+        }
+      ]
+    }
+  ]
+}
