@@ -41,7 +41,8 @@ test("gait eases into stationary actions and resumes after their blend-out", () 
   assert.ok(lineArtGaitDrive(1.09, [stop]) < 0.6);
   assert.equal(lineArtGaitDrive(1.18, [stop]), 0);
   assert.equal(lineArtGaitDrive(1.5, [stop]), 0);
-  assert.ok(lineArtGaitDrive(1.82, [stop]) > 0.99);
+  assert.ok(lineArtGaitDrive(1.82, [stop]) < 0.2);
+  assert.ok(lineArtGaitDrive(1.99, [stop]) > 0.99);
   assert.equal(lineArtGaitDrive(2, [stop]), 1);
   const [wave] = normalizeLineArtActions({ actions: [{ type: "wave", start: 1, duration: 1 }] }, 4);
   assert.equal(lineArtGaitDrive(1.5, [wave]), 1);
