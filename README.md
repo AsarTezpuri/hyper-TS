@@ -357,8 +357,8 @@ The goal is to separate **how a character moves** from **how that character look
 - [x] Pin and record upstream source commit `f9be468823ce9efa763be038dca1a90077d2404e`; vendored gait, motion and ink modules plus MIT license match exactly.
 - [x] Review the upstream library modules, examples, package requirements and MIT license; full example/style guide audit remains pending.
 - [x] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion and easing.
-- [ ] Separate reusable engine code from Claude-specific skill instructions and prompts.
-- [x] Define a Hyper-TS-owned, style-neutral motion contract for action timing, gait selection, character lifetime and pose blend semantics; richer rig/joint APIs remain pending.
+- [x] Separate reusable engine code from Claude-specific skill instructions; no Claude-specific skill or prompt is required at runtime.
+- [x] Define a Hyper-TS-owned, style-neutral motion contract for action timing, gait selection, character lifetime, pose blend semantics and normalized parented rig/joint anchors; cross-style adapters remain pending.
 - [x] Confirm the dependency-free upstream motion modules can be loaded by Node 22.19+ using native TypeScript stripping; full render compatibility remains pending.
 
 #### Phase 2 — Universal 2D motion core
@@ -474,7 +474,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - [x] First line-art adapter integrated.
 - [ ] Non-line-art style adapter validated.
 - [ ] Story-aware motion direction integrated.
-- [ ] Hyper-TS render pipeline integration completed.
+- [x] Opt-in Line Art path integrated into the Hyper-TS build/render pipeline; mixed generated characters plus authored illustration/prop scenes remain to be validated.
 - [x] Real 8-second MP4 proof rendered, FFprobe-checked and visually sampled; procedural limb movement is verified, but the title overlaps the character's head, so visual approval remains pending.
 - [ ] Regression tests and production acceptance completed.
 
