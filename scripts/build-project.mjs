@@ -107,6 +107,17 @@ const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><me
   '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="2" data-volume="0.12"></audio>' +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
 writeFileSync(path.join(out, "index.html"), rootHtml);
-execFileSync("ffmpeg", ["-y", "-f", "lavfi", "-i", "sine=frequency=196:sample_rate=44100", "-t", String(totalDuration), "-af", "volume=0.08,afade=t=in:st=0:d=1,afade=t=out:st=" + Math.max(0, totalDuration - 2) + ":d=2", "-codec:a", "libmp3lame", "-b:a", "96k", path.join(assetDir, "music-bed.mp3")], { stdio: "inherit" });
+const ambientTones = [
+  "0.10*sin(2*PI*110*t)",
+  "0.075*sin(2*PI*164.81*t)",
+  "0.06*sin(2*PI*220*t)",
+  "0.045*sin(2*PI*261.63*t)",
+  "0.025*sin(2*PI*329.63*t)"
+].join("+");
+execFileSync("ffmpeg", [
+  "-y", "-f", "lavfi", "-i", "aevalsrc=" + ambientTones + ":s=44100:d=" + totalDuration,
+  "-af", "lowpass=f=1400,aecho=0.8:0.7:75:0.22,volume=0.35,afade=t=in:st=0:d=2,afade=t=out:st=" + Math.max(0, totalDuration - 3) + ":d=3",
+  "-ac", "2", "-codec:a", "libmp3lame", "-b:a", "160k", path.join(assetDir, "music-bed.mp3")
+], { stdio: "inherit" });
 writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords }, null, 2));
 console.log("Built " + manifest.scenes.length + " scenes (" + totalDuration + "s) in " + out);

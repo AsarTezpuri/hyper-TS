@@ -37,6 +37,10 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Build project
         run: npm run build:project
+      - name: Stage standalone soundtrack
+        run: |
+          mkdir -p artifacts
+          cp render-project/assets/music-bed.mp3 artifacts/hyper-ts-ambient-bed.mp3
       - name: Render with HyperFrames
         run: npm run render
       - name: Run output QC
@@ -48,6 +52,7 @@ jobs:
           name: hyper-ts-render-${{ github.run_number }}
           path: |
             artifacts/hyper-ts-demo.mp4
+            artifacts/hyper-ts-ambient-bed.mp3
             artifacts/qc-report.json
           if-no-files-found: warn
           retention-days: 7

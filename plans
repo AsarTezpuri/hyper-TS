@@ -15,6 +15,8 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [ ] Layered composition and parallax when separate layers are supplied.
 - [ ] Scene transitions and optional environmental effects.
 - [ ] Optional user-supplied audio track support and timing.
+- [x] Generate a standalone 30-second procedural ambient music bed without paid services or API credits.
+- [ ] Verify the generated soundtrack by listening and confirm its audio metadata.
 - [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
 - [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
 - [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.
@@ -36,6 +38,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Artifact upload, download and extraction verified.
 - [x] Fresh render confirms the newline visual defect is fixed.
 - [ ] Actual image-file ingestion test completed.
+- [ ] Standalone soundtrack artifact rendered, downloaded and listened to.
 - [ ] Failure handling and rerun behavior verified.
 - [ ] README and examples match the tested implementation.
 
@@ -45,7 +48,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] HyperFrames upstream and CLI requirements inspected.
 - [x] Pinned HyperFrames CLI scaffold command and project builder implemented.
 - [x] Story manifest and three-scene adapter implemented.
-- [x] Procedural SVG/audio generation code implemented.
+- [x] Procedural SVG generation and layered-tone ambient audio generation implemented.
 - [x] Three-scene camera and text animation composition implemented.
 - [x] Render/QC scripts and GitHub Actions workflow committed.
 - [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
@@ -85,7 +88,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - Do not copy the HyperFrames monorepo into this project; consume the published CLI.
 - No paid AI media API, credits, or secrets for the core pipeline.
 - Prefer open-source/local tools for character animation; document hardware/runtime needs honestly.
-- Procedural test visuals/audio are placeholders, not production artwork or narration.
+- Procedural test visuals/audio are placeholders, not production artwork or narration. The new audio is an original ambient instrumental bed, not voice narration.
 - Do not claim a successful render or feature until it has been run and inspected.
 - Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or upstream HyperFrames fork.
 

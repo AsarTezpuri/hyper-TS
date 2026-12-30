@@ -58,7 +58,7 @@ If `image` is omitted, the current smoke test generates a procedural SVG placeho
 
 ## Current smoke-test scaffold
 
-The current prototype contains a deterministic multi-scene test, procedural fallback SVGs, generated test audio and basic camera/text animation. User-image ingestion and per-scene camera parameters have now been added to the builder, but they still need CI/runtime verification. These are scaffolding assets, not production art or narration.
+The current prototype contains a deterministic multi-scene test, procedural fallback SVGs, an original layered-tone ambient soundtrack and basic camera/text animation. The soundtrack is exported separately as `hyper-ts-ambient-bed.mp3` alongside the MP4 and QC report. User-image ingestion and per-scene camera parameters have now been added to the builder, but they still need CI/runtime verification. These are scaffolding assets, not production art or narration.
 
 A successful CI run with a non-empty MP4 and passing QC is still required before the render pipeline can be considered operational.
 
@@ -101,6 +101,7 @@ downloadable MP4 artifact
 
 - No separate dashboard, website or APK.
 - No mandatory paid AI provider, credits or external media-generation API.
+- The built-in soundtrack is procedural instrumental ambience, not speech or narration; it can be replaced with a user-supplied audio file in a later audio-input milestone.
 - No claim that static images can produce natural human motion without additional animation data or tooling.
 - No TaleSmith integration until this standalone engine is verified.
 
