@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inferCamera, cameraFor } from "./camera-direction-core.mjs";
+
+test("panic scene selects a fast zoom that completes before scene end", () => {
+  const camera = cameraFor({ id: "panic", title: "Hare wakes in panic", duration: 7.5 });
+  assert.equal(camera.move, "fast-zoom-in");
+  assert.equal(camera.speed, "fast");
+  assert.ok(camera.moveDuration < camera.duration);
+});
+
+test("quiet reflective scene selects a slow zoom-out", () => {
+  const camera = cameraFor({ id: "ending", title: "A quiet lesson", duration: 8 });
+  assert.equal(camera.move, "slow-zoom-out");
+  assert.equal(camera.moveDuration, 8);
+});
+
+test("explicit camera override wins over inferred direction", () => {
+  const camera = cameraFor({ id: "custom", title: "panic", duration: 5, camera: { move: "pan-up", speed: "fast", moveDuration: 0.8 } });
+  assert.equal(camera.move, "pan-up");
+  assert.equal(camera.moveDuration, 0.8);
+});
+
+test("invalid intensity and duration are rejected", () => {
+  assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "slow-zoom-in", intensity: 1.8 } }), /intensity/);
+  assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "fast-zoom-in", moveDuration: 8 } }), /moveDuration/);
+});
+
+test("legacy left/right camera hints remain supported", () => {
+  assert.equal(inferCamera({ id: "old", duration: 4, camera: "left" }).move, "pan-left");
+});
