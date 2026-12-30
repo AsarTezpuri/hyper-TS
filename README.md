@@ -287,3 +287,19 @@ Camera movement is generated as a scene-level timeline pass, but its visual qual
 ## Security
 
 Keep `GEMINI_API_KEY` in GitHub Actions Secrets or a local environment variable. Never commit the key or private voice recordings. API usage is subject to Google model availability, quotas and pricing.
+
+
+### Cross-character object handoff
+
+A scene object can now be transferred between two authored hand rigs with a timed `handoff` interaction. The object must first be picked up. The source prop fades out, a scene-level flight copy travels through a two-stage raised arc, and the receiver-hand copy appears at arrival. The receiver must have the selected hand rig, and the whole cue must fit inside both characters' visible windows.
+
+Example (inside a scene's `interactions` array):
+
+```json
+[
+  { "type": "pickup", "actor": "hare", "object": "parcel", "arm": "right", "start": 1.0, "duration": 0.6 },
+  { "type": "handoff", "actor": "hare", "target": "tortoise", "object": "parcel", "arm": "right", "targetArm": "left", "start": 2.0, "duration": 1.0, "arc": 8 }
+]
+```
+
+The flight endpoints default to the two characters' interpolated scene positions (`fromX`/`toX`, `fromY`/`toY` can override them as 0–100 scene percentages). `arc` controls the raised midpoint offset. This is a procedural 2D transfer, not rigid-body throw physics; exact palm contact, grip and perspective still require artwork-specific calibration and MP4 review.
