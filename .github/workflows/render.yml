@@ -3,12 +3,6 @@ name: HyperFrames story renderer
 on:
   workflow_dispatch:
     inputs:
-      video_length:
-        description: "Video length"
-        required: true
-        type: choice
-        default: "60"
-        options: ["30", "60", "90"]
       resolution:
         description: "Video aspect ratio"
         required: true
@@ -76,10 +70,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: ${{ inputs.story_file }}
         run: npm run audio:generate
-      - name: Build story with selected duration and aspect ratio
+      - name: Build story using manifest scene timing and selected aspect ratio
         env:
           STORY_FILE: ${{ inputs.story_file }}
-          VIDEO_LENGTH: ${{ inputs.video_length }}
           VIDEO_ASPECT: ${{ inputs.resolution }}
         run: npm run build:project
       - name: Apply emotion-matched character expressions
