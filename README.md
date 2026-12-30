@@ -6,16 +6,15 @@ An isolated, open-source experiment for turning manually supplied scene images i
 
 Hyper-TS is intended to be more than a slideshow maker. The target is a story-driven 2.5D video engine with a path toward character animation.
 
-### Animation levels
-
-**Level 1 — 2.5D scene animation**
-- Import user-supplied images for each scene.
-- Animate camera movement: pan, zoom, tilt and controlled framing.
-- Support layered foreground/background assets and parallax.
+### Level 1 — 2.5D scene animation
+- Import user-supplied PNG, JPG, JPEG, WebP or SVG scene images.
+- Set a per-scene image path in `story.json` (relative to the repository root).
+- Animate camera movement with per-scene zoom and horizontal/vertical pan values.
+- Support layered foreground/background assets and parallax as a follow-on.
 - Add scene transitions and optional environmental effects such as rain, fog, snow, particles and light.
 - Animate titles and on-screen text.
 
-**Level 2 — Character animation**
+### Level 2 — Character animation
 - Walking cycles and other reusable body-motion sequences.
 - Speaking animation with lip-sync/viseme timing.
 - Facial-expression changes.
@@ -23,11 +22,11 @@ Hyper-TS is intended to be more than a slideshow maker. The target is a story-dr
 - Prefer reusable image layers, frame sequences and open-source/local tools.
 - A single flat still image does not contain enough motion information for natural walking or speech; character rigs, separated layers, pose frames or a compatible animation model/assets will be required.
 
-The engine should compose and render animation. HyperFrames is the composition/rendering layer, not an image or character-generation model. No paid AI media API is a required dependency. Optional external models, if ever added, must be clearly separated from the free/local core.
+HyperFrames is the composition/rendering layer, not an image or character-generation model. No paid AI media API is a required dependency. Optional external models, if ever added, must be clearly separated from the free/local core.
 
 ## Intended workflow
 
-1. User supplies scene images and a structured story/scene manifest.
+1. User supplies scene images in the repository and references them from `story.json`.
 2. Scene planner validates assets, timing, dimensions and motion instructions.
 3. Motion builder creates scene compositions and animation timelines.
 4. HyperFrames composes HTML/CSS/JS/GSAP scenes.
@@ -37,9 +36,29 @@ The engine should compose and render animation. HyperFrames is the composition/r
 
 No separate dashboard, website or APK is required for the initial version. GitHub Actions is the initial render runner.
 
+## Image manifest example
+
+```json
+{
+  "id": "scene-01",
+  "duration": 8,
+  "image": "assets/input/scene-01.jpg",
+  "motion": {
+    "zoomFrom": 1.02,
+    "zoomTo": 1.14,
+    "xFrom": 0,
+    "xTo": -3,
+    "yFrom": 0,
+    "yTo": 1
+  }
+}
+```
+
+If `image` is omitted, the current smoke test generates a procedural SVG placeholder. Supported user image formats: PNG, JPG, JPEG, WebP and SVG.
+
 ## Current smoke-test scaffold
 
-The current prototype contains a three-scene, 30-second deterministic test using procedural SVG placeholders, generated test audio and basic camera/text animation. These are scaffolding assets, not the final manual-image workflow or character animation system.
+The current prototype contains a deterministic multi-scene test, procedural fallback SVGs, generated test audio and basic camera/text animation. User-image ingestion and per-scene camera parameters have now been added to the builder, but they still need CI/runtime verification. These are scaffolding assets, not production art or narration.
 
 A successful CI run with a non-empty MP4 and passing QC is still required before the render pipeline can be considered operational.
 
