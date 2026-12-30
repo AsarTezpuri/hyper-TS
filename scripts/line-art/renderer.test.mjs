@@ -46,3 +46,14 @@ test("line-art action contract validates gesture timing and emits head/body/arm 
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "teleport", start: 0, duration: 1 }] }, 5), /Unsupported/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 4.5, duration: 1 }] }, 5), /Invalid timing/);
 });
+
+test("line-art pose library supports stop, sit, rise, jump and fall articulation", () => {
+  const actions = ["stop", "sit", "rise", "jump", "fall"];
+  for (const type of actions) {
+    const timeline = lineArtActionTimeline({ id: "performer", actions: [{ type, start: 1, duration: 0.8 }] }, 4);
+    assert.match(timeline, /performer-lineart-body/);
+    assert.match(timeline, /performer-lineart-leg-a/);
+    assert.match(timeline, /performer-lineart-leg-b/);
+  }
+  assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 0, duration: 1, repeat: "many" }] }, 5), /Invalid timing/);
+});
