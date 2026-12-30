@@ -10,6 +10,8 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_FILE || "story.json"), "utf8"));
 const requestedLength = Number(process.env.VIDEO_LENGTH || 0);
 const requestedAspect = process.env.VIDEO_ASPECT || "16:9";
+const audioMode = process.env.AUDIO_MODE || "story-audio";
+if (!["visual-only", "story-audio"].includes(audioMode)) throw new Error("AUDIO_MODE must be visual-only or story-audio.");
 if (requestedLength && ![30, 60, 90].includes(requestedLength)) throw new Error("VIDEO_LENGTH must be 30, 60 or 90 seconds.");
 if (!["9:16", "16:9"].includes(requestedAspect)) throw new Error("VIDEO_ASPECT must be 9:16 or 16:9.");
 const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
@@ -30,7 +32,7 @@ if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
 }
 const totalDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
 const audioConfig = manifest.audio || {};
-const dialogueConfigs = Array.isArray(audioConfig.dialogues) ? audioConfig.dialogues : [];
+const dialogueConfigs = audioMode === "story-audio" && Array.isArray(audioConfig.dialogues) ? audioConfig.dialogues : [];
 if (!(width > 0 && height > 0 && fps > 0 && totalDuration > 0)) {
   throw new Error("Project dimensions, fps and total duration must be positive.");
 }
@@ -108,7 +110,7 @@ async function prepareDialogues() {
   }
   return clips;
 }
-const dialogueClips = await prepareDialogues();
+const dialogueClips = audioMode === "story-audio" ? await prepareDialogues() : [];
 
 function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClips = [], sceneStart = 0) {
   const motion = scene.motion || {};
@@ -167,20 +169,23 @@ const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><me
   '<style>html,body{margin:0;padding:0;background:#101820;color:#fff}#root{color:#fff}</style><div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
   hosts.join("\n") +
   dialogueClips.map(clip => '<audio id="dialogue-' + clip.id + '" class="clip" src="assets/dialogue/' + clip.file + '" data-start="' + clip.start + '" data-duration="' + clip.duration + '" data-track-index="2" data-volume="' + clip.volume + '" preload="auto"></audio>').join("") +
-  '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="3" data-volume="0.12"></audio>' +
+  (audioMode === "story-audio" ? '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="3" data-volume="0.12"></audio>' : "") +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
 writeFileSync(path.join(out, "index.html"), rootHtml);
-const ambientTones = [
-  "0.10*sin(2*PI*110*t)",
-  "0.075*sin(2*PI*164.81*t)",
-  "0.06*sin(2*PI*220*t)",
-  "0.045*sin(2*PI*261.63*t)",
-  "0.025*sin(2*PI*329.63*t)"
-].join("+");
-execFileSync("ffmpeg", [
-  "-y", "-f", "lavfi", "-i", "aevalsrc=" + ambientTones + ":s=44100:d=" + totalDuration,
-  "-af", "lowpass=f=1400,aecho=0.8:0.7:75:0.22,volume=0.35,afade=t=in:st=0:d=2,afade=t=out:st=" + Math.max(0, totalDuration - 3) + ":d=3",
-  "-ac", "2", "-codec:a", "libmp3lame", "-b:a", "160k", path.join(assetDir, "music-bed.mp3")
-], { stdio: "inherit" });
-writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords, audio: { dialogues: dialogueClips } }, null, 2));
+if (audioMode === "story-audio") {
+  const ambientTones = [
+    "0.10*sin(2*PI*110*t)",
+    "0.075*sin(2*PI*164.81*t)",
+    "0.06*sin(2*PI*220*t)",
+    "0.045*sin(2*PI*261.63*t)",
+    "0.025*sin(2*PI*329.63*t)"
+  ].join("+");
+  execFileSync("ffmpeg", [
+    "-y", "-f", "lavfi", "-i", "aevalsrc=" + ambientTones + ":s=44100:d=" + totalDuration,
+    "-af", "lowpass=f=1400,aecho=0.8:0.7:75:0.22,volume=0.35,afade=t=in:st=0:d=2,afade=t=out:st=" + Math.max(0, totalDuration - 3) + ":d=3",
+    "-ac", "2", "-codec:a", "libmp3lame", "-b:a", "160k", path.join(assetDir, "music-bed.mp3")
+  ], { stdio: "inherit" });
+  
+}
+writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords, audio: { mode: audioMode, dialogues: dialogueClips } }, null, 2));
 console.log("Built " + manifest.scenes.length + " scenes (" + totalDuration + "s) in " + out);
