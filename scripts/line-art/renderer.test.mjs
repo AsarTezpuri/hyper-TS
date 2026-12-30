@@ -45,8 +45,8 @@ test("line-art action contract validates gesture timing and emits head/body/arm 
   assert.equal(normalized[0].blendIn, 0.18);
   assert.equal(normalized[0].blendOut, 0.22);
   const timeline = lineArtActionTimeline(character, 5);
-  assert.match(timeline, /rotation:-58[^}]*duration:0\\.180,ease:"power2.out"/);
-  assert.match(timeline, /rotation:0[^}]*duration:0\\.220,ease:"power2.inOut"/);
+  assert.match(timeline, /rotation:-58[^}]*duration:0\.180,ease:"power2.out"/);
+  assert.match(timeline, /rotation:0[^}]*duration:0\.220,ease:"power2.inOut"/);
   assert.match(timeline, /woodcutter-lineart-head/);
   assert.match(timeline, /woodcutter-lineart-body/);
   assert.match(timeline, /woodcutter-lineart-arm-b/);
