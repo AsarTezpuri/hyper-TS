@@ -64,7 +64,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add PCM activity-analysis tests and include them in the render workflow's test gate.
 - [x] Run the focused character-motion and PCM mouth-analysis test suites in an isolated Node 22 check: 10/10 passed; GitHub Actions CI still pending.
 - [x] Exercise the FFmpeg WAV-to-PCM decode path with a synthetic voice interval; the detector returned matching 0.20s open / 0.60s close events.
-- [ ] Speaking phase 2: phoneme/viseme-level lip-sync, emotion-matched facial expressions and visual render verification.
+- [x] Add an optional emotion-matched expression overlay pass keyed to the Story-Aware Voice Director's per-line emotion labels; schedule overlays against measured dialogue WAV start/end times and the matching speaker only.
+- [x] Add transparent PNG/WebP expression asset validation, character-aligned overlay markup, neutral reset and character-visibility clipping.
+- [x] Add focused expression timeline tests and include them in the render workflow test gate. (Execution still pending.)
+- [ ] Speaking phase 2: phoneme/viseme-level lip-sync and visual verification of emotion-matched facial expression overlays.
 - [ ] Current mouth motion follows coarse audio-energy activity; it is not phoneme/viseme recognition and does not select distinct speech mouth shapes.
 - [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
 
@@ -76,6 +79,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [ ] Verify camera pass in rendered MP4; code presence alone is not render verification.
 - [ ] Verify character layer frame switching, placement and motion in rendered MP4.
 - [ ] Verify dialogue-timed mouth overlays against actual generated voice clips in a rendered MP4.
+- [ ] Supply aligned neutral/panic/regret (and other needed) transparent expression overlays for each character and inspect transitions in a full MP4.
 
 ## API
 - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
