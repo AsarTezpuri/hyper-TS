@@ -107,11 +107,14 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
       for (const interval of characterDialogueIntervals(c, dialogues, sceneStart, sceneDuration)) {
         const activeStart = interval.start;
         const activeEnd = interval.end;
-        script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeStart + ');';
         const activity = Array.isArray(interval.dialogue.mouthActivity) ? interval.dialogue.mouthActivity : [];
+        const dialogueStart = Number(interval.dialogue.start) - sceneStart;
+        const priorEvents = activity.filter(event => dialogueStart + Number(event.time || 0) <= activeStart);
+        const initialOpen = priorEvents.length ? Boolean(priorEvents[priorEvents.length - 1].open) : false;
+        script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:' + (initialOpen ? 0 : 1) + '},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:' + (initialOpen ? 1 : 0) + '},' + activeStart + ');';
         for (const event of activity) {
-          const at = Number(interval.dialogue.start) - sceneStart + Number(event.time || 0);
-          if (!Number.isFinite(at) || at < activeStart || at >= activeEnd) continue;
+          const at = dialogueStart + Number(event.time || 0);
+          if (!Number.isFinite(at) || at <= activeStart || at >= activeEnd) continue;
           const closedOpacity = event.open ? 0 : 1;
           const openOpacity = event.open ? 1 : 0;
           script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:' + closedOpacity + '} ,' + at + ');tl.set("#' + c.id + '-mouth-open",{opacity:' + openOpacity + '} ,' + at + ');';
