@@ -36,6 +36,11 @@ The **HyperFrames story renderer** workflow asks for two initial choices: video 
 ## Story image ordering
 Put shuffled story illustrations in `assets/inbox/`. Before TTS and rendering, `images:arrange` uses Gemini vision to match each image to the scene title/subtitle/description and writes the selected image path into the story manifest. Explicit scene image paths remain supported when no inbox images are supplied.
 
+## Dialogue spacing and emotional delivery
+Set optional audio timing values in the story manifest: `audio.timing.sameSpeakerGap` and `audio.timing.speakerChangeGap` (seconds). The scheduler measures each WAV and ensures the next turn begins only after the previous clip plus the configured pause; actual audio and caption timings share this adjusted timeline.
+
+Set a baseline `style` per speaker under `audio.speakers`, then override it per dialogue with `style`. These are natural-language delivery instructions for sustained emotion, tone, pace and prosody. Optional per-dialogue `expression` accepts one supported inline vocal cue (`<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<giggle>`, `<breath>`, `<cough>`, `<yawn>`, `<short pause>`, `<long pause>`). Expression cues are sent separately from the exact spoken transcript.
+
 ## Dialogue synchronization and captions
 Each generated WAV is placed at its absolute manifest start time and measured with FFprobe. The post-render caption pass burns each character's exact dialogue onto the MP4 using the corresponding generated clip start and end. Captions use white lettering with a dark translucent backing and outline so they remain legible over both light and dark imagery.
 
