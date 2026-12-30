@@ -44,7 +44,7 @@ export function cameraFor(scene) {
   if (move === "pan-up") { fromY = y + 1.8; toY = y - 1.8; }
   if (move === "pan-down") { fromY = y - 1.8; toY = y + 1.8; }
   if (move === "static") fromScale = toScale = 1.02;
-  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, transformOrigin: (focusX * 100) + "% " + (focusY * 100) + "%", ease };
+  return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, focusX, focusY, transformOrigin: Number((focusX * 100).toFixed(2)) + "% " + Number((focusY * 100).toFixed(2)) + "%", ease };
 }
 
 export function applyCameraTimeline(html, sceneId, camera) {
