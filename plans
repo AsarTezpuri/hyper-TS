@@ -107,6 +107,8 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Preserve object ownership and active hand anchor after handoff so the receiver can release or transfer the same prop again; route later pickup/release cues to the active receiver-hand marker.
 - [x] Add a throw-and-catch cue using a higher arc and full flight rotation, transferring ownership to the receiving hand rig.
 - [x] Add place/drop choreography that detaches a held prop into the scene, validates landing coordinates and settles it with an optional bounce.
+- [x] Coordinate shoulder, elbow and wrist articulation for pickup, placement, release, handoff and throw cues; restore articulated arm segments after each action.
+- [ ] Tune action-specific joint angles and prop grip alignment against real transparent arm/hand artwork in a rendered MP4.
 - [ ] Add true throw physics, calibrated 3D/hand-contact trajectories and verify object grip alignment with real character artwork; current throw is authored 2D ballistic-style choreography without gravity/collision simulation.
 
 ## Pending end-to-end verification
