@@ -422,7 +422,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue and optional
 - [ ] Select and integrate a replacement TTS provider; document licensing, commercial-use terms, supported languages, voice controls, costs and rate limits.
 - [ ] Configure replacement TTS credentials through GitHub Actions Secrets; never store credentials in source.
 - [x] Per-line character voice assignment and speech-style metadata.
-- [x] Story-Aware Voice Director assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
+- [x] Story-Aware Voice Director assigns per-line emotion, intensity, delivery, pace, pitch tendency, provider-neutral voice direction and optional expression cue.
 - [x] Strict voice-direction validation and unit tests.
 - [x] Auto-generated direction is used by default; manual overrides remain available. Exact spoken text stays immutable.
 - [x] Persist an auditable voice-direction report for each run.
