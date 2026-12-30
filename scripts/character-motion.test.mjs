@@ -139,8 +139,8 @@ test("two-character approach choreography moves both characters toward a shared 
   const timeline = interactionTimeline([hare, tortoise], [
     { type: "approach", actor: "hare", target: "tortoise", start: 2, duration: 1 }
   ], 5);
-  assert.match(timeline, /#hare.*left:"/);
-  assert.match(timeline, /#tortoise.*left:"/);
+  assert.match(timeline, /#hare.*x:"/);
+  assert.match(timeline, /#tortoise.*x:"/);
   assert.match(timeline, /power2.inOut/);
 });
 
