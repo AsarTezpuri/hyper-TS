@@ -238,6 +238,27 @@ export function interactionTimeline(characters = [], interactions = [], sceneDur
         parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '",{rotation:"-=24",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
         if (actor.arms[armSide].forearm) parts.push('tl.to("#' + actor.id + '-arm-' + armSide + '-forearm",{rotation:"+=34",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
       }
+    } else if (type === "handshake") {
+      const actorSide = cue.arm === "left" ? "left" : "right";
+      const targetSide = cue.targetArm === "left" ? "left" : "right";
+      const actorArm = actor.arms?.[actorSide];
+      const targetArm = target.arms?.[targetSide];
+      if (!actorArm || !targetArm) throw new Error("Interaction handshake needs arm overlays on both " + actor.id + " and " + target.id + ".");
+      const reach = direction * 18;
+      for (const [character, side, sign] of [[actor, actorSide, 1], [target, targetSide, -1]]) {
+        const arm = character.arms[side];
+        parts.push('tl.to("#' + character.id + '-arm-' + side + '",{rotation:"+=' + (reach * sign).toFixed(1) + '",duration:' + span.toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+        if (arm.forearm) parts.push('tl.to("#' + character.id + '-arm-' + side + '-forearm",{rotation:"+=' + (-direction * 26 * sign).toFixed(1) + '",duration:' + span.toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+        if (arm.hand) parts.push('tl.to("#' + character.id + '-arm-' + side + '-hand",{rotation:"+=' + (direction * 8 * sign).toFixed(1) + '",duration:' + span.toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+        parts.push('tl.to("#' + character.id + '",{rotation:' + (direction * sign * 2).toFixed(1) + ',y:"-=0.35vh",duration:' + span.toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
+      }
+      const settle = start + span;
+      for (const [character, side] of [[actor, actorSide], [target, targetSide]]) {
+        parts.push('tl.to("#' + character.id + '-arm-' + side + '",{rotation:0,duration:.18,ease:"sine.inOut"},' + settle + ');');
+        if (character.arms[side].forearm) parts.push('tl.to("#' + character.id + '-arm-' + side + '-forearm",{rotation:0,duration:.18,ease:"sine.inOut"},' + settle + ');');
+        if (character.arms[side].hand) parts.push('tl.to("#' + character.id + '-arm-' + side + '-hand",{rotation:0,duration:.18,ease:"sine.inOut"},' + settle + ');');
+        parts.push('tl.to("#' + character.id + '",{rotation:0,y:0,duration:.18,ease:"sine.inOut"},' + settle + ');');
+      }
     } else if (type === "wave" || type === "point") {
       const armSide = cue.arm === "left" ? "left" : "right";
       if (!actor.arms?.[armSide]) throw new Error("Interaction " + type + " needs the " + armSide + " arm overlay on " + actor.id + ".");
