@@ -73,7 +73,7 @@ export function characterMarkup(characters) {
     '</div>').join("");
 }
 
-export function characterTimeline(characters, dialogues = [], sceneStart = 0) {
+export function characterTimeline(characters, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
     const steps = Math.max(1, Math.ceil(c.duration * c.fps));
@@ -90,7 +90,7 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0) {
     if (c.mouth) {
       for (const dialogue of dialogues.filter(d => d.speaker === c.speaker)) {
         const start = Math.max(0, Number(dialogue.start) - sceneStart);
-        const end = Math.min(Number(dialogue.start) + Number(dialogue.duration), sceneStart + Number(c.duration)) - sceneStart;
+        const end = Math.min(Number(dialogue.start) + Number(dialogue.duration), sceneStart + sceneDuration) - sceneStart;
         const activeStart = Math.max(start, c.startAt);
         const activeEnd = Math.min(end, c.startAt + c.duration);
         if (!(activeEnd > activeStart)) continue;
