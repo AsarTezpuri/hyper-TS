@@ -24,7 +24,7 @@ export function prepareCharacters(scene, repo, assetDir) {
       throw new Error("Unsupported motion " + motion + " for " + id);
     const fps = Number(c.fps ?? (motion === "run" ? 12 : 8));
     const x = Number(c.x ?? 50), fromX = Number(c.fromX ?? (motion === "enter-left" ? -25 : motion === "enter-right" ? 110 : x));
-    const toX = Number(c.toX ?? (["walk","run"].includes(motion) ? Math.min(100, fromX + 18) : motion === "exit-left" ? -25 : motion === "exit-right" ? 110 : fromX));
+    const toX = Number(c.toX ?? (["walk","run"].includes(motion) ? Math.min(100, fromX + 18) : motion === "enter-left" || motion === "enter-right" ? 50 : motion === "exit-left" ? -25 : motion === "exit-right" ? 110 : fromX));
     const y = Number(c.y ?? 55), width = Number(c.width ?? 22), height = Number(c.height ?? 48);
     const startAt = Number(c.startAt ?? 0), duration = Number(c.duration ?? scene.duration);
     if (!(fps >= 1 && fps <= 30) || ![x,fromX,toX,y,width,height,startAt,duration].every(Number.isFinite) || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100 || startAt < 0 || duration <= 0 || startAt + duration > Number(scene.duration) + 0.001)
