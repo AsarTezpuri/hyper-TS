@@ -332,20 +332,20 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 1 — Upstream extraction and compatibility
 - [ ] Pin and record the upstream repository commit used for the integration.
-- [ ] Review the upstream source, examples, dependencies and MIT license in full.
-- [ ] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion, easing and scene/environment motion.
+- [x] Review the upstream library modules, examples, package requirements and MIT license; full example/style guide audit remains pending.
+- [x] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion and easing.
 - [ ] Separate reusable engine code from Claude-specific skill instructions and prompts.
 - [ ] Define a Hyper-TS-owned TypeScript motion API and adapter boundary.
-- [ ] Verify compatibility with the existing Node.js, HyperFrames and FFmpeg pipeline.
+- [x] Confirm the dependency-free upstream motion modules can be loaded by Node 22.19+ using native TypeScript stripping; full render compatibility remains pending.
 
 #### Phase 2 — Universal 2D motion core
-- [ ] Port/adapt the reusable gait and pose-solving logic.
+- [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
 - [ ] Implement reusable walk, run, idle, start/stop, turn, sit, rise, jump, fall and gesture motion.
 - [ ] Support head, torso, shoulder, elbow, wrist, hip, knee and ankle articulation where a rig exposes those joints.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
 - [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
-- [ ] Add deterministic tests for motion calculations and timeline boundaries.
+- [x] Add deterministic unit tests for gait output, character markup and timeline boundaries (execution pending).
 
 #### Phase 3 — Automatic character preparation and rigging
 - [ ] Define a character asset contract that records body parts, pivots, proportions, layers and neutral pose.
@@ -356,7 +356,7 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Make manual corrections an exception/recovery path, not a mandatory step for every story.
 
 #### Phase 4 — Art-style adapters
-- [ ] Build a line-art adapter first, using the upstream SVG character approach.
+- [x] Add the first minimal SVG line-art character adapter using the upstream gait solver; visual refinement and richer character drawing remain pending.
 - [ ] Build a Ghibli-inspired painted-character adapter.
 - [ ] Build an anime/cel-shaded adapter.
 - [ ] Build a wool/felt/soft-material adapter with appropriate material deformation and secondary motion.
@@ -372,8 +372,8 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Coordinate character movement with scene-aware camera direction.
 
 #### Phase 6 — Hyper-TS rendering integration
-- [ ] Add the Line Art motion renderer as a selectable internal rendering path.
-- [ ] Convert motion output to deterministic frames or a compatible scene layer for HyperFrames composition.
+- [x] Add an opt-in engine=line-art character path to scene composition.
+- [x] Convert sampled gait poses into deterministic SVG path timeline updates inside HyperFrames scene compositions.
 - [ ] Support mixed scenes containing generated animated characters, existing illustrations, backgrounds and props.
 - [ ] Add frame caching and reuse so unchanged assets/motions are not needlessly regenerated.
 - [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
@@ -403,12 +403,15 @@ The integration is **not complete** merely because upstream files are copied or 
 
 - [x] Upstream repository identified: `JDhruv14/line-art-animation`.
 - [x] Initial source inspection completed; gait, motion and animated-scene examples identified.
+- [x] Vendor upstream gait.ts, motion.ts and ink.ts with the MIT license notice.
+- [x] Add the first opt-in Line Art SVG renderer and connect it to Hyper-TS scene composition.
+- [x] Add a Line Art unit-test suite and include it in the render workflow test gate.
 - [x] Integration direction approved: reusable motion core with style-specific adapters.
 - [x] Plan and acceptance criteria recorded in this README.
 - [x] User approved Line Art Animation as the final motion-engine foundation for Hyper-TS.
 - [ ] Upstream commit pinned and full dependency/license audit completed.
 - [ ] Motion API and adapter contract implemented.
-- [ ] Universal motion core integrated.
+- [ ] Universal motion core integrated beyond the first gait adapter.
 - [ ] Automatic character preparation/rigging implemented.
 - [ ] First line-art adapter integrated.
 - [ ] Non-line-art style adapter validated.
@@ -417,4 +420,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved.
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** approved for integration and selected as the reusable 2D motion-engine foundation. Upstream source has been inspected, but no Line Art source code has been integrated yet; cross-style animation and MP4 proof remain pending.
+**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
