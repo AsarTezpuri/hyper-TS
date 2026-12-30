@@ -29,6 +29,7 @@
     "camera:validate": "node scripts/validate-camera-plan.mjs",
     "test:camera-plan": "node --test scripts/validate-camera-plan.test.mjs",
     "animation:validate": "node scripts/animation-direction.mjs",
-    "test:animation-direction": "node --test scripts/animation-direction.test.mjs",\n    "test:animation-direction-adapter": "node --test scripts/animation-direction-adapter.test.mjs"
+    "test:animation-direction": "node --test scripts/animation-direction.test.mjs",
+    "test:animation-direction-adapter": "node --test scripts/animation-direction-adapter.test.mjs"
   }
 }
