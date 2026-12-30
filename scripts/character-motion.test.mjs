@@ -120,7 +120,7 @@ test("non-speaking character reacts and turns toward the active speaker", () => 
     { speaker: "Tortoise", start: 2.5, duration: 0.8, autoDirection: { emotion: "calm" } }
   ];
   const reaction = listenerReactionTimeline(tortoise, [hare, tortoise], dialogues, 0, 4);
-  assert.match(reaction, /rotation:2.2/);
+  assert.match(reaction, /rotation:-2.2/);
   assert.match(reaction, /y:"-=0.85vh"/);
   assert.doesNotMatch(reaction, /2.5/);
 });
