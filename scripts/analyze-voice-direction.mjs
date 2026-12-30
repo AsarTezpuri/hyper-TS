@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { attachSceneContext, mapVoiceDirections } from "./voice-direction.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const storyPath = path.resolve(repo, process.env.STORY_FILE || "story.json");
@@ -15,30 +16,31 @@ if (!apiKey) throw new Error("GEMINI_API_KEY is missing.");
 const model = process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash";
 const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
 const scenes = manifest.scenes || [];
-let sceneCursor = 0;
-const sceneContext = scenes.map(scene => {
-  const start = sceneCursor;
-  sceneCursor += Number(scene.duration || 0);
-  return { id: scene.id, start, end: sceneCursor, title: scene.title || "", subtitle: scene.subtitle || "", description: scene.description || "", mood: scene.mood || "" };
-});
+const sceneContext = scenes.map(scene => ({
+  id: scene.id, duration: Number(scene.duration || 0), title: scene.title || "",
+  subtitle: scene.subtitle || "", description: scene.description || "", mood: scene.mood || "",
+  action: scene.action || "", visualContext: scene.visualContext || ""
+}));
 const input = {
   story: {
     title: manifest.project?.title || "",
     genre: manifest.genre || manifest.project?.genre || "",
     synopsis: manifest.synopsis || manifest.story || manifest.description || "",
-    overallTone: manifest.tone || manifest.mood || ""
+    overallTone: manifest.tone || manifest.mood || "",
+    themes: manifest.themes || []
   },
   scenes: sceneContext,
   characters: Object.entries(manifest.audio?.speakers || {}).map(([name, value]) => ({
-    name, baselineVoiceStyle: value?.style || "", voice: value?.voice || ""
+    name, baselineVoiceStyle: value?.style || "", voice: value?.voice || "",
+    personality: value?.personality || "", characterArc: value?.arc || ""
   })),
-  dialogue: dialogues.map(line => ({ id: line.id, speaker: line.speaker, exactText: line.text, start: Number(line.start) }))
+  dialogue: attachSceneContext(dialogues, scenes)
 };
 const prompt = `You are a professional film voice director. Analyze the complete story, scene context, character identity and each dialogue's intent. Return ONLY valid JSON with this exact shape:
 {"directions":[{"id":"existing dialogue id","emotion":"one concise emotion","intensity":"subtle|moderate|strong","delivery":"specific acting direction","pace":"slow|measured|natural|brisk|rapid","pitch":"lower|slightly lower|natural|slightly higher|higher","style":"one concise natural-language Gemini TTS style instruction","expression":""}]}
 Rules:
 - Create a distinct, contextually justified direction for every supplied dialogue id.
-- Consider what happened before and after the line, not just emotional keywords in its wording.
+- Consider what happened before and after the line, the scene mapped to its timestamp, the character arc and relationship dynamics; do not classify by keywords alone.\n- When scene context is sparse, infer cautiously from the complete dialogue sequence and story premise; do not invent plot facts.
 - Keep each character recognizably consistent with their baseline voice identity, but allow believable emotional change.
 - Distinguish sustained delivery (style) from momentary vocal events (expression).
 - expression must be exactly one of "", "<short pause>", "<long pause>", "<sigh>", "<gasp>", "<laugh>", "<chuckle>", "<giggle>", "<breath>", "<cough>", "<yawn>". Use sparingly and only when clearly justified; never add sound effects or spoken words.
