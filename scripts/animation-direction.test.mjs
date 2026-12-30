@@ -43,9 +43,10 @@ test("rejects a beat that overruns the scene", () => {
 });
 
 test("rejects invented characters and missing visible key poses", () => {
-  const invalid = structuredClone(base);
-  invalid.scenes[0].animationDirection.beats[0].subject = "fairy";
-  invalid.scenes[0].animationDirection.beats[1].keyPose = "";
-  assert.throws(() => validateAnimationDirection(invalid), /subject must be camera, environment or a character/);
-  assert.throws(() => validateAnimationDirection(invalid), /keyPose must describe/);
+  const invalidSubject = structuredClone(base);
+  invalidSubject.scenes[0].animationDirection.beats[0].subject = "fairy";
+  assert.throws(() => validateAnimationDirection(invalidSubject), /subject must be camera, environment or a character/);
+  const invalidPose = structuredClone(base);
+  invalidPose.scenes[0].animationDirection.beats[1].keyPose = "";
+  assert.throws(() => validateAnimationDirection(invalidPose), /keyPose must describe/);
 });
