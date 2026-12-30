@@ -38,16 +38,23 @@ test("pose weight blends in, holds, and blends out", () => {
 
 test("character motion contract validates lifetime, gait and actions", () => {
   const motion = normalizeMotionCharacter({
-    id: "hero", gait: "run", startAt: 1, duration: 2,
+    id: "hero", gait: "run", facing: "left", speed: 1.4, strideLength: 1.2, easing: "ease-in-out", startAt: 1, duration: 2,
     actions: [{ type: "jump", start: 1.2, duration: 0.8 }]
   }, 4);
   assert.equal(motion.id, "hero");
   assert.equal(motion.gait, "run");
+  assert.equal(motion.facing, "left");
+  assert.equal(motion.speed, 1.4);
+  assert.equal(motion.strideLength, 1.2);
+  assert.equal(motion.easing, "ease-in-out");
   assert.equal(motion.actions.length, 1);
   const remaining = normalizeMotionCharacter({ id: "later", startAt: 1 }, 4);
   assert.equal(remaining.duration, 3);
   assert.throws(() => normalizeMotionCharacter({ id: "bad id" }, 4), /safe id/);
   assert.throws(() => normalizeMotionCharacter({ id: "hero", gait: "fly" }, 4), /gait/);
+  assert.throws(() => normalizeMotionCharacter({ id: "hero", facing: "up" }, 4), /direction/);
+  assert.throws(() => normalizeMotionCharacter({ id: "hero", speed: 8 }, 4), /direction/);
+  assert.throws(() => normalizeMotionCharacter({ id: "hero", strideLength: 0 }, 4), /direction/);
   assert.throws(() => normalizeMotionCharacter({ id: "hero", startAt: 3, duration: 2 }, 4), /lifetime/);
 });
 
