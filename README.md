@@ -74,6 +74,25 @@ Set optional audio timing values in the story manifest: `audio.timing.sameSpeake
 
 Set a baseline `style` per speaker under `audio.speakers`. Automatic story direction supplies each dialogue's style by default. To force a creator-authored per-line style, set `styleMode: "manual"` alongside `style`; use `expressionMode: "manual"` to force a specific expression cue. These are natural-language delivery instructions for sustained emotion, tone, pace and prosody. Optional per-dialogue `expression` accepts one supported inline vocal cue (`<gasp>`, `<sigh>`, `<laugh>`, `<chuckle>`, `<giggle>`, `<breath>`, `<cough>`, `<yawn>`, `<short pause>`, `<long pause>`). Expression cues are sent separately from the exact spoken transcript.
 
+## Emotion-matched character expressions
+
+A character may optionally provide transparent, full-character expression overlays keyed by the emotion labels returned by the Story-Aware Voice Director. Example scene character fragment:
+
+```json
+{
+  "id": "hare",
+  "speaker": "Hare",
+  "image": "assets/characters/hare.png",
+  "expressions": {
+    "neutral": "assets/characters/hare-neutral.png",
+    "panic": "assets/characters/hare-panic.png",
+    "regret": "assets/characters/hare-regret.png"
+  }
+}
+```
+
+The expression pass reads each dialogue's generated, measured audio start/end and its `autoDirection.emotion`, then switches only the matching speaker's overlay during that line. It restores the neutral overlay between directed lines and hides the overlays when the character leaves. Keys are exact, lowercase emotion labels; add an asset for each emotion that should have a visual pose. Assets must be transparent PNG or WebP images aligned to the character's full-frame dimensions. If no matching emotion asset is configured, the pass leaves the existing character art unchanged. This is a deterministic overlay switch, not generated facial animation; no expression artwork is bundled by default.
+
 ## Dialogue synchronization and captions
 
 Each generated WAV is placed at its absolute manifest start time and measured with FFprobe. The post-render caption pass burns each character's exact dialogue onto the MP4 using the corresponding generated clip start and end. Captions use white lettering with a dark translucent backing and outline so they remain legible over both light and dark imagery.
@@ -147,7 +166,7 @@ For a natural walk/run cycle, supply multiple transparent pose frames in the cor
 
 ## Limits
 
-Camera movement is generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Frame-based character overlays and motion presets are implemented; natural walk/run quality depends on supplied multi-pose frame sequences and still needs render verification. A single cut-out moves as one layer and does not create articulated limbs. Audio-energy-driven open/closed mouth animation is implemented when pose overlays are supplied. Phoneme/viseme-level lip-sync and emotion-matched facial expression are not implemented yet.
+Camera movement is generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Frame-based character overlays and motion presets are implemented; natural walk/run quality depends on supplied multi-pose frame sequences and still needs render verification. A single cut-out moves as one layer and does not create articulated limbs. Audio-energy-driven open/closed mouth animation is implemented when pose overlays are supplied. Phoneme/viseme-level lip-sync is not implemented yet. Emotion-matched expression overlay timing is implemented as an optional asset-driven pass; its visual quality depends on aligned expression artwork and still requires a full render review.
 
 ## Security
 
