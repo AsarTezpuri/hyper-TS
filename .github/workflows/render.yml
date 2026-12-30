@@ -111,7 +111,6 @@ jobs:
           npm run test:line-art
           npm run test:motion-contract
           npm run test:woodcutter-order
-          node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
           node --test scripts/character-expressions.test.mjs
           node --test scripts/head-gaze.test.mjs
@@ -125,18 +124,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run images:arrange
-      - name: Analyze story and automatically direct every character voice
-        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
-        run: node scripts/analyze-voice-direction.mjs
-      - name: Generate every character dialogue with Gemini TTS
-        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
-        run: npm run audio:generate
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
