@@ -23,6 +23,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 
 ## Camera direction
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
+- [x] Apply camera transforms to a shared scene world containing the background and character layers, keeping title/caption overlays stable.
 - [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.
 - [x] Fast camera moves complete in a short configurable move duration, then hold the resulting frame for the remainder of the scene.
 - [x] Emit an auditable per-scene camera-direction report as a render artifact.
