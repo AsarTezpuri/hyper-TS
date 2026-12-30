@@ -12,6 +12,13 @@ const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_
 const requestedAspect = process.env.VIDEO_ASPECT || "16:9";
 const downloadQuality = process.env.DOWNLOAD_QUALITY || "240p";
 const audioMode = process.env.AUDIO_MODE || "story-audio";
+const creatorIntake = {
+  artStyle: process.env.ART_STYLE || null,
+  platform: process.env.PLATFORM || null,
+  videoType: process.env.VIDEO_TYPE || null,
+  aspectRatio: requestedAspect,
+  downloadQuality
+};
 if (!["visual-only", "story-audio"].includes(audioMode)) throw new Error("AUDIO_MODE must be visual-only or story-audio.");
 if (!["9:16", "16:9"].includes(requestedAspect)) throw new Error("VIDEO_ASPECT must be 9:16 or 16:9.");
 const qualityHeights = { "240p": 240, "480p": 480, "720p": 720, "1080p": 1080 };
@@ -204,7 +211,7 @@ if (audioMode === "story-audio") {
   ], { stdio: "inherit" });
   
 }
-writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, aspectRatio: requestedAspect, downloadQuality, scenes: sceneRecords, audio: { mode: audioMode, dialogues: dialogueClips } }, null, 2));
+writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, aspectRatio: requestedAspect, downloadQuality, creatorIntake, scenes: sceneRecords, audio: { mode: audioMode, dialogues: dialogueClips } }, null, 2));
 writeFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
   engine: "hyper-ts-line-art",
   adapter: "svg",
