@@ -42,7 +42,7 @@ export function expressionTimeline(character, expressions, dialogues, sceneStart
   const script = [];
   for (const emotion of keys) script.push('tl.set("#' + character.id + '-expression-' + emotion + '",{opacity:0},0);');
   const neutral = keys.includes("neutral") ? "neutral" : null;
-  if (neutral && character.startAt === 0) script.push('tl.set("#' + character.id + '-expression-neutral",{opacity:1},' + character.startAt + ');');
+  if (neutral) script.push('tl.set("#' + character.id + '-expression-neutral",{opacity:1},' + character.startAt + ');');
   const sceneEnd = sceneStart + sceneDuration;
   const characterStart = sceneStart + character.startAt;
   const characterEnd = Math.min(sceneEnd, characterStart + character.duration);
