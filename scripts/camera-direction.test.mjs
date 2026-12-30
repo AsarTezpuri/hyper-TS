@@ -32,7 +32,7 @@ test("slow pan aliases in story manifests normalize to supported pan moves", () 
 
 test("subject focus controls the zoom anchor and validates normalized coordinates", () => {
   const leftSubject = cameraFor({ id: "woodcutter-left", duration: 5.625, camera: { move: "slow-zoom-in", focusX: 0.28, focusY: 0.52, intensity: 1.2, moveDuration: 3.2 } });
-  assert.equal(leftSubject.transformOrigin, "28.000000000000004% 52%");
+  assert.equal(leftSubject.transformOrigin, "28% 52%");
   assert.equal(leftSubject.toScale, 1.2);
   assert.equal(leftSubject.moveDuration, 3.2);
   assert.throws(() => cameraFor({ id: "bad-focus", duration: 4, camera: { focusX: 1.2 } }), /focus coordinates/);
