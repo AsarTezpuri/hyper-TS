@@ -23,7 +23,9 @@
         "moveDuration": 3.2,
         "focusX": 0.5,
         "focusY": 0.52,
-        "ease": "power2.out"
+        "ease": "power2.out",
+        "reason": "Creator-directed: follow the woodcutter as he walks into the forest; keep the focal point on him.",
+        "director": "creator-approved"
       }
     },
     {
@@ -40,7 +42,9 @@
         "moveDuration": 3,
         "focusX": 0.28,
         "focusY": 0.52,
-        "ease": "power2.out"
+        "ease": "power2.out",
+        "reason": "Creator-directed: zoom toward the woodcutter chopping on the left side of the frame.",
+        "director": "creator-approved"
       }
     },
     {
