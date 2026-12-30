@@ -69,7 +69,7 @@ function sceneHtml(scene, imageFile) {
     '#' + id + '-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:center center}' +
     '#' + id + '-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.04) 85%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 60%)}' +
     '#' + id + '-copy{position:absolute;left:11%;top:29%;width:78%}' +
-    '#' + id + '-eyebrow{color:' + accent + ';font-size:24px;letter-spacing:7px;font-weight:700;margin-bottom:28px}' +
+    '#' + id + '-eyebrow{color:' + accent + ';font-size:28px;letter-spacing:7px;font-weight:700;margin-bottom:28px}' +
     '#' + id + '-title{font-size:94px;line-height:1.04;font-weight:800;letter-spacing:-3px;margin:0 0 22px}' +
     '#' + id + '-subtitle{font-size:38px;line-height:1.3;color:#e7edf3;margin:0}' +
     '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
@@ -102,7 +102,7 @@ for (const scene of manifest.scenes) {
 }
 const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + ',height=' + height + '"><title>' + esc(manifest.project.title) + '</title>' +
   '<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>' +
-  '<div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
+  '<style>html,body{margin:0;padding:0;background:#101820;color:#fff}#root{color:#fff}</style><div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
   hosts.join("\\n") +
   '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="2" data-volume="0.12"></audio>' +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
