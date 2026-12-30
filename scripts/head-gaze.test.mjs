@@ -25,8 +25,8 @@ test("head gaze is clipped to both characters' visible intervals", () => {
   const timeline = headGazeTimeline(shortListener, head, [hare, shortListener], [
     { speaker: "Hare", start: 0.5, duration: 1.5 }
   ], 0, 4);
-  assert.match(timeline, /},0\.8\)/);
-  assert.match(timeline, /},1\.2\)/);
+  assert.match(timeline, /},0\.8000\)/);
+  assert.match(timeline, /},1\.2000\)/);
 });
 
 test("head gaze ignores the listener's own dialogue and missing head assets", () => {
