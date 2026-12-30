@@ -4,6 +4,11 @@ on:
   push:
     paths:
       - '.github/workflows/render.yml'
+      - 'scripts/**'
+      - 'examples/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'story.json'
   workflow_dispatch:
     inputs:
       resolution:
