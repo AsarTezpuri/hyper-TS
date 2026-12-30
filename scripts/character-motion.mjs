@@ -145,6 +145,56 @@ export function listenerReactionTimeline(character, characters = [], dialogues =
   return parts.join("");
 }
 
+export function interactionTimeline(characters = [], interactions = [], sceneDuration = Infinity) {
+  const byId = new Map(characters.map(character => [character.id, character]));
+  const parts = [];
+  for (const cue of interactions) {
+    const actor = byId.get(cue.actor);
+    const target = byId.get(cue.target);
+    const start = Number(cue.start ?? 0);
+    const duration = Number(cue.duration ?? 0.8);
+    const type = String(cue.type || "");
+    if (!actor || !target) throw new Error("Interaction " + type + " needs valid actor and target character ids.");
+    if (actor.id === target.id) throw new Error("Interaction actor and target must be different characters.");
+    if (!Number.isFinite(start) || !Number.isFinite(duration) || start < 0 || duration <= 0 || start + duration > sceneDuration + 0.001)
+      throw new Error("Invalid interaction timing for " + actor.id + " -> " + target.id + ".");
+    const at = character => {
+      const progress = Math.max(0, Math.min(1, start / Math.max(0.001, character.duration)));
+      return character.fromX + (character.toX - character.fromX) * progress;
+    };
+    const actorX = at(actor), targetX = at(target);
+    const direction = Math.sign(targetX - actorX) || 1;
+    const span = Math.max(0.2, Math.min(duration, 0.65));
+    if (type === "approach") {
+      const midpoint = (actorX + targetX) / 2;
+      const gap = Math.max(3, Math.abs(targetX - actorX) * 0.18);
+      const actorGoal = midpoint - direction * gap / 2;
+      const targetGoal = midpoint + direction * gap / 2;
+      parts.push('tl.to("#' + actor.id + '",{left:"' + actorGoal.toFixed(2) + '%",rotation:' + (direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
+      parts.push('tl.to("#' + target.id + '",{left:"' + targetGoal.toFixed(2) + '%",rotation:' + (-direction * 2).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.inOut"},' + start + ');');
+    } else if (type === "retreat") {
+      const distance = Number(cue.distance ?? 7);
+      if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction retreat distance must be 1-30 for " + actor.id + ".");
+      parts.push('tl.to("#' + actor.id + '",{left:"' + (actorX - direction * distance).toFixed(2) + '%",rotation:' + (-direction * 4).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
+    } else if (type === "face") {
+      parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 5).toFixed(1) + ',duration:' + span.toFixed(2) + ',ease:"sine.out"},' + start + ');');
+    } else if (type === "reach") {
+      parts.push('tl.to("#' + actor.id + '",{rotation:' + (direction * 7).toFixed(1) + ',y:"-=1.2vh",duration:' + span.toFixed(2) + ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+    } else if (type === "recoil") {
+      const distance = Number(cue.distance ?? 5);
+      if (!Number.isFinite(distance) || distance < 1 || distance > 30) throw new Error("Interaction recoil distance must be 1-30 for " + actor.id + ".");
+      parts.push('tl.to("#' + actor.id + '",{left:"' + (actorX - direction * distance).toFixed(2) + '%",rotation:' + (-direction * 6).toFixed(1) + ',y:"-=1.4vh",duration:' + span.toFixed(2) + ',ease:"power2.out"},' + start + ');');
+    } else {
+      throw new Error("Unsupported interaction type: " + type);
+    }
+    if (type === "approach") {
+      parts.push('tl.to("#' + actor.id + '",{rotation:0,duration:.22,ease:"sine.inOut"},' + (start + span) + ');');
+      parts.push('tl.to("#' + target.id + '",{rotation:0,duration:.22,ease:"sine.inOut"},' + (start + span) + ');');
+    }
+  }
+  return parts.join("");
+}
+
 export function characterTimeline(characters, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
