@@ -1,0 +1,342 @@
+{
+  "project": {
+    "title": "The Honest Woodcutter",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "genre": "Classic moral fairy tale",
+  "synopsis": "A poor woodcutter accidentally drops his iron axe into a pond. A fairy appears and tests his honesty by showing him a golden axe and then a silver axe. He refuses both because neither belongs to him. The fairy rewards his honesty by returning his own iron axe and gifting him the other two axes.",
+  "tone": "Warm, magical, sincere, family-friendly",
+  "scenes": [
+    {
+      "id": "scene-01",
+      "duration": 5.625,
+      "title": "A QUIET DAY IN THE FOREST",
+      "subtitle": "A woodcutter earns his living honestly.",
+      "description": "The woodcutter chops wood in the forest.",
+      "image": "assets/images/img_01.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-02",
+      "duration": 5.625,
+      "title": "A SUDDEN ACCIDENT",
+      "subtitle": "His axe slips from his hands.",
+      "description": "The axe falls toward the pond; the woodcutter is left without it.",
+      "image": "assets/images/img_02.png",
+      "camera": {
+        "move": "fast-zoom-in",
+        "speed": "fast",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-03",
+      "duration": 5.625,
+      "title": "THE LOST AXE",
+      "subtitle": "The pond is deep and still.",
+      "description": "The woodcutter looks anxiously into the water.",
+      "image": "assets/images/img_03.png",
+      "camera": {
+        "move": "slow-pan-down",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-04",
+      "duration": 5.625,
+      "title": "A MAGICAL APPEARANCE",
+      "subtitle": "A strange light rises from the pond.",
+      "description": "Golden ripples shimmer as a fairy appears.",
+      "image": "assets/images/img_04.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-05",
+      "duration": 5.625,
+      "title": "THE WOODCUTTER'S WORRY",
+      "subtitle": "A stranger has appeared before him.",
+      "description": "The woodcutter turns toward the fairy and gestures toward the pond.",
+      "image": "assets/images/img_05.png",
+      "camera": {
+        "move": "slow-pan-right",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-06",
+      "duration": 5.625,
+      "title": "THE FIRST AXE",
+      "subtitle": "The fairy offers a shining golden axe.",
+      "description": "The fairy holds up a golden axe for him to identify.",
+      "image": "assets/images/img_06.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-07",
+      "duration": 5.625,
+      "title": "AN HONEST ANSWER",
+      "subtitle": "The woodcutter does not claim what is not his.",
+      "description": "He raises a hand and politely refuses the golden axe.",
+      "image": "assets/images/img_07.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-08",
+      "duration": 5.625,
+      "title": "THE FAIRY ASKS AGAIN",
+      "subtitle": "The test of honesty continues.",
+      "description": "The fairy presents another axe for him to inspect.",
+      "image": "assets/images/img_08.png",
+      "camera": {
+        "move": "slow-pan-left",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-09",
+      "duration": 5.625,
+      "title": "THE TRUTH",
+      "subtitle": "He knows exactly which axe is his.",
+      "description": "The woodcutter explains that the shining axe is not his own.",
+      "image": "assets/images/img_09.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-10",
+      "duration": 5.625,
+      "title": "THE TWO FINE AXES",
+      "subtitle": "The fairy reveals the choices clearly.",
+      "description": "The fairy displays the golden axe and the other fine axe together.",
+      "image": "assets/images/img_10.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-11",
+      "duration": 5.625,
+      "title": "A GENEROUS REWARD",
+      "subtitle": "Honesty deserves to be rewarded.",
+      "description": "The fairy offers the axes to the woodcutter.",
+      "image": "assets/images/img_11.png",
+      "camera": {
+        "move": "slow-pan-right",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-12",
+      "duration": 5.625,
+      "title": "A GRATEFUL WOODCUTTER",
+      "subtitle": "His honesty has brought him unexpected fortune.",
+      "description": "The woodcutter receives the axes with gratitude.",
+      "image": "assets/images/img_12.png",
+      "camera": {
+        "move": "slow-zoom-out",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-13",
+      "duration": 5.625,
+      "title": "BACK THROUGH THE FOREST",
+      "subtitle": "He leaves the pond with his reward.",
+      "description": "The woodcutter walks away through the forest carrying the axes.",
+      "image": "assets/images/img_13.png",
+      "camera": {
+        "move": "slow-pan-left",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-14",
+      "duration": 5.625,
+      "title": "A HAPPY RETURN",
+      "subtitle": "His difficult day has turned into a blessing.",
+      "description": "The woodcutter continues home, relieved and happy.",
+      "image": "assets/images/img_14.png",
+      "camera": {
+        "move": "slow-zoom-out",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-15",
+      "duration": 5.625,
+      "title": "THE LESSON OF HONESTY",
+      "subtitle": "He chose truth over riches.",
+      "description": "A final reflective view of the woodcutter and his reward.",
+      "image": "assets/images/img_15.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    },
+    {
+      "id": "scene-16",
+      "duration": 5.625,
+      "title": "HONESTY IS THE BEST REWARD",
+      "subtitle": "A simple choice reveals a good heart.",
+      "description": "The story closes on the woodcutter's happy return.",
+      "image": "assets/images/img_16.png",
+      "camera": {
+        "move": "slow-zoom-out",
+        "speed": "slow",
+        "intensity": 1.08
+      }
+    }
+  ],
+  "audio": {
+    "speakers": {
+      "Narrator": {
+        "voice": "Charon",
+        "style": "Mature, warm male storyteller; clear standard English, calm measured pacing, intimate and reassuring, with gentle wonder during magical moments.",
+        "personality": "A composed, compassionate storyteller who guides the audience through a classic moral tale."
+      },
+      "Woodcutter": {
+        "voice": "Fenrir",
+        "style": "Adult male, grounded and sincere; natural conversational English, modest and earnest, with believable worry and relief rather than theatrical acting.",
+        "personality": "A hardworking, humble man who values honesty."
+      },
+      "Fairy": {
+        "voice": "Aoede",
+        "style": "Gentle feminine voice, graceful and clear; soft magical warmth, calm confidence and kind authority, never shrill or overly breathy.",
+        "personality": "A mysterious but benevolent fairy who tests and rewards honesty."
+      }
+    },
+    "timing": {
+      "sameSpeakerGap": 0.2,
+      "speakerChangeGap": 0.55
+    },
+    "dialogues": [
+      {
+        "id": "narr-01",
+        "speaker": "Narrator",
+        "text": "Deep in a quiet forest, a poor woodcutter worked hard every day to earn his living.",
+        "start": 0.25
+      },
+      {
+        "id": "narr-02",
+        "speaker": "Narrator",
+        "text": "One day, as he chopped wood beside a pond, his axe slipped from his hands and plunged into the water.",
+        "start": 5.8
+      },
+      {
+        "id": "wood-01",
+        "speaker": "Woodcutter",
+        "text": "Oh no! My axe! How will I work without it?",
+        "start": 12
+      },
+      {
+        "id": "narr-03",
+        "speaker": "Narrator",
+        "text": "He searched the water helplessly. Just then, a mysterious golden light began to shimmer beneath the surface.",
+        "start": 17
+      },
+      {
+        "id": "narr-04",
+        "speaker": "Narrator",
+        "text": "A beautiful fairy rose from the pond, holding a shining golden axe.",
+        "start": 22.8
+      },
+      {
+        "id": "fairy-01",
+        "speaker": "Fairy",
+        "text": "Why are you so troubled, woodcutter?",
+        "start": 28
+      },
+      {
+        "id": "wood-02",
+        "speaker": "Woodcutter",
+        "text": "My axe has fallen into the pond. It is the only tool I have.",
+        "start": 32
+      },
+      {
+        "id": "narr-05",
+        "speaker": "Narrator",
+        "text": "The fairy showed him the golden axe and asked if it was his.",
+        "start": 37.2
+      },
+      {
+        "id": "wood-03",
+        "speaker": "Woodcutter",
+        "text": "No, that is not mine. My axe is old and made of iron.",
+        "start": 42
+      },
+      {
+        "id": "narr-06",
+        "speaker": "Narrator",
+        "text": "She showed him another fine axe, but the woodcutter again spoke the truth.",
+        "start": 47
+      },
+      {
+        "id": "wood-04",
+        "speaker": "Woodcutter",
+        "text": "That one is not mine either. I only want my own axe back.",
+        "start": 52
+      },
+      {
+        "id": "narr-07",
+        "speaker": "Narrator",
+        "text": "Pleased by his honesty, the fairy returned his iron axe and offered him the two fine axes as a reward.",
+        "start": 57.5
+      },
+      {
+        "id": "fairy-02",
+        "speaker": "Fairy",
+        "text": "You have a truly honest heart. Take these axes as a reward for telling the truth.",
+        "start": 64
+      },
+      {
+        "id": "wood-05",
+        "speaker": "Woodcutter",
+        "text": "Thank you! I am grateful for your kindness.",
+        "start": 70
+      },
+      {
+        "id": "narr-08",
+        "speaker": "Narrator",
+        "text": "The woodcutter returned home happily, carrying his own axe and the gifts. He had learned that honesty is worth more than gold.",
+        "start": 75.5
+      },
+      {
+        "id": "narr-09",
+        "speaker": "Narrator",
+        "text": "And that is why we say: honesty is always the best choice.",
+        "start": 84
+      }
+    ]
+  }
+}
