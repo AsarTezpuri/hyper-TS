@@ -125,6 +125,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run audio:generate
+      - name: AI visual director analyzes each story image
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: node scripts/ai-visual-director.mjs
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
@@ -164,6 +170,7 @@ jobs:
             artifacts/intake-report.json
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
+            artifacts/ai-visual-direction.json
             render-project/line-art-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn
