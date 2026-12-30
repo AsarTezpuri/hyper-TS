@@ -1,0 +1,8 @@
+{
+  "project": { "title": "A Small Journey", "width": 1920, "height": 1080, "fps": 30 },
+  "scenes": [
+    { "id": "scene-01", "duration": 10, "eyebrow": "HYPER-TS · SCENE 01", "title": "Every journey", "subtitle": "begins with a single step.", "startColor": "#101b35", "endColor": "#315b72", "accent": "#f5c76b", "camera": "left" },
+    { "id": "scene-02", "duration": 10, "eyebrow": "HYPER-TS · SCENE 02", "title": "The world", "subtitle": "opens beyond the familiar.", "startColor": "#211b3d", "endColor": "#78506c", "accent": "#ffbd9b", "camera": "right" },
+    { "id": "scene-03", "duration": 10, "eyebrow": "HYPER-TS · SCENE 03", "title": "And the story", "subtitle": "is only just beginning.", "startColor": "#102d2d", "endColor": "#477b68", "accent": "#e9d58a", "camera": "center" }
+  ]
+}
