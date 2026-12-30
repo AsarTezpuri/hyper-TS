@@ -466,7 +466,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - [x] Add a dedicated Line Art proof workflow for repeatable build, render and strict QC.
 - [x] Fix the GSAP root-transform conflict found by the first HyperFrames proof lint; the revised Line Art tests pass.
 - [x] Render an 8-second Line Art proof MP4 and pass FFprobe/strict QC.
-- [ ] Correct the demo title/character overlap and approve the proof's visual composition.
+- [x] Correct the demo title/character overlap and visually approve the proof's composition.
 - [ ] Upstream commit pinned and full dependency/license audit completed.
 - [x] First style-neutral motion contract implemented; richer rig/joint schema and cross-style adapter contract remain pending.
 - [ ] Universal motion core integrated beyond the first gait adapter.
@@ -475,7 +475,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - [ ] Non-line-art style adapter validated.
 - [ ] Story-aware motion direction integrated.
 - [x] Opt-in Line Art path integrated into the Hyper-TS build/render pipeline; mixed generated characters plus authored illustration/prop scenes remain to be validated.
-- [x] Real 8-second MP4 proof rendered, FFprobe-checked and visually sampled; procedural limb movement is verified, but the title overlaps the character's head, so visual approval remains pending.
+- [x] Real 8-second MP4 proof rendered, FFprobe-checked and visually sampled; procedural limb movement is verified and the character is clear of title overlays.
 - [ ] Regression tests and production acceptance completed.
 
 **Current status:** The first Line Art adapter milestone is complete (100% for the adapter foundation). Upstream source commit `f9be468823ce9efa763be038dca1a90077d2404e` is pinned; vendored gait, motion and ink modules plus MIT license were verified byte-for-byte against that commit. Hyper-TS now has a style-neutral motion/action contract, normalized articulated-rig schema, an SVG Line Art adapter integrated into HyperFrames, and an auditable `line-art-motion-report.json`. The dedicated proof workflow passed on run #10: tests, build, camera pass, MP4 render and strict QC all succeeded. The final proof is 8 seconds, 1920×1080, 30fps H.264, silent, and has been visually sampled; walk, wave/explain, bow and turn motion are visible, with the character repositioned clear of the title. The Line Art adapter milestone is verified, but the universal animation system is not complete: automatic character segmentation/rigging, story-specific articulated character preparation, richer artwork-driven joint chains, secondary motion and a second visual-style adapter remain open.
