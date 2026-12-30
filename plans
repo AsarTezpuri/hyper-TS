@@ -5,6 +5,18 @@ Last updated: 2026-12-30
 ## Objective
 Standalone image-to-motion MP4 engine with timed character dialogue. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
 
+## Initial render polls
+- [x] Video length selector: 30 sec / 60 sec / 90 sec.
+- [x] Aspect ratio selector: 9:16 / 16:9.
+- [x] Build scales scene durations proportionally to the selected total length and applies the selected output dimensions.
+
+## User-approved engine checklist
+- [x] Story-aware image arrangement step: Gemini vision matches shuffled images from `assets/inbox/` to scene descriptions and writes the scene image assignments before rendering.
+- [x] Dialogue audio is placed on the absolute story timeline; generated clip durations are probed before building.
+- [x] Dialogue captions are burned at the exact generated clip start/end times, using white text on a dark translucent backing for contrast across light and dark backgrounds.
+- [ ] Verify image arrangement against a real shuffled user image set and confirm all images are assigned correctly.
+- [ ] Verify every caption/voice pair visually and audibly in a complete rendered story.
+
 ## Implemented in source
 - [x] Separate single-slot Voice-over Studio workflow with voice selection, style selection, optional expression cue, one dialogue field, and downloadable WAV artifact.
 - [x] Voice-over generator validates the generated WAV and records non-sensitive generation settings.
@@ -21,7 +33,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 - [x] Generate real dialogue WAVs with the user's key using the dedicated two-character voice-test manifest.
 - [x] Render the dedicated two-character voice-test project with generated dialogue clips.
 - [ ] Listen to the final voice quality and approve the character casting.
-- [ ] Verify scene image ingestion and audio/video sync.
+- [ ] Verify scene image ingestion and audio/video sync on a complete story render.
 - [x] Verify final MP4 and QC artifact from Actions.
 - [ ] Character body motion, lip-sync, facial expression and gestures remain separate future work.
 
