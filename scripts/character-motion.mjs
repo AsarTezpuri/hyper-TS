@@ -120,10 +120,12 @@ export function characterMarkup(characters, objects = []) {
   return characters.map(c => '<div id="' + c.id + '">' +
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
-    Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
-      (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
-        (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/></div>' : '') + '</div>' : '') + '</div>').join("") +
-    sceneObjectMarkup(objects.filter(object => object.character === c.id)).map(object => object.marker).join("") +
+    Object.entries(c.arms || {}).map(([side, arm]) => {
+      const props = sceneObjectMarkup(objects.filter(object => object.character === c.id && object.arm === side)).map(object => object.marker).join("");
+      return '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
+        (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
+          (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/>' + props + '</div>' : '') + '</div>' : '') + '</div>';
+    }).join("") +
     '</div>').join("");
 }
 
@@ -215,14 +217,16 @@ export function prepareSceneObjects(scene, characters, repo, assetDir) {
     if (![x,y,width,height].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100) throw new Error("Invalid scene object placement for " + id);
     const folder = path.join(assetDir, "objects"); mkdirSync(folder, { recursive: true });
     const filename = id + ext; copyFileSync(source, path.join(folder, filename));
-    return { id, character: owner.id, image: "assets/objects/" + filename, x, y, width, height };
+    const arm = raw.arm === "left" ? "left" : "right";
+    if (!owner.arms?.[arm]?.hand) throw new Error("Scene object " + id + " needs an authored " + arm + " hand rig on " + owner.id + ".");
+    return { id, character: owner.id, arm, image: "assets/objects/" + filename, x, y, width, height };
   });
 }
 export function sceneObjectStyles(objects = []) {
-  return objects.map(o => "#" + o.id + "{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);opacity:0;pointer-events:none;z-index:8}#" + o.id + " img{width:100%;height:100%;object-fit:contain}").join("");
+  return objects.map(o => "#" + o.id + "{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);transform-origin:center center;opacity:0;pointer-events:none;z-index:12}#" + o.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}").join("");
 }
 export function sceneObjectMarkup(objects = []) {
-  return objects.map(o => ({ character:o.character, marker:'<div id="' + o.id + '"><img src="' + o.image + '"/></div>' }));
+  return objects.map(o => ({ character:o.character, arm:o.arm, marker:'<div id="' + o.id + '"><img src="' + o.image + '"/></div>' }));
 }
 export function objectInteractionTimeline(objects = [], interactions = [], characters = [], sceneDuration = Infinity) {
   const byObject = new Map(objects.map(o => [o.id,o])), byCharacter = new Map(characters.map(c => [c.id,c])), parts = [];
