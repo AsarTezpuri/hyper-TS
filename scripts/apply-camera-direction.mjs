@@ -13,9 +13,9 @@ for (const scene of manifest.scenes) {
   const file = path.join(repo, "render-project", "compositions", scene.id + ".html");
   let html = await readFile(file, "utf8");
   const camera = cameraFor(scene);
-  const line = 'tl.fromTo("#' + scene.id + '-bg",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
-  const pattern = new RegExp('tl\\.fromTo\\("#' + scene.id + '-bg".*?\\);');
-  if (!pattern.test(html)) throw new Error("Could not locate generated background camera timeline for " + scene.id);
+  const line = 'tl.fromTo("#' + scene.id + '-world",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
+  const pattern = new RegExp('tl\\.fromTo\\("#' + scene.id + '-world".*?\\);');
+  if (!pattern.test(html)) throw new Error("Could not locate generated shared scene camera timeline for " + scene.id);
   html = html.replace(pattern, line);
   await writeFile(file, html);
   report.push({ sceneId: scene.id, move: camera.move, speed: camera.speed, moveDuration: camera.moveDuration, sceneDuration: camera.duration });
