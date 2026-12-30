@@ -57,7 +57,7 @@ export function applyAnimationDirection(scene) {
     let type = DIRECTED_ACTIONS[beat.action];
     if (beat.action === "react") {
       const pose = String(beat.keyPose || "").toLowerCase();
-      type = /wave|greet|raised hand/.test(pose) ? "wave" : /point|reach|indicat/.test(pose) ? "point" : "explain";
+      type = /wave|greet|raised hand/.test(pose) ? "wave" : /turn|face|look toward/.test(pose) ? "turn" : /point|reach|indicat/.test(pose) ? "point" : "explain";
     }
     if (!type) throw new Error("No Line Art pose mapping for director action: " + beat.action);
     const [blendIn, blendOut] = BLENDS[beat.spacing] || BLENDS.even;
