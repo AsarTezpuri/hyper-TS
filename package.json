@@ -20,6 +20,7 @@
     "test:character-motion": "node --test scripts/character-motion.test.mjs",
     "test:camera-direction": "node --test scripts/camera-direction.test.mjs",
     "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs",
-    "test:character-expressions": "node --test scripts/character-expressions.test.mjs"
+    "test:character-expressions": "node --test scripts/character-expressions.test.mjs",
+    "test:head-gaze": "node --test scripts/head-gaze.test.mjs"
   }
 }
