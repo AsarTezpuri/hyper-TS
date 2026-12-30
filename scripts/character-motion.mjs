@@ -84,7 +84,7 @@ export function characterDialogueIntervals(character, dialogues = [], sceneStart
       const start = Math.max(0, dialogueStart - sceneStart, character.startAt);
       const end = Math.min(sceneEnd, dialogueEnd) - sceneStart;
       const clippedEnd = Math.min(end, character.startAt + character.duration);
-      return clippedEnd > start ? { start, end: clippedEnd } : null;
+      return clippedEnd > start ? { start, end: clippedEnd, dialogue } : null;
     })
     .filter(Boolean);
 }
@@ -108,12 +108,13 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
         const activeStart = interval.start;
         const activeEnd = interval.end;
         script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeStart + ');';
-        const step = 1 / c.mouth.fps;
-        for (let t = activeStart; t < activeEnd; t += step) {
-          const openAt = Math.min(t + step * 0.52, activeEnd);
-          const closeAt = Math.min(t + step, activeEnd);
-          script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},' + openAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:1},' + openAt + ');';
-          script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + closeAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + closeAt + ');';
+        const activity = Array.isArray(interval.dialogue.mouthActivity) ? interval.dialogue.mouthActivity : [];
+        for (const event of activity) {
+          const at = activeStart + Number(event.time || 0);
+          if (!Number.isFinite(at) || at < activeStart || at >= activeEnd) continue;
+          const closedOpacity = event.open ? 0 : 1;
+          const openOpacity = event.open ? 1 : 0;
+          script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:' + closedOpacity + '} ,' + at + ');tl.set("#' + c.id + '-mouth-open",{opacity:' + openOpacity + '} ,' + at + ');';
         }
         script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeEnd + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeEnd + ');';
       }
