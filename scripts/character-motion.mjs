@@ -246,7 +246,8 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
     const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8), side = cue.arm === "left" ? "left" : "right";
     if (!object || !actor || object.character !== actor.id) throw new Error("Object " + cue.type + " needs an object owned by the cue actor.");
     if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
-    if (object.arm !== side) throw new Error("Object " + object.id + " is anchored to the " + object.arm + " hand; cue must use the same arm.");\n    if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
+    if (object.arm !== side) throw new Error("Object " + object.id + " is anchored to the " + object.arm + " hand; cue must use the same arm.");
+    if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
     if (cue.type === "pickup") parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
     else parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
     parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:' + (cue.type === "pickup" ? '"-=12"' : '0') + ',duration:.28,ease:"sine.out"},' + start + ');');
