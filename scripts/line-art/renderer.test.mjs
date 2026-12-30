@@ -38,7 +38,8 @@ test("shared speed and stride controls tune the line-art gait solver", () => {
 test("line-art timeline samples deterministic articulated poses within character lifetime", () => {
   const timeline = lineArtCharacterTimeline({id:"woodcutter",gait:"walk",startAt:1,duration:2},5,10);
   assert.match(timeline,/woodcutter-lineart-leg-a/);
-  assert.match(timeline,/woodcutter-lineart-arm-b/);\n  assert.match(timeline,/xPercent:-50,yPercent:-50,scale:1,scaleX:1/);
+  assert.match(timeline,/woodcutter-lineart-arm-b/);
+  assert.match(timeline,/xPercent:-50,yPercent:-50,scale:1,scaleX:1/);
   assert.match(timeline,/duration:0\.1000,ease:"none"/);
   assert.match(timeline,/1\.0000/);
   assert.doesNotMatch(timeline,/3\.1000/);
