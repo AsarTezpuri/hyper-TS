@@ -113,6 +113,38 @@ export function dialogueBodyActionTimeline(character, dialogues = [], sceneStart
   return parts.join("");
 }
 
+export function listenerReactionTimeline(character, characters = [], dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
+  if (!character.speaker) return "";
+  const parts = [];
+  const sceneEnd = sceneStart + sceneDuration;
+  for (const line of dialogues) {
+    if (!line.speaker || line.speaker === character.speaker) continue;
+    const speaker = characters.find(item => item.speaker === line.speaker);
+    if (!speaker) continue;
+    const rawStart = Number(line.start);
+    const rawEnd = rawStart + Number(line.duration);
+    if (!Number.isFinite(rawStart) || !Number.isFinite(rawEnd) || rawEnd <= rawStart) continue;
+    const start = Math.max(0, rawStart - sceneStart, character.startAt);
+    const end = Math.min(sceneEnd, rawEnd) - sceneStart;
+    const clippedEnd = Math.min(end, character.startAt + character.duration);
+    if (clippedEnd <= start) continue;
+    const ownX = character.fromX + (character.toX - character.fromX) *
+      Math.max(0, Math.min(1, (start - character.startAt) / Math.max(0.001, character.duration)));
+    const speakerX = speaker.fromX + (speaker.toX - speaker.fromX) *
+      Math.max(0, Math.min(1, (start - speaker.startAt) / Math.max(0.001, speaker.duration)));
+    const turn = speakerX >= ownX ? 2.2 : -2.2;
+    const emotion = String(line.autoDirection?.emotion || "").toLowerCase();
+    const alert = /panic|fear|startl|shock|surpris|urgent/.test(emotion);
+    const dip = alert ? -0.85 : -0.45;
+    const span = Math.min(0.28, Math.max(0.16, clippedEnd - start));
+    parts.push('tl.to("#' + character.id + '",{rotation:' + turn.toFixed(1) +
+      ',y:"-=' + Math.abs(dip).toFixed(2) + 'vh",duration:' + span.toFixed(2) +
+      ',ease:"sine.out",yoyo:true,repeat:1},' + start + ');');
+    parts.push('tl.set("#' + character.id + '",{rotation:0},' + clippedEnd + ');');
+  }
+  return parts.join("");
+}
+
 export function characterTimeline(characters, dialogues = [], sceneStart = 0, sceneDuration = Infinity) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
@@ -125,6 +157,7 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
         script += 'tl.set("#' + c.id + '-frame-' + frame + '",{opacity:' + (frame === active ? 1 : 0) + '},' + (c.startAt + step * frameDuration) + ');';
     }
     script += dialogueBodyActionTimeline(c, dialogues, sceneStart, sceneDuration);
+    script += listenerReactionTimeline(c, characters, dialogues, sceneStart, sceneDuration);
     if (c.motion === "turn") script += 'tl.to("#' + c.id + '",{rotation:12,duration:.35,yoyo:true,repeat:1},' + c.startAt + ');';
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
