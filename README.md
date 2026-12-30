@@ -310,7 +310,7 @@ The target motion system separates movement from appearance. A compatible motion
 
 ## Line-art action authoring
 
-The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. The current presets are `idle`, `wave`, `point`, `explain`, `bow`, `turn`, `stop`, `sit`, `rise`, `jump` and `fall`; the renderer applies head, torso, arm and leg articulation on top of the gait layer. The `gait` field separately selects the reusable walk, shuffle or run cycle.
+The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. Each action can optionally set `blendIn` and `blendOut` (seconds); defaults are capped at 0.18s and 0.22s respectively, and the remaining interval holds the target pose. The current presets are `idle`, `wave`, `point`, `explain`, `bow`, `turn`, `stop`, `sit`, `rise`, `jump` and `fall`; the renderer applies head, torso, arm and leg articulation on top of the gait layer. The `gait` field separately selects the reusable walk, shuffle or run cycle.
 
 ```json
 {
@@ -363,7 +363,8 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 2 — Universal 2D motion core
 - [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
-- [x] Add a validated action contract for idle, wave, point, explain, bow, turn, stop, sit, rise, jump and fall poses, with timed GSAP articulation for head, torso, arms and legs.\n- [ ] Add smooth blended transitions between gait cycles and the new stop/sit/rise/jump/fall poses; current poses are timed articulations, not a complete physical rig.
+- [x] Add a validated action contract for idle, wave, point, explain, bow, turn, stop, sit, rise, jump and fall poses, with timed GSAP articulation for head, torso, arms and legs.
+- [ ] Add smooth blended transitions between gait cycles and the new stop/sit/rise/jump/fall poses; current poses are timed articulations, not a complete physical rig.
 - [x] Add pivoted SVG groups so head, torso, arms and legs can rotate independently while gait updates the inner path geometry. Full shoulder/elbow/wrist and hip/knee/ankle joint chains remain pending.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
@@ -402,7 +403,9 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
 
 #### Phase 7 — Proof of concept and quality gates
-- [x] Add a short eight-second line-art motion proof manifest with walk, wave, explain, bow and turn cues.\n- [ ] Render and visually approve the proof scene; the manifest is not render evidence.\n- [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
+- [x] Add a short eight-second line-art motion proof manifest with walk, wave, explain, bow and turn cues.
+- [ ] Render and visually approve the proof scene; the manifest is not render evidence.
+- [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
 - [ ] Reuse the same motion specification with at least one non-line-art style adapter.
 - [ ] Verify character identity and proportions remain stable across poses.
 - [ ] Verify feet do not visibly slide, limbs do not detach, pivots do not drift and transitions do not snap.
@@ -427,7 +430,8 @@ The integration is **not complete** merely because upstream files are copied or 
 - [x] Upstream repository identified: `JDhruv14/line-art-animation`.
 - [x] Initial source inspection completed; gait, motion and animated-scene examples identified.
 - [x] Vendor upstream gait.ts, motion.ts and ink.ts with the MIT license notice.
-- [x] Add the first opt-in Line Art SVG renderer and connect it to Hyper-TS scene composition.\n- [x] Add reusable timed gesture actions to the line-art renderer; visual quality remains unverified.
+- [x] Add the first opt-in Line Art SVG renderer and connect it to Hyper-TS scene composition.
+- [x] Add reusable timed gesture actions to the line-art renderer; visual quality remains unverified.
 - [x] Add a Line Art unit-test suite and include it in the render workflow test gate.
 - [x] Integration direction approved: reusable motion core with style-specific adapters.
 - [x] Plan and acceptance criteria recorded in this README.
