@@ -28,6 +28,8 @@
     "test:animation-direction": "node --test scripts/animation-direction.test.mjs",
     "test:animation-direction-adapter": "node --test scripts/animation-direction-adapter.test.mjs",
     "continuity:validate": "node scripts/shot-continuity.mjs",
-    "test:continuity": "node --test scripts/shot-continuity.test.mjs"
+    "test:continuity": "node --test scripts/shot-continuity.test.mjs",
+    "assets:validate": "node scripts/asset-continuity.mjs",
+    "test:asset-continuity": "node --test scripts/asset-continuity.test.mjs"
   }
 }
