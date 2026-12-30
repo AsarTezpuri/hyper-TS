@@ -9,6 +9,12 @@ export const INTAKE_OPTIONS = {
   videoType: ["image-based", "motion-based"]
 };
 
+export const SAFE_ZONE_PROFILES = {
+  Reels: { top: 14, bottom: 24, left: 8, right: 18 },
+  Shorts: { top: 12, bottom: 22, left: 8, right: 16 },
+  YouTube: { top: 8, bottom: 10, left: 7, right: 7 }
+};
+
 export function validateIntake(values) {
   const errors = [];
   const normalized = {};
@@ -31,7 +37,8 @@ export function validateIntake(values) {
     ...normalized,
     safeZoneProfile: normalized.platform === "YouTube" ? "youtube-landscape-ui" :
       normalized.platform === "Reels" ? "instagram-reels-ui" : "youtube-shorts-ui",
-    safeZoneStatus: "profile-selected; layout integration pending"
+    safeZone: SAFE_ZONE_PROFILES[normalized.platform],
+    safeZoneStatus: "conservative composition insets; platform UI may vary"
   };
 }
 
