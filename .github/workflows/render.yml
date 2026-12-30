@@ -173,6 +173,7 @@ jobs:
             artifacts/intake-report.json
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
+            artifacts/animation-direction-report.json
             render-project/line-art-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn
