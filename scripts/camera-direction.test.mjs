@@ -21,6 +21,13 @@ test("explicit camera override wins over inferred direction", () => {
   assert.equal(camera.moveDuration, 0.8);
 });
 
+test("slow pan aliases in story manifests normalize to supported pan moves", () => {
+  for (const direction of ["left", "right", "up", "down"]) {
+    const camera = cameraFor({ id: "pan-" + direction, duration: 5.625, camera: { move: "slow-pan-" + direction, speed: "slow", intensity: 1.08 } });
+    assert.equal(camera.move, "pan-" + direction);
+  }
+});
+
 test("invalid intensity and duration are rejected", () => {
   assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "slow-zoom-in", intensity: 1.8 } }), /intensity/);
   assert.throws(() => cameraFor({ id: "bad", duration: 4, camera: { move: "fast-zoom-in", moveDuration: 8 } }), /moveDuration/);
