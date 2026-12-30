@@ -28,7 +28,7 @@ export function attachSceneContext(dialogues, scenes) {
   const timeline = scenes.map(scene => {
     const start = cursor;
     cursor += Number(scene.duration || 0);
-    return { id: scene.id, start, end: cursor, title: scene.title || "", subtitle: scene.subtitle || "", description: scene.description || "", mood: scene.mood || "" };
+    return { id: scene.id, start, end: cursor, title: scene.title || "", subtitle: scene.subtitle || "", description: scene.description || "", mood: scene.mood || "", action: scene.action || "", visualContext: scene.visualContext || "" };
   });
   return dialogues.map(line => {
     const at = Number(line.start);
