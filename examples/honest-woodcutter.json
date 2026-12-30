@@ -12,9 +12,9 @@
     {
       "id": "scene-01",
       "duration": 5.625,
-      "title": "A QUIET DAY IN THE FOREST",
-      "subtitle": "A woodcutter earns his living honestly.",
-      "description": "The woodcutter chops wood in the forest.",
+      "title": "THE WOODCUTTER ARRIVES",
+      "subtitle": "A quiet walk through the forest.",
+      "description": "The woodcutter walks through the forest carrying his axe, on his way to work.",
       "image": "assets/images/img_01.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -25,9 +25,9 @@
     {
       "id": "scene-02",
       "duration": 5.625,
-      "title": "A SUDDEN ACCIDENT",
-      "subtitle": "His axe slips from his hands.",
-      "description": "The axe falls toward the pond; the woodcutter is left without it.",
+      "title": "A DAY OF HARD WORK",
+      "subtitle": "He begins chopping wood beside the pond.",
+      "description": "The woodcutter grips his axe and chops into the tree stump.",
       "image": "assets/images/img_02.png",
       "camera": {
         "move": "fast-zoom-in",
@@ -38,9 +38,9 @@
     {
       "id": "scene-03",
       "duration": 5.625,
-      "title": "THE LOST AXE",
-      "subtitle": "The pond is deep and still.",
-      "description": "The woodcutter looks anxiously into the water.",
+      "title": "THE AXE SLIPS",
+      "subtitle": "His grip suddenly gives way.",
+      "description": "The axe slips from the woodcutter's hands; his fingers reach after it.",
       "image": "assets/images/img_03.png",
       "camera": {
         "move": "slow-pan-down",
@@ -51,9 +51,9 @@
     {
       "id": "scene-04",
       "duration": 5.625,
-      "title": "A MAGICAL APPEARANCE",
-      "subtitle": "A strange light rises from the pond.",
-      "description": "Golden ripples shimmer as a fairy appears.",
+      "title": "THE AXE FALLS INTO THE POND",
+      "subtitle": "A splash breaks the still water.",
+      "description": "The iron axe drops into the pond and splashes into the water.",
       "image": "assets/images/img_04.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -64,9 +64,9 @@
     {
       "id": "scene-05",
       "duration": 5.625,
-      "title": "THE WOODCUTTER'S WORRY",
-      "subtitle": "A stranger has appeared before him.",
-      "description": "The woodcutter turns toward the fairy and gestures toward the pond.",
+      "title": "A SUDDEN PANIC",
+      "subtitle": "He realizes his only tool is gone.",
+      "description": "The woodcutter stares in shock as his axe disappears beneath the water.",
       "image": "assets/images/img_05.png",
       "camera": {
         "move": "slow-pan-right",
@@ -77,9 +77,9 @@
     {
       "id": "scene-06",
       "duration": 5.625,
-      "title": "THE FIRST AXE",
-      "subtitle": "The fairy offers a shining golden axe.",
-      "description": "The fairy holds up a golden axe for him to identify.",
+      "title": "HE SITS IN DESPAIR",
+      "subtitle": "Without his axe, he cannot earn his living.",
+      "description": "The woodcutter sits sadly beside the pond, looking down at the water.",
       "image": "assets/images/img_06.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -90,9 +90,9 @@
     {
       "id": "scene-07",
       "duration": 5.625,
-      "title": "AN HONEST ANSWER",
-      "subtitle": "The woodcutter does not claim what is not his.",
-      "description": "He raises a hand and politely refuses the golden axe.",
+      "title": "A GOLDEN GLOW",
+      "subtitle": "A mysterious light shimmers below the surface.",
+      "description": "Golden light spreads across the pond in bright, magical ripples.",
       "image": "assets/images/img_07.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -103,9 +103,9 @@
     {
       "id": "scene-08",
       "duration": 5.625,
-      "title": "THE FAIRY ASKS AGAIN",
-      "subtitle": "The test of honesty continues.",
-      "description": "The fairy presents another axe for him to inspect.",
+      "title": "THE FAIRY EMERGES",
+      "subtitle": "A fairy rises from the glowing water.",
+      "description": "The fairy emerges from the pond and asks the woodcutter why he is sad.",
       "image": "assets/images/img_08.png",
       "camera": {
         "move": "slow-pan-left",
@@ -116,9 +116,9 @@
     {
       "id": "scene-09",
       "duration": 5.625,
-      "title": "THE TRUTH",
-      "subtitle": "He knows exactly which axe is his.",
-      "description": "The woodcutter explains that the shining axe is not his own.",
+      "title": "THE WOODCUTTER EXPLAINS",
+      "subtitle": "He points toward the pond where his axe fell.",
+      "description": "The woodcutter looks at the fairy and gestures toward the water to show that his axe fell into the pond.",
       "image": "assets/images/img_09.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -129,9 +129,9 @@
     {
       "id": "scene-10",
       "duration": 5.625,
-      "title": "THE TWO FINE AXES",
-      "subtitle": "The fairy reveals the choices clearly.",
-      "description": "The fairy displays the golden axe and the other fine axe together.",
+      "title": "THE GOLDEN AXE",
+      "subtitle": "The fairy offers him a shining golden axe.",
+      "description": "The fairy holds out a golden axe and asks whether it belongs to him.",
       "image": "assets/images/img_10.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -142,9 +142,9 @@
     {
       "id": "scene-11",
       "duration": 5.625,
-      "title": "A GENEROUS REWARD",
-      "subtitle": "Honesty deserves to be rewarded.",
-      "description": "The fairy offers the axes to the woodcutter.",
+      "title": "AN HONEST REFUSAL",
+      "subtitle": "He will not claim an axe that is not his.",
+      "description": "The woodcutter raises his hand and refuses the golden axe.",
       "image": "assets/images/img_11.png",
       "camera": {
         "move": "slow-pan-right",
@@ -155,9 +155,9 @@
     {
       "id": "scene-12",
       "duration": 5.625,
-      "title": "A GRATEFUL WOODCUTTER",
-      "subtitle": "His honesty has brought him unexpected fortune.",
-      "description": "The woodcutter receives the axes with gratitude.",
+      "title": "ANOTHER AXE",
+      "subtitle": "The fairy brings up a second axe for him to identify.",
+      "description": "The fairy presents another axe for the woodcutter to examine.",
       "image": "assets/images/img_12.png",
       "camera": {
         "move": "slow-zoom-out",
@@ -168,9 +168,9 @@
     {
       "id": "scene-13",
       "duration": 5.625,
-      "title": "BACK THROUGH THE FOREST",
-      "subtitle": "He leaves the pond with his reward.",
-      "description": "The woodcutter walks away through the forest carrying the axes.",
+      "title": "THE WOODCUTTER'S ANSWER",
+      "subtitle": "He responds honestly to the fairy's offer.",
+      "description": "The woodcutter answers the fairy with a clear, honest gesture.",
       "image": "assets/images/img_13.png",
       "camera": {
         "move": "slow-pan-left",
@@ -181,9 +181,9 @@
     {
       "id": "scene-14",
       "duration": 5.625,
-      "title": "A HAPPY RETURN",
-      "subtitle": "His difficult day has turned into a blessing.",
-      "description": "The woodcutter continues home, relieved and happy.",
+      "title": "THE AXES REVEALED",
+      "subtitle": "The fairy displays the axes together.",
+      "description": "The fairy holds up the woodcutter's axe alongside the golden axe.",
       "image": "assets/images/img_14.png",
       "camera": {
         "move": "slow-zoom-out",
@@ -194,9 +194,9 @@
     {
       "id": "scene-15",
       "duration": 5.625,
-      "title": "THE LESSON OF HONESTY",
-      "subtitle": "He chose truth over riches.",
-      "description": "A final reflective view of the woodcutter and his reward.",
+      "title": "A REWARD FOR HONESTY",
+      "subtitle": "The fairy returns the axe and gives him a reward.",
+      "description": "The fairy hands the axes to the woodcutter, rewarding his honesty.",
       "image": "assets/images/img_15.png",
       "camera": {
         "move": "slow-zoom-in",
@@ -207,9 +207,9 @@
     {
       "id": "scene-16",
       "duration": 5.625,
-      "title": "HONESTY IS THE BEST REWARD",
-      "subtitle": "A simple choice reveals a good heart.",
-      "description": "The story closes on the woodcutter's happy return.",
+      "title": "THE JOURNEY HOME",
+      "subtitle": "He leaves the forest with his axes.",
+      "description": "The woodcutter walks away through the forest carrying the axes.",
       "image": "assets/images/img_16.png",
       "camera": {
         "move": "slow-zoom-out",
