@@ -66,12 +66,20 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
     const rightShoe = pathFor([rightFoot.ankle, [rightFoot.ankle[0] - 7, rightFoot.ankle[1] + Math.tan(rightFoot.pitch * Math.PI / 180) * 7]]);
     const armSwing = Math.sin(local / solver.period * Math.PI * 2) * 8;
     const at = startAt + local;
-    statements.push('tl.set("#' + id + '-lineart-leg-a-shape",{attr:{d:' + JSON.stringify(leftLeg) + '}},' + at.toFixed(4) + ');');
-    statements.push('tl.set("#' + id + '-lineart-leg-b-shape",{attr:{d:' + JSON.stringify(rightLeg) + '}},' + at.toFixed(4) + ');');
-    statements.push('tl.set("#' + id + '-lineart-foot-a-shape",{attr:{d:' + JSON.stringify(leftShoe) + '}},' + at.toFixed(4) + ');');
-    statements.push('tl.set("#' + id + '-lineart-foot-b-shape",{attr:{d:' + JSON.stringify(rightShoe) + '}},' + at.toFixed(4) + ');');
-    statements.push('tl.set("#' + id + '-lineart-arm-a-shape",{attr:{d:' + JSON.stringify(pathFor([[34,49],[24,69],[22 + armSwing,82]])) + '}},' + at.toFixed(4) + ');');
-    statements.push('tl.set("#' + id + '-lineart-arm-b-shape",{attr:{d:' + JSON.stringify(pathFor([[46,49],[56,69],[58 - armSwing,82]])) + '}},' + at.toFixed(4) + ');');
+    const previousLocal = i === 0 ? local : Math.min(activeDuration, (i - 1) / rate);
+    const stepDuration = Math.max(0, local - previousLocal);
+    const samplePath = (part, path) => {
+      const selector = '"#' + id + '-lineart-' + part + '-shape"';
+      const attr = '{attr:{d:' + JSON.stringify(path) + '}}';
+      if (i === 0 || stepDuration === 0) statements.push('tl.set(' + selector + ',' + attr + ',' + at.toFixed(4) + ');');
+      else statements.push('tl.to(' + selector + ',' + attr + ',{duration:' + stepDuration.toFixed(4) + ',ease:"none"},' + (startAt + previousLocal).toFixed(4) + ');');
+    };
+    samplePath("leg-a", leftLeg);
+    samplePath("leg-b", rightLeg);
+    samplePath("foot-a", leftShoe);
+    samplePath("foot-b", rightShoe);
+    samplePath("arm-a", pathFor([[34,49],[24,69],[22 + armSwing,82]]));
+    samplePath("arm-b", pathFor([[46,49],[56,69],[58 - armSwing,82]]));
   }
   return statements.join("") + lineArtActionTimeline(character, duration);
 }
