@@ -251,9 +251,10 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
     const actor = byCharacter.get(cue.actor);
     if (!actor || owner.get(object.id) !== actor.id) throw new Error("Object " + cue.type + " needs the current owning character as actor.");
     const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8);
-    const side = cue.arm === "left" ? "left" : activeArm.get(object.id);
+    const side = cue.arm === "left" || cue.arm === "right" ? cue.arm : activeArm.get(object.id);
     const markerId = activeMarker.get(object.id);
     if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
+    if (side !== activeArm.get(object.id)) throw new Error("Object " + object.id + " is currently anchored to " + activeArm.get(object.id) + " hand; cue must use the active hand.");
     if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
     if (cue.type === "pickup") {
       if (held.has(object.id)) throw new Error("Object " + object.id + " cannot be picked up while already held.");
@@ -262,7 +263,7 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
     } else if (cue.type === "release") {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be released before pickup.");
       held.delete(object.id);
-      parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
+      parts.push('tl.to("#' + markerId + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
     } else {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be handed off before pickup.");
       const target = byCharacter.get(cue.target);
