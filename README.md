@@ -327,3 +327,117 @@ Use `place` to detach a held object from its hand, move it to a scene coordinate
 ```
 
 A `release` cue also performs a scene-level drop and settle; use `place` when an explicit landing position is intended.
+
+## Line Art Animation Engine — approved integration plan
+
+**Decision: Line Art Animation is approved as a reusable motion-engine foundation for Hyper-TS.** The upstream project is [JDhruv14/line-art-animation](https://github.com/JDhruv14/line-art-animation), an MIT-licensed TypeScript/SVG animation library. Hyper-TS will adapt and integrate its reusable motion logic rather than require Claude or depend on the upstream Claude skill at runtime.
+
+The goal is to separate **how a character moves** from **how that character looks**. Walking, running, gestures, turns, secondary motion and environment motion should be reusable across supported visual styles. Ghibli, anime, wool/felt, watercolor, comic and line-art appearances will use style-specific character artwork/rendering with a compatible rig or motion adapter.
+
+> **Important technical boundary:** a line-art SVG rig cannot be applied directly to every arbitrary flattened illustration. Each character must have a compatible articulated representation, or an automated segmentation/rigging and style-preserving asset-generation stage must prepare one. The integration must not silently claim that a still image has become fully articulated animation. Reuse the motion model where compatible; build and validate the style adapter where it is not.
+
+### Integration principles
+
+- Keep HyperFrames and FFmpeg as the final composition and MP4 output pipeline.
+- Treat the Line Art engine as a motion/scene renderer module, not as a replacement for the existing renderer.
+- Keep motion definitions independent from art-style definitions wherever technically possible.
+- Use a shared motion contract for character identity, rig joints, pose targets, timing, easing, facing direction and scene coordinates.
+- Provide style adapters for line art, Ghibli-inspired, anime, wool/felt, watercolor and other selected styles. Do not hard-code one global art style.
+- Preserve story-specific character appearance, proportions, costumes and identifying details across poses.
+- Generate missing poses/assets automatically where feasible; manual per-scene pose preparation must not become the normal user workflow.
+- Keep generated assets and intermediate frames auditable and reusable.
+- Respect the upstream MIT license and retain required copyright/license notices in redistributed copies or adaptations.
+
+### Implementation plan and checklist
+
+#### Phase 1 — Upstream extraction and compatibility
+- [ ] Pin and record the upstream repository commit used for the integration.
+- [ ] Review the upstream source, examples, dependencies and MIT license in full.
+- [ ] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion, easing and scene/environment motion.
+- [ ] Separate reusable engine code from Claude-specific skill instructions and prompts.
+- [ ] Define a Hyper-TS-owned TypeScript motion API and adapter boundary.
+- [ ] Verify compatibility with the existing Node.js, HyperFrames and FFmpeg pipeline.
+
+#### Phase 2 — Universal 2D motion core
+- [ ] Port/adapt the reusable gait and pose-solving logic.
+- [ ] Implement reusable walk, run, idle, start/stop, turn, sit, rise, jump, fall and gesture motion.
+- [ ] Support head, torso, shoulder, elbow, wrist, hip, knee and ankle articulation where a rig exposes those joints.
+- [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
+- [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
+- [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
+- [ ] Add deterministic tests for motion calculations and timeline boundaries.
+
+#### Phase 3 — Automatic character preparation and rigging
+- [ ] Define a character asset contract that records body parts, pivots, proportions, layers and neutral pose.
+- [ ] Build an automated preparation path for supplied character images: character detection, segmentation, layer separation and rig/anchor estimation.
+- [ ] Handle occluded or missing body regions by generating or reconstructing the required artwork where possible.
+- [ ] Preserve the original character's design, clothing, colors and proportions across generated poses.
+- [ ] Add a validation/fallback path when an image cannot be rigged reliably; do not output broken limbs or pretend the rig is valid.
+- [ ] Make manual corrections an exception/recovery path, not a mandatory step for every story.
+
+#### Phase 4 — Art-style adapters
+- [ ] Build a line-art adapter first, using the upstream SVG character approach.
+- [ ] Build a Ghibli-inspired painted-character adapter.
+- [ ] Build an anime/cel-shaded adapter.
+- [ ] Build a wool/felt/soft-material adapter with appropriate material deformation and secondary motion.
+- [ ] Build a watercolor adapter that preserves brushwork and painted texture during movement.
+- [ ] Ensure the same motion specification can drive each compatible style rig.
+- [ ] Test style consistency across neutral, walking, running, speaking and emotional poses.
+- [ ] Keep style selection per story/project; do not impose a global style.
+
+#### Phase 5 — Story-aware animation direction
+- [ ] Map story actions and dialogue context to motion intents automatically.
+- [ ] Infer appropriate movement, gestures, gaze, posture and reactions from scene descriptions and character emotions.
+- [ ] Coordinate two or more characters for approach, facing, contact, handoff and other interactions.
+- [ ] Synchronize body motion and mouth movement with measured dialogue timing.
+- [ ] Coordinate character movement with scene-aware camera direction.
+- [ ] Avoid inventing actions that contradict the story or supplied dialogue.
+
+#### Phase 6 — Hyper-TS rendering integration
+- [ ] Add the Line Art motion renderer as a selectable internal rendering path.
+- [ ] Convert motion output to deterministic frames or a compatible scene layer for HyperFrames composition.
+- [ ] Preserve existing camera, dialogue, captions, audio and FFmpeg stages.
+- [ ] Support mixed scenes containing generated animated characters, existing illustrations, backgrounds and props.
+- [ ] Add frame caching and reuse so unchanged assets/motions are not needlessly regenerated.
+- [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
+
+#### Phase 7 — Proof of concept and quality gates
+- [ ] Create a short line-art scene with a character walking, stopping, gesturing and turning.
+- [ ] Reuse the same motion specification with at least one non-line-art style adapter.
+- [ ] Verify character identity and proportions remain stable across poses.
+- [ ] Verify feet do not visibly slide, limbs do not detach, pivots do not drift and transitions do not snap.
+- [ ] Verify camera movement and character movement compose correctly.
+- [ ] Render and inspect an actual MP4, not only source code, SVG previews or test frames.
+- [ ] Run automated tests and FFprobe/QC on the rendered output.
+- [ ] Record visual defects and fix them before marking the engine production-ready.
+
+### Completion criteria
+
+The integration is **not complete** merely because upstream files are copied or a sample SVG animates. It is complete only when:
+
+1. Hyper-TS can select the engine through its normal story workflow.
+2. A character can be prepared from story assets without requiring the creator to manually supply every animation pose.
+3. The same reusable motion definitions work with at least two distinct visual-style adapters.
+4. Character motion, dialogue timing and camera direction remain synchronized.
+5. A real MP4 passes automated checks and visual review.
+6. Existing Hyper-TS rendering paths continue to work without regression.
+
+### Progress checklist
+
+- [x] Upstream repository identified: `JDhruv14/line-art-animation`.
+- [x] Initial source inspection completed; gait, motion and animated-scene examples identified.
+- [x] Integration direction approved: reusable motion core with style-specific adapters.
+- [x] Plan and acceptance criteria recorded in this README.
+- [ ] Upstream commit pinned and full dependency/license audit completed.
+- [ ] Motion API and adapter contract implemented.
+- [ ] Universal motion core integrated.
+- [ ] Automatic character preparation/rigging implemented.
+- [ ] First line-art adapter integrated.
+- [ ] Non-line-art style adapter validated.
+- [ ] Story-aware motion direction integrated.
+- [ ] Hyper-TS render pipeline integration completed.
+- [ ] Real MP4 proof-of-concept visually approved.
+- [ ] Regression tests and production acceptance completed.
+
+**Current status:** planning and initial inspection only. No Line Art source code has been integrated yet, and no cross-style animation or MP4 proof has been completed.
+
