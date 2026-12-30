@@ -144,12 +144,31 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
 let cursor = 0;
 const hosts = [];
 const sceneRecords = [];
+const lineArtMotionRecords = [];
 for (const scene of manifest.scenes) {
   if (!/^[a-z0-9-]+$/.test(scene.id || "") || !(Number(scene.duration) > 0)) {
     throw new Error("Invalid scene definition: " + scene.id);
   }
   const imageFile = prepareSceneImage(scene);
   const lineArtCharacters = (scene.characters || []).filter(c => c.engine === "line-art");
+  for (const character of lineArtCharacters) {
+    lineArtMotionRecords.push({
+      sceneId: scene.id,
+      sceneDuration: Number(scene.duration),
+      characterId: character.id,
+      engine: "line-art",
+      adapter: "svg",
+      gait: character.gait || "walk",
+      facing: character.facing || "right",
+      speed: Number(character.speed ?? 1),
+      strideLength: Number(character.strideLength ?? 1),
+      easing: character.easing || "linear",
+      startAt: Number(character.startAt ?? 0),
+      duration: Number(character.duration ?? (Number(scene.duration) - Number(character.startAt ?? 0))),
+      fps: Number(character.fps ?? 12),
+      actions: (character.actions || []).map(action => ({ type: action.type, start: Number(action.start ?? 0), duration: Number(action.duration ?? 0.6) }))
+    });
+  }
   const overlayScene = { ...scene, characters: (scene.characters || []).filter(c => c.engine !== "line-art") };
   const characters = prepareCharacters(overlayScene, repo, assetDir);
   const objects = prepareSceneObjects(scene, characters, repo, assetDir);
@@ -182,4 +201,11 @@ if (audioMode === "story-audio") {
   
 }
 writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords, audio: { mode: audioMode, dialogues: dialogueClips } }, null, 2));
+writeFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
+  engine: "hyper-ts-line-art",
+  adapter: "svg",
+  sceneCount: manifest.scenes.length,
+  characterCount: lineArtMotionRecords.length,
+  characters: lineArtMotionRecords
+}, null, 2));
 console.log("Built " + manifest.scenes.length + " scenes (" + totalDuration + "s) in " + out);
