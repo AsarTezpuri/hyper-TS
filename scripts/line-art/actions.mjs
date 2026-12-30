@@ -22,10 +22,14 @@ export function normalizeLineArtActions(character, sceneDuration) {
     const start = Number(item.start ?? 0);
     const duration = Number(item.duration ?? 0.6);
     const requestedRepeat = Number(item.repeat ?? 1);
-    if (!finite(start) || !finite(duration) || !finite(requestedRepeat) || start < 0 || duration <= 0 || requestedRepeat < 1 || start + duration > sceneDuration + 0.001) {
-      throw new Error("Invalid timing for line-art action " + index + ".");
+    const blendIn = Number(item.blendIn ?? Math.min(0.18, duration * 0.25));
+    const blendOut = Number(item.blendOut ?? Math.min(0.22, duration * 0.25));
+    if (!finite(start) || !finite(duration) || !finite(requestedRepeat) || !finite(blendIn) || !finite(blendOut) ||
+        start < 0 || duration <= 0 || requestedRepeat < 1 || blendIn < 0 || blendOut < 0 ||
+        blendIn + blendOut > duration || start + duration > sceneDuration + 0.001) {
+      throw new Error("Invalid timing or blend values for line-art action " + index + ".");
     }
-    return { type: item.type, start, duration, repeat: Math.max(1, Math.min(8, Math.floor(requestedRepeat))) };
+    return { type: item.type, start, duration, blendIn, blendOut, repeat: Math.max(1, Math.min(8, Math.floor(requestedRepeat))) };
   }).sort((a, b) => a.start - b.start);
 }
 
@@ -38,11 +42,19 @@ export function lineArtActionTimeline(character, sceneDuration) {
     const pose = PRESETS[action.type];
     const at = action.start.toFixed(4);
     const end = (action.start + action.duration).toFixed(4);
-    const half = action.duration / 2;
     const add = (selector, rotation, origin) => {
       if (!rotation) return;
-      statements.push('tl.to("#' + id + '-lineart-' + selector + '",{rotation:' + rotation + ',transformOrigin:"' + origin + '",duration:' + half.toFixed(3) + ',ease:"power2.inOut"},' + at + ');');
-      statements.push('tl.to("#' + id + '-lineart-' + selector + '",{rotation:0,duration:' + half.toFixed(3) + ',ease:"power2.inOut"},' + (action.start + half).toFixed(4) + ');');
+      const target = '"#' + id + '-lineart-' + selector + '"';
+      if (action.blendIn > 0) {
+        statements.push('tl.to(' + target + ',{rotation:' + rotation + ',transformOrigin:"' + origin + '",duration:' + action.blendIn.toFixed(3) + ',ease:"power2.out"},' + at + ');');
+      } else {
+        statements.push('tl.set(' + target + ',{rotation:' + rotation + ',transformOrigin:"' + origin + '"},' + at + ');');
+      }
+      if (action.blendOut > 0) {
+        statements.push('tl.to(' + target + ',{rotation:0,duration:' + action.blendOut.toFixed(3) + ',ease:"power2.inOut"},' + (action.start + action.duration - action.blendOut).toFixed(4) + ');');
+      } else {
+        statements.push('tl.set(' + target + ',{rotation:0},' + end + ');');
+      }
     };
     add("head", pose.head, "50% 75%");
     add("body", pose.body, "50% 50%");
