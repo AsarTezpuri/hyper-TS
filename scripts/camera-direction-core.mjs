@@ -43,3 +43,10 @@ export function cameraFor(scene) {
   return { move, speed, duration, moveDuration, fromScale, toScale, fromX, toX, fromY, toY, ease };
 }
 
+export function applyCameraTimeline(html, sceneId, camera) {
+  if (!/^[a-z0-9-]+$/.test(sceneId || "")) throw new Error("Invalid scene id for camera timeline.");
+  const line = 'tl.fromTo("#' + sceneId + '-world",{scale:' + camera.fromScale + ',x:"' + camera.fromX + '%",y:"' + camera.fromY + '%"},{scale:' + camera.toScale + ',x:"' + camera.toX + '%",y:"' + camera.toY + '%",duration:' + camera.moveDuration + ',ease:"' + camera.ease + '"},0);';
+  const pattern = new RegExp('tl\\.fromTo\\("#' + sceneId + '-world".*?\\);');
+  if (!pattern.test(html)) throw new Error("Could not locate generated shared scene camera timeline for " + sceneId);
+  return html.replace(pattern, line);
+}
