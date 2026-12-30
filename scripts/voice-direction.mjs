@@ -36,3 +36,10 @@ export function attachSceneContext(dialogues, scenes) {
     return { id: line.id, speaker: line.speaker, exactText: line.text, start: at, scene };
   });
 }
+
+export function resolveSpeakerVoice(line, speakers) {
+  const speakerConfig = speakers?.[line.speaker];
+  const voice = line.voice || (typeof speakerConfig === "string" ? speakerConfig : speakerConfig?.voice);
+  if (typeof voice !== "string" || !voice.trim()) throw new Error("No valid Gemini voice name configured for speaker " + line.speaker + ".");
+  return voice.trim();
+}
