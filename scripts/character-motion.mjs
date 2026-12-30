@@ -244,7 +244,7 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
   const activeMarker = new Map(objects.map(object => [object.id, object.id]));
   const activeArm = new Map(objects.map(object => [object.id, object.arm]));
   const held = new Set();
-  const ordered = interactions.filter(cue => ["pickup","release","handoff","throw"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
+  const ordered = interactions.filter(cue => ["pickup","release","place","handoff","throw"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
   for (const cue of ordered) {
     const object = byObject.get(cue.object);
     if (!object) throw new Error("Object interaction references unknown object: " + cue.object);
@@ -260,10 +260,20 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
       if (held.has(object.id)) throw new Error("Object " + object.id + " cannot be picked up while already held.");
       held.add(object.id);
       parts.push('tl.fromTo("#' + markerId + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
-    } else if (cue.type === "release") {
+    } else if (cue.type === "release" || cue.type === "place") {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be released before pickup.");
+      const landX = Number(cue.landX ?? actor.fromX + (actor.toX - actor.fromX) * Math.max(0, Math.min(1, (start + duration - actor.startAt) / Math.max(.001, actor.duration))));
+      const landY = Number(cue.landY ?? actor.y ?? 55);
+      if (![landX,landY].every(Number.isFinite) || [landX,landY].some(v => v < 0 || v > 100)) throw new Error("Object landing coordinates must be percentages from 0 to 100.");
+      const dropX = Number(cue.fromX ?? actor.fromX + (actor.toX - actor.fromX) * Math.max(0, Math.min(1, (start - actor.startAt) / Math.max(.001, actor.duration))));
+      const dropY = Number(cue.fromY ?? actor.y ?? 55);
+      const midY = Math.max(0, Math.min(100, Math.min(dropY,landY) - Number(cue.arc ?? 5)));
+      parts.push('tl.set("#' + object.id + '-flight",{left:"' + dropX.toFixed(2) + '%",top:"' + dropY.toFixed(2) + '%",opacity:1,scale:1,rotation:0},' + start + ');');
+      parts.push('tl.to("#' + markerId + '",{opacity:0,duration:.12,ease:"sine.out"},' + start + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + ((dropX+landX)/2).toFixed(2) + '%",top:"' + midY.toFixed(2) + '%",duration:' + (duration*.55).toFixed(2) + ',ease:"sine.out"},' + start + ');');
+      parts.push('tl.to("#' + object.id + '-flight",{left:"' + landX.toFixed(2) + '%",top:"' + landY.toFixed(2) + '%",duration:' + (duration*.25).toFixed(2) + ',ease:"power2.in"},' + (start+duration*.55).toFixed(2) + ');');
+      if (cue.bounce !== false) parts.push('tl.to("#' + object.id + '-flight",{top:"' + Math.max(0,landY-Number(cue.bounceHeight ?? 2)).toFixed(2) + '%",scale:.94,duration:' + (duration*.1).toFixed(2) + ',ease:"sine.out"},' + (start+duration*.8).toFixed(2) + ');tl.to("#' + object.id + '-flight",{top:"' + landY.toFixed(2) + '%",scale:1,duration:' + (duration*.1).toFixed(2) + ',ease:"bounce.out"},' + (start+duration*.9).toFixed(2) + ');');
       held.delete(object.id);
-      parts.push('tl.to("#' + markerId + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
     } else {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be handed off before pickup.");
       const target = byCharacter.get(cue.target);
