@@ -69,7 +69,7 @@ export function characterStyles(characters) {
 export function characterMarkup(characters) {
   return characters.map(c => '<div id="' + c.id + '">' +
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
-    (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:1"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
+    (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
     '</div>').join("");
 }
 
@@ -104,6 +104,9 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
     if (c.motion === "gesture") script += 'tl.to("#' + c.id + '",{y:"-=2%",duration:.25,yoyo:true,repeat:3},' + c.startAt + ');';
     if (c.motion === "fall") script += 'tl.to("#' + c.id + '",{rotation:90,duration:.6,ease:"power2.in"},' + c.startAt + ');';
     if (c.mouth) {
+      script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},0);tl.set("#' + c.id + '-mouth-open",{opacity:0},0);';
+      script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + c.startAt + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + c.startAt + ');';
+      script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:0},' + (c.startAt + c.duration) + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + (c.startAt + c.duration) + ');';
       for (const interval of characterDialogueIntervals(c, dialogues, sceneStart, sceneDuration)) {
         const activeStart = interval.start;
         const activeEnd = interval.end;
