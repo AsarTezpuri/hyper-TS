@@ -308,6 +308,29 @@ The target motion system separates movement from appearance. A compatible motion
 - Do not claim render verification until a real MP4 has been rendered, checked with FFprobe and visually reviewed.
 - A flat still image does not create natural articulated character movement by itself.
 
+## Line-art action authoring
+
+The first Line Art adapter accepts a character-level `actions` array in the scene manifest. Actions are scene-local and timed in seconds. The current presets are `wave`, `point`, `explain`, `bow` and `turn`; the renderer applies head, torso and arm articulation on top of the gait layer.
+
+```json
+{
+  "id": "woodcutter",
+  "engine": "line-art",
+  "gait": "walk",
+  "fps": 12,
+  "startAt": 0,
+  "duration": 2,
+  "actions": [
+    { "type": "wave", "start": 2.2, "duration": 1.2, "repeat": 3 },
+    { "type": "explain", "start": 3.7, "duration": 1.0 },
+    { "type": "bow", "start": 5.0, "duration": 0.9 },
+    { "type": "turn", "start": 6.1, "duration": 0.7 }
+  ]
+}
+```
+
+A minimal eight-second proof scene is available at `examples/line-art-motion-proof.json` and can be selected in the render workflow. It is a renderer smoke-test scene, not a visual-quality approval: its output still needs to be rendered and inspected.
+
 ## Line Art Animation Engine — approved integration plan
 
 **Decision: Line Art Animation is approved as a reusable motion-engine foundation for Hyper-TS.** The upstream project is [JDhruv14/line-art-animation](https://github.com/JDhruv14/line-art-animation), an MIT-licensed TypeScript/SVG animation library. Hyper-TS will adapt and integrate its reusable motion logic rather than require Claude or depend on the upstream Claude skill at runtime.
@@ -379,7 +402,7 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
 
 #### Phase 7 — Proof of concept and quality gates
-- [ ] Create a short line-art scene with a character walking, stopping, gesturing and turning.\n- [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
+- [x] Add a short eight-second line-art motion proof manifest with walk, wave, explain, bow and turn cues.\n- [ ] Render and visually approve the proof scene; the manifest is not render evidence.\n- [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
 - [ ] Reuse the same motion specification with at least one non-line-art style adapter.
 - [ ] Verify character identity and proportions remain stable across poses.
 - [ ] Verify feet do not visibly slide, limbs do not detach, pivots do not drift and transitions do not snap.
@@ -417,7 +440,7 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Non-line-art style adapter validated.
 - [ ] Story-aware motion direction integrated.
 - [ ] Hyper-TS render pipeline integration completed.
-- [ ] Real MP4 proof-of-concept visually approved.
+- [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
 - [ ] Regression tests and production acceptance completed.
 
 **Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; basic timed head/torso/arm gestures (wave, point, explain, bow and turn) are now wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
