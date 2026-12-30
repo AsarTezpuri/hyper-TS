@@ -121,7 +121,7 @@ export function characterMarkup(characters, objects = []) {
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
     Object.entries(c.arms || {}).map(([side, arm]) => {
-      const props = sceneObjectMarkup(objects.filter(object => object.arm === side), c.id).map(object => object.marker).join("");
+      const props = sceneObjectMarkup(objects, c.id, side).map(object => object.marker).join("");
       return '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
         (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
           (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/>' + props + '</div>' : '') + '</div>' : '') + '</div>';
@@ -223,12 +223,12 @@ export function prepareSceneObjects(scene, characters, repo, assetDir) {
   });
 }
 export function sceneObjectStyles(objects = []) {
-  return objects.map(o => "#" + o.id + "{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);transform-origin:center center;opacity:0;pointer-events:none;z-index:12}#" + o.id + " img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}").join("");
+  return objects.map(o => "#" + o.id + ",[id^=\"" + o.id + "-handoff-\"]{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);transform-origin:center center;opacity:0;pointer-events:none;z-index:12}#" + o.id + " img,[id^=\"" + o.id + "-handoff-\"] img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}").join("");
 }
-export function sceneObjectMarkup(objects = [], characterId = null) {
+export function sceneObjectMarkup(objects = [], characterId = null, handSide = null) {
   return objects.map(o => {
     const owner = characterId === o.character;
-    const markerId = owner ? o.id : o.id + "-handoff-" + characterId + "-" + o.arm;
+    const markerId = owner ? o.id : o.id + "-handoff-" + characterId + "-" + handSide;
     return { character:o.character, arm:o.arm, marker:'<div id="' + markerId + '"><img src="' + o.image + '"/></div>' };
   });
 }
