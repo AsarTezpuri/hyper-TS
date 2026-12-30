@@ -3,51 +3,58 @@
 Last updated: 2026-12-30
 
 ## Objective
-Standalone image-to-motion MP4 engine with timed character dialogue. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
+Standalone image-to-motion MP4 engine with timed character dialogue, story-aware voice direction, scene-aware camera movement and progressively richer character animation. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
 
 ## Initial render polls
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
 - [x] Aspect ratio selector: 9:16 / 16:9.
 - [x] Build scales scene durations proportionally to the selected total length and applies the selected output dimensions.
 
-## User-approved engine checklist
-- [x] Story-aware image arrangement step: Gemini vision matches shuffled images from `assets/inbox/` to scene descriptions and writes the scene image assignments before rendering.
+## Story, dialogue and audio
+- [x] Story-aware image arrangement step: Gemini vision matches shuffled images from assets/inbox/ to scene descriptions and writes scene image assignments before rendering.
 - [x] Dialogue audio is placed on the absolute story timeline; generated clip durations are probed before building.
-- [x] Dialogue clips are automatically queued sequentially using measured WAV durations, preventing overlap and truncation when requested cue points are too close.
-- [x] Configurable dialogue gaps: separate same-speaker and character-change pauses; actual downstream captions/audio use the adjusted start times.
-- [x] QC checks that every generated dialogue has a caption entry and valid in-project start/end timing.
-- [x] Dialogue captions are burned at the exact generated clip start/end times, using white text on a dark translucent backing for contrast across light and dark backgrounds.
+- [x] Dialogue clips are automatically queued sequentially using measured WAV durations.
+- [x] Configurable same-speaker and speaker-change pauses.
+- [x] QC checks dialogue caption coverage and valid in-project timing.
+- [x] Dialogue captions are burned at generated clip start/end times.
 - [ ] Verify image arrangement against a real shuffled user image set and confirm all images are assigned correctly.
 - [ ] Verify every caption/voice pair visually and audibly in a complete rendered story.
-- [ ] Run the updated workflow end-to-end for all duration/aspect options and inspect the MP4 outputs.
+- [ ] Run updated workflow end-to-end for all duration/aspect options and inspect MP4 outputs.
 
-## Implemented in source
-- [x] Separate single-slot Voice-over Studio workflow with voice selection, style selection, optional expression cue, one dialogue field, and downloadable WAV artifact.
-- [x] Voice-over generator validates the generated WAV and records non-sensitive generation settings.
-- [x] Gemini 3.8 Flash TTS integration through the Gemini Developer API `generateContent` endpoint (corrected; Interactions API is not supported by this model).
+## Camera direction
+- [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
+- [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.
+- [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
+- [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
+- [ ] Validate camera direction on a full story render; inspect framing, crop safety and transition continuity.
+- [ ] Tune scene-specific camera speed/intensity against real image compositions and story beats.
+- [ ] Add camera tilt/rotation after crop-safe behavior is tested.
+
+## Voice and character animation
+- [x] Separate single-slot Voice-over Studio workflow with voice selection, style selection, optional expression cue, one dialogue field and downloadable WAV artifact.
+- [x] Gemini 3.8 Flash TTS integration through Gemini Developer API generateContent.
 - [x] API key read from GEMINI_API_KEY; never stored in source.
 - [x] Per-line character voice assignment and speech-style metadata.
-- [x] Per-character baseline voice style plus per-dialogue style override for emotion, tone, pace and delivery.
-- [x] Story-Aware Voice Director: Gemini analyzes story premise, timestamp-matched scene context (including action/visual context), character profiles and the complete dialogue arc, then assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
-- [x] Strict output validation and unit tests for exact dialogue-ID coverage, duplicate/unknown IDs, allowed expressions, delivery enums, scene-time mapping and speaker-to-Gemini-voice resolution.
-- [ ] Run the refined director and Gemini TTS together in GitHub Actions; inspect the voice-direction report and listen to generated clips before approving emotional quality.
-- [x] Auto-generated direction is used by default; explicit manual overrides are available through `styleMode: "manual"` and `expressionMode: "manual"`. Exact spoken text remains immutable.
+- [x] Story-Aware Voice Director assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
+- [x] Strict voice-direction validation and unit tests.
+- [x] Auto-generated direction is used by default; manual overrides remain available. Exact spoken text stays immutable.
 - [x] Persist an auditable voice-direction report for each run.
-- [x] Optional per-dialogue expression cues (gasp, sigh, laugh, breath and pause tags) passed as Gemini inline vocal tags, separate from spoken words.
+- [x] Optional per-dialogue expression cues passed separately from spoken words.
 - [x] Verbatim dialogue text; no narrator track.
-- [x] Dialogue WAV clips inserted into the HyperFrames audio timeline.
-- [x] Example manifest and setup instructions.
+- [ ] Run refined voice director and Gemini TTS together in Actions; inspect report and listen to generated clips.
+- [ ] Listen to emotion/style/expression results and tune prompts.
+- [ ] Approve final voice quality and character casting.
+- [ ] Run Voice-over Studio with a real dialogue and verify downloaded WAV by listening.
+- [ ] Character motion phase 1: walking, running, turning/looking, sitting/standing/falling and hand gestures.
+- [ ] Speaking phase 2: audio-aligned lip-sync, mouth shapes, facial expressions and correct active-speaker animation.
+- [ ] Interaction phase 3: dialogue-driven body language, two-character interaction and object interaction.
 
-## Pending verification
-- [ ] Run the new Voice-over Studio workflow from GitHub Actions with a real dialogue and verify the downloaded WAV by listening.
-- [x] Add GEMINI_API_KEY to GitHub Actions repository secrets (user confirmed).
+## Pending end-to-end verification
+- [x] GEMINI_API_KEY configured in GitHub Actions repository secrets (user confirmed).
 - [x] Generate real dialogue WAVs with the user's key using the dedicated two-character voice-test manifest.
-- [x] Render the dedicated two-character voice-test project with generated dialogue clips.
-- [ ] Listen to emotion/style/expression results and tune prompts based on actual generated clips.
-- [ ] Listen to the final voice quality and approve the character casting.
+- [x] Render dedicated two-character voice-test project and verify its QC artifact.
 - [ ] Verify scene image ingestion and audio/video sync on a complete story render.
-- [x] Verify final MP4 and QC artifact from Actions.
-- [ ] Character body motion, lip-sync, facial expression and gestures remain separate future work.
+- [ ] Verify camera pass in rendered MP4; code presence alone is not render verification.
 
 ## API
 - Endpoint: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent
