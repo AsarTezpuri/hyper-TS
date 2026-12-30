@@ -27,9 +27,12 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 - [x] Gemini 3.8 Flash TTS integration through the Gemini Developer API `generateContent` endpoint (corrected; Interactions API is not supported by this model).
 - [x] API key read from GEMINI_API_KEY; never stored in source.
 - [x] Per-line character voice assignment and speech-style metadata.
-- [x] Per-character baseline voice style plus per-dialogue style override for emotion, tone, pace and delivery.\n- [x] Story-Aware Voice Director: Gemini analyzes story premise, timestamp-matched scene context (including action/visual context), character profiles and the complete dialogue arc, then assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
+- [x] Per-character baseline voice style plus per-dialogue style override for emotion, tone, pace and delivery.
+- [x] Story-Aware Voice Director: Gemini analyzes story premise, timestamp-matched scene context (including action/visual context), character profiles and the complete dialogue arc, then assigns per-line emotion, intensity, delivery, pace, pitch tendency, TTS style and optional expression cue.
 - [x] Strict output validation and unit tests for exact dialogue-ID coverage, duplicate/unknown IDs, allowed expressions, delivery enums and scene-time mapping.
-- [ ] Run the refined director and Gemini TTS together in GitHub Actions; inspect the voice-direction report and listen to generated clips before approving emotional quality.\n- [x] Auto-generated direction is used by default; explicit manual overrides are available through `styleMode: "manual"` and `expressionMode: "manual"`. Exact spoken text remains immutable.\n- [x] Persist an auditable voice-direction report for each run.
+- [ ] Run the refined director and Gemini TTS together in GitHub Actions; inspect the voice-direction report and listen to generated clips before approving emotional quality.
+- [x] Auto-generated direction is used by default; explicit manual overrides are available through `styleMode: "manual"` and `expressionMode: "manual"`. Exact spoken text remains immutable.
+- [x] Persist an auditable voice-direction report for each run.
 - [x] Optional per-dialogue expression cues (gasp, sigh, laugh, breath and pause tags) passed as Gemini inline vocal tags, separate from spoken words.
 - [x] Verbatim dialogue text; no narrator track.
 - [x] Dialogue WAV clips inserted into the HyperFrames audio timeline.
