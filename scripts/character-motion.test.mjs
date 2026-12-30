@@ -264,3 +264,17 @@ test("interaction cues reject unknown characters, unsupported actions and invali
   assert.throws(() => interactionTimeline([hare, tortoise], [{ type: "teleport", actor: "hare", target: "tortoise", start: 1 }], 5), /Unsupported interaction type/);
   assert.throws(() => interactionTimeline([hare, tortoise], [{ type: "approach", actor: "hare", target: "tortoise", start: 4.8, duration: 1 }], 5), /Invalid interaction timing/);
 });
+
+test("scene object pickup and release cues require the owning character hand", () => {
+  const objects = [{ id:"hare-carrot", character:"hare", image:"carrot.png", x:76, y:62, width:18, height:18 }];
+  const characters = [{ id:"hare", startAt:0, duration:5, arms:{right:{hand:{}}} }];
+  assert.match(sceneObjectStyles(objects), /opacity:0/);
+  assert.match(sceneObjectMarkup(objects)[0].marker, /hare-carrot/);
+  const timeline = objectInteractionTimeline(objects, [
+    {type:"pickup",actor:"hare",object:"hare-carrot",start:1,duration:.8},
+    {type:"release",actor:"hare",object:"hare-carrot",start:3,duration:.8}
+  ], characters, 5);
+  assert.match(timeline,/back.out/);
+  assert.match(timeline,/power2.in/);
+  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);
+});
