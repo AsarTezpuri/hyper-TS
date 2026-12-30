@@ -110,7 +110,7 @@ export function characterTimeline(characters, dialogues = [], sceneStart = 0, sc
         script += 'tl.set("#' + c.id + '-mouth-closed",{opacity:1},' + activeStart + ');tl.set("#' + c.id + '-mouth-open",{opacity:0},' + activeStart + ');';
         const activity = Array.isArray(interval.dialogue.mouthActivity) ? interval.dialogue.mouthActivity : [];
         for (const event of activity) {
-          const at = activeStart + Number(event.time || 0);
+          const at = Number(interval.dialogue.start) - sceneStart + Number(event.time || 0);
           if (!Number.isFinite(at) || at < activeStart || at >= activeEnd) continue;
           const closedOpacity = event.open ? 0 : 1;
           const openOpacity = event.open ? 1 : 0;
