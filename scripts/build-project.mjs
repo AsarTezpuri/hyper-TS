@@ -6,7 +6,20 @@ import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await readFile(path.resolve(repo, process.env.STORY_FILE || "story.json"), "utf8"));
-const { width, height, fps } = manifest.project;
+const requestedLength = Number(process.env.VIDEO_LENGTH || 0);
+const requestedAspect = process.env.VIDEO_ASPECT || "16:9";
+if (requestedLength && ![30, 60, 90].includes(requestedLength)) throw new Error("VIDEO_LENGTH must be 30, 60 or 90 seconds.");
+if (!["9:16", "16:9"].includes(requestedAspect)) throw new Error("VIDEO_ASPECT must be 9:16 or 16:9.");
+const sourceDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
+if (requestedLength) {
+  const factor = requestedLength / sourceDuration;
+  manifest.scenes = manifest.scenes.map(scene => ({ ...scene, duration: Number(scene.duration) * factor }));
+}
+const fps = manifest.project.fps;
+const width = requestedAspect === "9:16" ? 1080 : 1920;
+const height = requestedAspect === "9:16" ? 1920 : 1080;
+manifest.project.width = width;
+manifest.project.height = height;
 if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
   throw new Error("story.json must contain at least one scene.");
 }
