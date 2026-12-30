@@ -71,13 +71,27 @@ export function normalizeMotionCharacter(character, sceneDuration) {
   }
   const startAt = Number(character.startAt ?? 0);
   const duration = Number(character.duration ?? (Number(sceneDuration) - startAt));
+  const facing = character.facing ?? "right";
+  const speed = Number(character.speed ?? 1);
+  const strideLength = Number(character.strideLength ?? 1);
+  const easing = character.easing ?? "linear";
+  const allowedEasing = ["linear", "ease-in", "ease-out", "ease-in-out", "smooth"];
   if (!finite(startAt) || !finite(duration) || startAt < 0 || duration <= 0 ||
       startAt + duration > Number(sceneDuration) + 0.001) {
     throw new Error("Invalid motion character lifetime.");
   }
+  if (!["left", "right"].includes(facing) || !finite(speed) || speed < 0.1 || speed > 4 ||
+      !finite(strideLength) || strideLength < 0.1 || strideLength > 2.5 ||
+      !allowedEasing.includes(easing)) {
+    throw new Error("Invalid motion character direction, speed, stride length or easing.");
+  }
   return {
     id: character.id,
     gait,
+    facing,
+    speed,
+    strideLength,
+    easing,
     startAt,
     duration,
     actions: normalizeTimedMotionActions(character.actions, sceneDuration)
