@@ -82,7 +82,7 @@ export async function applyCharacterExpressions({ repo = process.cwd(), storyFil
       const expressionScript = expressionTimeline(character, expressions, dialogue, sceneStart, Number(scene.duration));
       const characterStart = html.indexOf('<div id="' + character.id + '">');
       if (characterStart < 0) throw new Error("Could not locate character layer " + character.id + " in " + scene.id + ".");
-      const tags = /<div\\b[^>]*>|<\\/div>/g;
+      const tags = /<div\b[^>]*>|<\/div>/g;
       tags.lastIndex = characterStart;
       let depth = 0, characterEnd = -1, match;
       while ((match = tags.exec(html))) {
