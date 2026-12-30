@@ -76,3 +76,15 @@ test("dialogue beginning before a scene is clipped to its first frame", () => {
   ], 2, 3);
   assert.deepEqual(intervals.map(({ start, end }) => ({ start, end })), [{ start: 0, end: 1 }]);
 });
+
+test("mouth pose inherits audio state when a character appears mid-word", () => {
+  const c = { ...speakingCharacter, startAt: 0, duration: 3 };
+  const timeline = characterTimeline([c], [
+    { speaker: "Hare", start: 1, duration: 2, mouthActivity: [
+      { time: 0.2, open: true }, { time: 1.1, open: false }
+    ] }
+  ], 2, 3);
+  assert.match(timeline, /opacity:1},0/);
+  assert.match(timeline, /opacity:0},0/);
+  assert.match(timeline, /opacity:1},0.2/);
+});
