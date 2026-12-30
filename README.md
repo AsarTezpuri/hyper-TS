@@ -82,6 +82,25 @@ Generated per-line `autoDirection.emotion` and `intensity` metadata is carried i
 
 During another character's measured dialogue interval, a visible non-speaking character now performs a restrained attention beat and turns its body slightly toward the active speaker. The turn direction is inferred from the characters' relative on-screen positions; urgent emotional lines receive a slightly stronger alert reaction. Reactions are clipped to both characters' scene/visibility windows and do not trigger for the listener's own lines or for characters without a speaker identity. This is currently a whole-character orientation cue, not independent head or eye tracking.
 
+## Independent head-gaze movement
+
+A character may optionally provide a separately rendered transparent head overlay using `head.image`, with percentage-based placement (`x`, `y`, `width`, `height`) and a rotation pivot (`originX`, `originY`). During another character's dialogue, the listener head turns toward the active speaker based on their relative screen positions; urgent emotion cues increase the turn slightly. The gaze interval is clipped to both characters' visibility windows and returns the head to neutral when the line ends. To avoid a doubled head, the character's base/body artwork must be prepared without the head in the overlay region. This pass rotates the supplied head artwork as a single layer; it does not synthesize eye direction, blinking, or facial muscle movement. No head assets are bundled by default.
+
+Example character fragment:
+
+```json
+{
+  "id": "hare",
+  "speaker": "Hare",
+  "image": "assets/characters/hare-body-no-head.png",
+  "head": {
+    "image": "assets/characters/hare-head.png",
+    "x": 50, "y": 20, "width": 28, "height": 24,
+    "originX": 50, "originY": 75
+  }
+}
+```
+
 ## Emotion-matched character expressions
 
 A character may optionally provide transparent, full-character expression overlays keyed by the emotion labels returned by the Story-Aware Voice Director. Example scene character fragment:
