@@ -24,12 +24,21 @@ for (const [index, line] of lines.entries()) {
   }
   const voice = line.voice || speakers[line.speaker];
   if (!voice) throw new Error("No Gemini voice configured for speaker " + line.speaker + ".");
+  // Sustained delivery is configured per dialogue; expression is an optional
+  // point-in-time vocal cue and never changes the supplied spoken words.
+  const allowedExpressions = new Set(["<short pause>", "<long pause>", "<sigh>", "<gasp>", "<laugh>", "<chuckle>", "<giggle>", "<breath>", "<cough>", "<yawn>"]);
+  const expression = line.expression || "";
+  if (expression && !allowedExpressions.has(expression)) {
+    throw new Error("Unsupported expression tag for " + line.id + ": " + expression);
+  }
+  const transcript = expression ? expression + " " + line.text : line.text;
+  const style = line.style || speakers[line.speaker]?.style || "natural, expressive character dialogue";
   const body = {
     contents: [{
       role: "user",
       parts: [{
-        text: line.text,
-        speechMetadata: { style: line.style || "natural, expressive character dialogue; speak the supplied words exactly" }
+        text: transcript,
+        speechMetadata: { style }
       }]
     }],
     generationConfig: {
