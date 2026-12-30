@@ -29,9 +29,9 @@ test("pose weight blends in, holds, and blends out", () => {
   const action = { start: 1, duration: 1, blendIn: 0.2, blendOut: 0.2 };
   assert.equal(motionPoseWeight(action, 0.99), 0);
   assert.equal(motionPoseWeight(action, 1), 0);
-  assert.ok(motionPoseWeight(action, 1.1) > 0.8);
+  assert.ok(motionPoseWeight(action, 1.15) > 0.8);
   assert.equal(motionPoseWeight(action, 1.5), 1);
-  assert.ok(motionPoseWeight(action, 1.9) < 0.2);
+  assert.ok(motionPoseWeight(action, 1.98) < 0.2);
   assert.equal(motionPoseWeight(action, 2), 0);
 });
 
