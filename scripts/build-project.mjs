@@ -119,6 +119,7 @@ function sceneHtml(scene, imageFile, characters = []) {
   const id = scene.id;
   return '<template><style>' +
     '#root{position:absolute;inset:0;overflow:hidden;background:#101820;color:#fff;font-family:Inter,Arial,sans-serif}' +
+    '#' + id + '-world{position:absolute;inset:0;overflow:hidden;transform-origin:center center}' +
     '#' + id + '-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform-origin:center center}' +
     '#' + id + '-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.52),rgba(0,0,0,.04) 85%),linear-gradient(0deg,rgba(0,0,0,.35),transparent 60%)}' +
     '#' + id + '-copy{position:absolute;left:11%;top:29%;width:78%}' +
@@ -128,7 +129,7 @@ function sceneHtml(scene, imageFile, characters = []) {
     '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
     characterStyles(characters) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters) +
+    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters) + '</div>' +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
