@@ -42,12 +42,17 @@ test("line-art action contract validates gesture timing and emits head/body/arm 
   const normalized = normalizeLineArtActions(character, 5);
   assert.equal(normalized.length, 2);
   assert.equal(normalized[0].repeat, 3);
+  assert.equal(normalized[0].blendIn, 0.18);
+  assert.equal(normalized[0].blendOut, 0.22);
   const timeline = lineArtActionTimeline(character, 5);
+  assert.match(timeline, /rotation:-58[^}]*duration:0\\.180,ease:"power2.out"/);
+  assert.match(timeline, /rotation:0[^}]*duration:0\\.220,ease:"power2.inOut"/);
   assert.match(timeline, /woodcutter-lineart-head/);
   assert.match(timeline, /woodcutter-lineart-body/);
   assert.match(timeline, /woodcutter-lineart-arm-b/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "teleport", start: 0, duration: 1 }] }, 5), /Unsupported/);
   assert.throws(() => normalizeLineArtActions({ actions: [{ type: "wave", start: 4.5, duration: 1 }] }, 5), /Invalid timing/);
+  assert.throws(() => normalizeLineArtActions({ actions: [{ type: "bow", start: 0, duration: 1, blendIn: 0.8, blendOut: 0.4 }] }, 5), /blend values/);
 });
 
 test("line-art pose library supports stop, sit, rise, jump and fall articulation", () => {
