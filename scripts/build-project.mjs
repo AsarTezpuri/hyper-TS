@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { prepareCharacters, characterStyles, characterMarkup, characterTimeline } from "./character-motion.mjs";
+import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -96,9 +97,12 @@ async function prepareDialogues() {
     const start = Math.max(requestedStart, previousDialogueEnd + gap);
     const volume = Number(dialogue.volume ?? 1);
     if (!Number.isFinite(start) || start < 0 || volume < 0 || volume > 2) throw new Error("Invalid start/volume for " + dialogue.id);
-    const duration = Number(execFileSync("ffprobe", ["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",path.join(folder,filename)], { encoding:"utf8" }).trim());
+    const audioPath = path.join(folder, filename);
+    const duration = Number(execFileSync("ffprobe", ["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",audioPath], { encoding:"utf8" }).trim());
     if (!(duration > 0) || start + duration > totalDuration + 0.001) throw new Error("Dialogue " + dialogue.id + " exceeds project duration.");
-    clips.push({ id: dialogue.id, speaker: dialogue.speaker, text: dialogue.text, file: filename, start, duration, volume });
+    const pcm = execFileSync("ffmpeg", ["-v","error","-i",audioPath,"-f","s16le","-acodec","pcm_s16le","-ac","1","-ar","16000","pipe:1"], { maxBuffer: 64 * 1024 * 1024 });
+    const mouthActivity = analyzePcm16le(pcm, { sampleRate: 16000, frameMs: 40, minOpenMs: 80 });
+    clips.push({ id: dialogue.id, speaker: dialogue.speaker, text: dialogue.text, file: filename, start, duration, volume, mouthActivity });
     previousDialogueEnd = start + duration;
     previousSpeaker = dialogue.speaker;
   }
