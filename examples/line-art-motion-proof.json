@@ -31,29 +31,6 @@
           "height": 42,
           "startAt": 0,
           "duration": 8,
-          "actions": [
-            {
-              "type": "wave",
-              "start": 2.2,
-              "duration": 1.2,
-              "repeat": 3
-            },
-            {
-              "type": "explain",
-              "start": 3.7,
-              "duration": 1
-            },
-            {
-              "type": "bow",
-              "start": 5,
-              "duration": 0.9
-            },
-            {
-              "type": "turn",
-              "start": 6.1,
-              "duration": 0.7
-            }
-          ],
           "speed": 1,
           "strideLength": 1,
           "easing": "ease-in-out"
@@ -86,7 +63,7 @@
             "at": 3.7,
             "duration": 1,
             "subject": "demo-character",
-            "action": "move",
+            "action": "react",
             "keyPose": "Torso and arms open into an explanatory gesture",
             "spacing": "ease-out",
             "reason": "Give the explanatory pose a clear arrival and readable hold."
@@ -104,7 +81,7 @@
             "at": 6.1,
             "duration": 0.7,
             "subject": "demo-character",
-            "action": "move",
+            "action": "react",
             "keyPose": "Character turns to a new facing direction",
             "spacing": "snappy",
             "reason": "Finish with a decisive directional change."
@@ -113,4 +90,4 @@
       }
     }
   ]
-}
+}\n
