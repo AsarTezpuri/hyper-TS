@@ -1,3 +1,5 @@
+import { normalizeTimedMotionActions } from "../motion/contract.mjs";
+
 const PRESETS = {
   idle: { body: 0.8, head: -1.5, leftArm: 1, rightArm: -1, leftLeg: 0, rightLeg: 0 },
   wave: { body: 0, head: -5, leftArm: 0, rightArm: -58, leftLeg: 0, rightLeg: 0 },
@@ -13,24 +15,8 @@ const PRESETS = {
 };
 
 const safeId = (id) => /^[a-z0-9-]+$/.test(id || "");
-const finite = (value) => Number.isFinite(Number(value));
-
 export function normalizeLineArtActions(character, sceneDuration) {
-  const actions = Array.isArray(character.actions) ? character.actions : [];
-  return actions.map((item, index) => {
-    if (!item || !PRESETS[item.type]) throw new Error("Unsupported line-art action at index " + index + ".");
-    const start = Number(item.start ?? 0);
-    const duration = Number(item.duration ?? 0.6);
-    const requestedRepeat = Number(item.repeat ?? 1);
-    const blendIn = Number(item.blendIn ?? Math.min(0.18, duration * 0.25));
-    const blendOut = Number(item.blendOut ?? Math.min(0.22, duration * 0.25));
-    if (!finite(start) || !finite(duration) || !finite(requestedRepeat) || !finite(blendIn) || !finite(blendOut) ||
-        start < 0 || duration <= 0 || requestedRepeat < 1 || blendIn < 0 || blendOut < 0 ||
-        blendIn + blendOut > duration || start + duration > sceneDuration + 0.001) {
-      throw new Error("Invalid timing or blend values for line-art action " + index + ".");
-    }
-    return { type: item.type, start, duration, blendIn, blendOut, repeat: Math.max(1, Math.min(8, Math.floor(requestedRepeat))) };
-  }).sort((a, b) => a.start - b.start);
+  return normalizeTimedMotionActions(character.actions, sceneDuration, Object.keys(PRESETS));
 }
 
 export function lineArtActionTimeline(character, sceneDuration) {
