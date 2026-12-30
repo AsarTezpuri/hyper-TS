@@ -18,7 +18,8 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Generate a standalone 30-second procedural ambient music bed without paid services or API credits.
 - [x] Add optional narration track support without requiring a TTS API or cloud model.
 - [ ] Verify the generated soundtrack by listening and confirm its audio metadata.
-- [ ] Test a real HayaiTTS-exported narration file through render and QC.
+- [ ] Verify a practical audio-file export/handoff from HayaiTTS on Android (the upstream README documents sample history/replay but not an explicit export action).
+- [ ] Test a real HayaiTTS narration file through render and QC.
 - [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
 - [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
 - [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.

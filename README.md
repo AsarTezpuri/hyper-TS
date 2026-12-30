@@ -64,7 +64,7 @@ A successful CI run with a non-empty MP4 and passing QC is still required before
 
 ## HayaiTTS narration input
 
-Voice generation happens separately on the user's Android device with HayaiTTS. Hyper-TS does not run HayaiTTS, download its models, or call a cloud TTS API. Export/share the generated voice audio from HayaiTTS, place it inside this repository (for example `assets/audio/narration.wav`), then set the optional audio fields in `story.json`:
+Voice generation happens separately on the user's Android device with HayaiTTS. Hyper-TS does not run HayaiTTS, download its models, or call a cloud TTS API. When a generated speech file is available, place it inside this repository (for example `assets/audio/narration.wav`), then set the optional audio fields in `story.json`. Note: HayaiTTS's current README documents its Playground sample history with replay/delete, but does not document a direct audio-file export action; the exact phone-side export/handoff still needs practical verification:
 
 ```json
 {
