@@ -36,19 +36,20 @@ const speakingCharacter = {
   mouth: { closed: "assets/characters/hare-mouth-closed.png", open: "assets/characters/hare-mouth-open.png", x: 48, y: 32, width: 16, height: 9, fps: 6 }
 };
 
-test("mouth poses are layered and only animate during the matching speaker audio", () => {
+test("mouth poses follow audio-energy events for the matching speaker", () => {
   const css = characterStyles([speakingCharacter]);
   const html = characterMarkup([speakingCharacter]);
   const timeline = characterTimeline([speakingCharacter], [
-    { speaker: "Tortoise", start: 2, duration: 1 },
-    { speaker: "Hare", start: 3, duration: 1.2 }
+    { speaker: "Tortoise", start: 2, duration: 1, mouthActivity: [{ time: 0, open: true }] },
+    { speaker: "Hare", start: 3, duration: 1.2, mouthActivity: [{ time: 0, open: true }, { time: 0.32, open: false }] }
   ], 2, 4);
   assert.match(css, /#hare-mouth/);
   assert.match(html, /hare-mouth-open/);
   assert.match(html, /hare-mouth-closed/);
   assert.match(timeline, /hare-mouth-open/);
-  assert.match(timeline, /3/);
-  assert.match(timeline, /4\.2/);
+  assert.match(timeline, /opacity:1/);
+  assert.match(timeline, /2.32/);
+  assert.doesNotMatch(timeline, /3\\.32/);
 });
 
 test("characters without mouth assets retain their existing timeline", () => {
@@ -63,7 +64,7 @@ test("dialogue intervals clip cleanly to scene and character boundaries", () => 
     { speaker: "Hare", start: 4.1, duration: 1 },
     { speaker: "Tortoise", start: 2, duration: 1 }
   ], 2, 2);
-  assert.deepEqual(intervals, [{ start: 0.5, end: 1 }]);
+  assert.deepEqual(intervals.map(({ start, end }) => ({ start, end })), [{ start: 0.5, end: 1 }]);
 });
 
 test("dialogue beginning before a scene is clipped to its first frame", () => {
@@ -71,5 +72,5 @@ test("dialogue beginning before a scene is clipped to its first frame", () => {
   const intervals = characterDialogueIntervals(c, [
     { speaker: "Hare", start: 1, duration: 2 }
   ], 2, 3);
-  assert.deepEqual(intervals, [{ start: 0, end: 1 }]);
+  assert.deepEqual(intervals.map(({ start, end }) => ({ start, end })), [{ start: 0, end: 1 }]);
 });
