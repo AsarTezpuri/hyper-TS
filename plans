@@ -67,6 +67,9 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add an optional emotion-matched expression overlay pass keyed to the Story-Aware Voice Director's per-line emotion labels; schedule overlays against measured dialogue WAV start/end times and the matching speaker only.
 - [x] Add transparent PNG/WebP expression asset validation, character-aligned overlay markup, neutral reset and character-visibility clipping.
 - [x] Add focused expression timeline tests and include them in the render workflow test gate. (Execution still pending.)
+- [x] Fix the character-motion module's malformed newline that prevented JavaScript parsing.
+- [x] Insert expression overlays beneath the mouth overlay so facial art cannot cover the active lip-sync layer.
+- [ ] Execute the complete render workflow test gate after these fixes; no successful CI run has been observed yet.
 - [ ] Speaking phase 2: phoneme/viseme-level lip-sync and visual verification of emotion-matched facial expression overlays.
 - [ ] Current mouth motion follows coarse audio-energy activity; it is not phoneme/viseme recognition and does not select distinct speech mouth shapes.
 - [x] Add dialogue-emotion-driven body-language beats for the active speaker, scaled by voice-direction intensity and reset at dialogue end.
