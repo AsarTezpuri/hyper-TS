@@ -100,9 +100,10 @@ for (const scene of manifest.scenes) {
   sceneRecords.push({ id: scene.id, duration: Number(scene.duration), image: scene.image || null, renderedAsset: imageFile });
   cursor += Number(scene.duration);
 }
-const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + esc(manifest.project.title) + '</title></head><body>' +
+const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + ',height=' + height + '"><title>' + esc(manifest.project.title) + '</title>' +
+  '<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>' +
   '<div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
-  hosts.join("\n") +
+  hosts.join("\\n") +
   '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="2" data-volume="0.12"></audio>' +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
 writeFileSync(path.join(out, "index.html"), rootHtml);
