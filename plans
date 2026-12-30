@@ -3,104 +3,36 @@
 Last updated: 2026-12-30
 
 ## Objective
+Standalone image-to-motion MP4 engine with timed character dialogue. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
 
-Build a standalone image-to-motion MP4 engine using manually supplied scene images and open-source rendering tools. The target is a story-driven 2.5D engine with a future character-animation layer. This repository remains isolated from TaleSmith and pawn-storage.
+## Implemented in source
+- [x] Gemini 3.8 Flash TTS REST integration through the AI Studio Gemini API endpoint.
+- [x] API key read from GEMINI_API_KEY; never stored in source.
+- [x] Per-line character voice assignment and speech-style metadata.
+- [x] Verbatim dialogue text; no narrator track.
+- [x] Dialogue WAV clips inserted into the HyperFrames audio timeline.
+- [x] Example manifest and setup instructions.
 
-## Product scope
+## Pending verification
+- [ ] Add GEMINI_API_KEY to GitHub Actions repository secrets.
+- [ ] Generate real dialogue WAVs with the user's key.
+- [ ] Render a project with multiple character dialogue clips.
+- [ ] Listen to the final voice quality and approve the character casting.
+- [ ] Verify scene image ingestion and audio/video sync.
+- [ ] Verify final MP4 and QC artifact from Actions.
+- [ ] Character body motion, lip-sync, facial expression and gestures remain separate future work.
 
-### A. Core image-to-motion pipeline
-- [x] Builder accepts optional scene images (PNG, JPG, JPEG, WebP, SVG) by repository-relative path.
-- [x] Per-scene zoom and X/Y pan controls are supported in the composition builder.
-- [ ] Actual image-file ingestion and render verified end-to-end with a dedicated image fixture.
-- [ ] Layered composition and parallax when separate layers are supplied.
-- [ ] Scene transitions and optional environmental effects.
-- [x] Optional user-supplied narration audio input, timing and volume controls implemented; end-to-end test with an actual HayaiTTS export pending.
-- [x] Generate a standalone 30-second procedural ambient music bed without paid services or API credits.
-- [x] Add optional narration track support without requiring a TTS API or cloud model.
-- [ ] Verify the generated soundtrack by listening and confirm its audio metadata.
-- [ ] Verify a practical audio-file export/handoff from HayaiTTS on Android (the upstream README documents sample history/replay but not an explicit export action).
-- [ ] Test a real HayaiTTS narration file through render and QC.
-- [ ] Test a synthetic narration fixture through render/QC to verify the separate narration clip is actually mixed (not just copied).
-- [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
-- [x] Workflow run #17 passed build, HyperFrames render, QC and artifact upload after adding the optional narration input path (ambient-only fallback still intact).
-- [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
-- [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.
-- [x] Visual QC passed after the scene-host newline rendering correction.
-
-### B. Character animation capability
-- [ ] Evaluate open-source/local character animation approaches compatible with the no-paid-API requirement.
-- [ ] Define an asset contract for character layers, pose frames or rigged assets.
-- [ ] Implement reusable walking-cycle playback.
-- [ ] Implement speaking/lip-sync using supplied viseme/mouth frames or compatible local tooling.
-- [ ] Implement facial-expression and gesture/pose changes.
-- [x] Document that a single flat still image cannot provide natural full-body motion by itself.
-
-### C. Reliability and delivery
-- [x] CI source download/build succeeds (SHA-256 repository-compatible archive method).
-- [x] HyperFrames lint and browser check pass.
-- [x] Actual MP4 render succeeds for the generated three-scene test project.
-- [x] FFprobe QC passes for the generated test MP4.
-- [x] Artifact upload, download and extraction verified.
-- [x] Fresh render confirms the newline visual defect is fixed.
-- [ ] Actual image-file ingestion test completed.
-- [ ] HayaiTTS narration file ingestion/render test completed.
-- [ ] Standalone soundtrack artifact rendered, downloaded and listened to.
-- [ ] Failure handling and rerun behavior verified.
-- [ ] README and examples match the tested implementation.
-
-## Checkpoints
-
-- [x] Repository created and isolated from TaleSmith and pawn-storage.
-- [x] HyperFrames upstream and CLI requirements inspected.
-- [x] Pinned HyperFrames CLI scaffold command and project builder implemented.
-- [x] Story manifest and three-scene adapter implemented.
-- [x] Procedural SVG generation and layered-tone ambient audio generation implemented.
-- [x] Three-scene camera and text animation composition implemented.
-- [x] Render/QC scripts and GitHub Actions workflow committed.
-- [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
-- [x] Manual image ingestion and configurable pan/zoom added to builder; dedicated image-file render test pending.
-- [x] HayaiTTS external narration input contract added; actual audio-file test pending.
-- [x] Run #17 passed with narration disabled, confirming no regression to the existing ambient-only render.
-- [x] Downloaded Run #17 artifact and inspected QC report: ok=true, 30s, 1920×1080, H.264/AAC, narration-asset check true for the no-narration case.
-- [x] Added a copy-ready narration manifest example and privacy guidance.
-- [x] Workflow run #11 passed render, QC and artifact upload.
-- [x] Run #11 artifact inspected; 30-second MP4, H.264/AAC, 1920×1080 at 30 fps.
-- [x] Manual frame inspection identified literal backslash-n text between scene hosts.
-- [x] Builder fixed to join scene hosts with real newline characters.
-- [x] Workflow run #13 passed build, HyperFrames render, output QC and artifact upload.
-- [x] Run #13 artifact downloaded and extracted; MP4 and QC report inspected.
-- [x] Three representative fully composed scene frames visually inspected; no stray newline text or layout defect observed.
-- [ ] Layered parallax/effects implemented and tested.
-- [ ] Open-source/local character animation approach selected and prototyped.
-- [ ] Walking, speaking/lip-sync, expressions and gestures implemented and tested.
-
-## Current execution
-
-- Workflow run #17 completed successfully on commit b68729e837babf7e600ef63b7be9e481faf0bd3e5360f37f70af194eaf1fa459.
-- Run #17: https://github.com/AsarTezpuri/hyper-TS/actions/runs/52714221184
-- Artifact: hyper-ts-render-17 (artifact ID 18224784062), containing hyper-ts-demo.mp4, hyper-ts-ambient-bed.mp3 and qc-report.json.
-- QC report: ok=true; duration 30 seconds; 1920×1080; H.264 video; AAC audio; all automated checks passed.
-- MP4 size: 7,549,884 bytes (about 7.55 MB). The run used the ambient-only fallback; it did not contain a HayaiTTS narration file.
-- User-supplied image-file rendering is still unverified. The current smoke test uses procedural fallback SVGs; a dedicated image fixture will be the next practical test.
-- Walking, speaking/lip-sync, expressions and gestures remain roadmap items, not implemented features.
-
-## Progress accounting
-
-- Provisional verified progress: 52%.
-- The three-scene render pipeline, automated QC, artifact delivery and clean visual output are demonstrated. HayaiTTS audio import code passed CI without breaking the ambient-only render; actual narration mixing and Android file handoff remain unverified.
-- Do not count roadmap documentation as implemented functionality.
-- Increase progress only when additional features pass real build/render/QC checks.
+## API
+- Endpoint: POST https://generativelanguage.googleapis.com/v1beta/interactions
+- Model: gemini-3.8-flash-tts
+- API version: v1beta
+- Output: WAV, 24 kHz, mono, 16-bit PCM
+- Secret: GEMINI_API_KEY
+- Example voices: Hare=Puck; Tortoise=Charon (configurable).
 
 ## Rules
-
-- Pin HyperFrames CLI version; do not silently float to latest.
-- Do not copy the HyperFrames monorepo into this project; consume the published CLI.
-- No paid AI media API, credits, or secrets for the core pipeline.
-- Prefer open-source/local tools for character animation; document hardware/runtime needs honestly.
-- Procedural test visuals/audio are placeholders, not production artwork or narration. The ambient bed is original instrumental audio; narration must be exported from HayaiTTS and supplied as an input file.
-- Do not claim a successful render or feature until it has been run and inspected.
-- Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or upstream HyperFrames fork.
-
-## Completion definition
-
-The core engine is complete when a user can provide scene images and a manifest, render an animated MP4 through the workflow, and receive a passing QC report plus downloadable artifact. Character-animation milestones must be separately demonstrated with actual walking, speaking/lip-sync, expression and gesture tests; documentation alone does not count.
+- Never commit API keys.
+- Never add narration.
+- Preserve user dialogue text verbatim.
+- Do not claim audio/render verification until real API generation, render and QC pass.
+- A flat still image does not create natural walking or lip-sync by itself.

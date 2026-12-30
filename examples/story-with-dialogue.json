@@ -1,0 +1,52 @@
+{
+  "project": {
+    "title": "Character Dialogue Example",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "duration": 8,
+      "title": "The challenge",
+      "image": "assets/input/scene-01.png",
+      "motion": {
+        "zoomFrom": 1.02,
+        "zoomTo": 1.1
+      }
+    },
+    {
+      "id": "scene-02",
+      "duration": 8,
+      "title": "The reply",
+      "image": "assets/input/scene-02.png",
+      "motion": {
+        "zoomFrom": 1.02,
+        "zoomTo": 1.1
+      }
+    }
+  ],
+  "audio": {
+    "speakers": {
+      "Hare": "Puck",
+      "Tortoise": "Charon"
+    },
+    "dialogues": [
+      {
+        "id": "hare-line-01",
+        "speaker": "Hare",
+        "text": "I'm the fastest animal around! Nobody can beat me!",
+        "start": 1,
+        "style": "boastful, energetic, confident, quick but clearly articulated"
+      },
+      {
+        "id": "tortoise-line-01",
+        "speaker": "Tortoise",
+        "text": "Perhaps we should have a race.",
+        "start": 9,
+        "style": "calm, measured, quietly confident"
+      }
+    ]
+  }
+}
