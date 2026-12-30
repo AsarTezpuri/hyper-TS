@@ -116,13 +116,14 @@ export function characterStyles(characters) {
   }).join("");
 }
 
-export function characterMarkup(characters) {
+export function characterMarkup(characters, objects = []) {
   return characters.map(c => '<div id="' + c.id + '">' +
     c.frames.map((frame, i) => '<img id="' + c.id + '-frame-' + i + '" src="' + frame + '"/>').join("") +
     (c.mouth ? '<div id="' + c.id + '-mouth"><img id="' + c.id + '-mouth-closed" src="' + c.mouth.closed + '" style="opacity:0"/><img id="' + c.id + '-mouth-open" src="' + c.mouth.open + '"/></div>' : '') +
     Object.entries(c.arms || {}).map(([side, arm]) => '<div id="' + c.id + '-arm-' + side + '"><img src="' + arm.image + '"/>' +
       (arm.forearm ? '<div id="' + c.id + '-arm-' + side + '-forearm"><img src="' + arm.forearm.image + '"/>' +
         (arm.hand ? '<div id="' + c.id + '-arm-' + side + '-hand"><img src="' + arm.hand.image + '"/></div>' : '') + '</div>' : '') + '</div>').join("") +
+    sceneObjectMarkup(objects.filter(object => object.character === c.id)).map(object => object.marker).join("") +
     '</div>').join("");
 }
 
