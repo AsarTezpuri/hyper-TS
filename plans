@@ -3,7 +3,7 @@
 Last updated: 2026-12-30
 
 ## Objective
-Standalone image-to-motion MP4 engine with timed character dialogue, story-aware voice direction, scene-aware camera movement and progressively richer character animation. Google AI Studio Gemini API is the selected TTS provider. Narrator/narration is removed.
+Standalone image-to-motion MP4 engine with timed character dialogue and optional narration, story-aware voice direction, scene-aware camera movement and progressively richer character animation. Google AI Studio Gemini API is the selected TTS provider. Narration is enabled only when requested for a story.
 
 ## Initial render polls
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
@@ -45,7 +45,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Auto-generated direction is used by default; manual overrides remain available. Exact spoken text stays immutable.
 - [x] Persist an auditable voice-direction report for each run.
 - [x] Optional per-dialogue expression cues passed separately from spoken words.
-- [x] Verbatim dialogue text; no narrator track.
+- [x] Verbatim dialogue text; narrator is supported as an explicitly configured story speaker when narration is requested.
 - [ ] Run refined voice director and Gemini TTS together in Actions; inspect report and listen to generated clips.
 - [ ] Listen to emotion/style/expression results and tune prompts.
 - [ ] Approve final voice quality and character casting.
@@ -131,7 +131,19 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 
 ## Rules
 - Never commit API keys.
-- Never add narration.
+- Narration is optional per story; include it when the creator requests it.
 - Preserve user dialogue text verbatim.
 - Do not claim audio/render verification until real API generation, render and QC pass.
 - A flat still image does not create natural walking or lip-sync by itself.
+
+
+## Current practical story test — The Honest Woodcutter
+- [x] Create a dedicated English story manifest using all 16 ordered images in assets/images/img_01.png–img_16.png.
+- [x] Add three distinct speaking roles: Narrator, Woodcutter and Fairy.
+- [x] Assign separate Gemini TTS voices and stable baseline delivery profiles to all three roles.
+- [x] Write complete narration and character dialogue covering the axe falling, the fairy's arrival, the golden and second axe tests, the honest refusals, the reward and the return home.
+- [x] Add scene descriptions and scene-specific camera direction for the full sequence.
+- [x] Add a workflow story selector so this story can be rendered without replacing the existing hare-and-tortoise example.
+- [ ] Generate all story WAV clips with Gemini TTS and listen for voice identity, pronunciation, emotional delivery and timing.
+- [ ] Render the complete 90-second story and inspect the MP4, camera framing, scene order, captions, audio sync and final duration.
+- [ ] Natural character walking, lip-sync and independent gestures remain unverified for these 16 full-frame illustrations; separate transparent character poses/rig assets may be required.
