@@ -9,15 +9,15 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 ## Product scope
 
 ### A. Core image-to-motion pipeline
-- [ ] User-supplied scene image input (no image-generation API required).
-- [ ] Story/scene manifest with per-scene duration, asset paths and motion instructions.
-- [ ] Asset validation: file existence, supported formats, dimensions and missing-asset errors.
-- [ ] Camera pan, zoom, tilt and framing controls.
+- [x] Builder accepts optional user-supplied scene images (PNG, JPG, JPEG, WebP, SVG) by repository-relative path.
+- [x] Per-scene zoom and X/Y pan controls are supported in the composition builder.
+- [ ] Story/scene manifest example and actual user-image render verified end-to-end.
+- [x] Basic manifest validation and repository path traversal guard.
 - [ ] Layered composition and parallax when separate layers are supplied.
 - [ ] Scene transitions and optional environmental effects.
-- [ ] Optional audio track support and timing.
-- [ ] MP4 render, FFprobe inspection and machine-readable QC.
-- [ ] GitHub Actions workflow uploads MP4 and QC report.
+- [ ] Optional user-supplied audio track support and timing.
+- [ ] MP4 render, FFprobe inspection and machine-readable QC verified.
+- [ ] GitHub Actions workflow uploads MP4 and QC report successfully.
 
 ### B. Character animation capability
 - [ ] Evaluate open-source/local character animation approaches compatible with the no-paid-API requirement.
@@ -46,24 +46,30 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Three-scene camera and text animation composition implemented.
 - [x] Render/QC scripts and GitHub Actions workflow committed.
 - [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
+- [x] Manual image ingestion and configurable pan/zoom added to builder (runtime verification pending).
 - [ ] CI checkout/build succeeds and generated assets are verified.
 - [ ] HyperFrames lint/check succeeds.
 - [ ] Actual MP4 render succeeds.
 - [ ] QC passes against the actual MP4.
 - [ ] MP4 and QC report uploaded as workflow artifacts.
-- [ ] Manual scene-image input is implemented and tested.
-- [ ] 2.5D motion controls are implemented and tested.
-- [ ] Open-source/local character animation approach is selected and prototyped.
-- [ ] Walking, speaking/lip-sync, expressions and gestures are implemented and tested.
+- [ ] Layered parallax/effects implemented and tested.
+- [ ] Open-source/local character animation approach selected and prototyped.
+- [ ] Walking, speaking/lip-sync, expressions and gestures implemented and tested.
 
 ## Current execution
 
-- Workflow run #1 and #2 both failed during Checkout.
-- Latest logs show Actions attempting to fetch the event commit SHA as a remote ref and receiving `couldn't find remote ref`.
-- Node setup, dependency installation, project build, HyperFrames validation, render and QC were skipped.
+- Workflow runs #1 and #2 failed during Checkout.
+- Run #5 was triggered after explicitly setting checkout ref to main; at last inspection it was still in progress at Checkout. The GitHub API confirms the main branch points to the expected commit, but no completed result is available yet.
+- Node setup, dependency installation, project build, HyperFrames validation, render and QC have not yet been confirmed in CI.
 - No MP4, QC report or artifact has been verified.
-- README and this plan now reflect the approved broader product scope.
-- Progress is tracked against verified implementation and runtime checkpoints, not documentation alone.
+- User-image ingestion and per-scene pan/zoom are implemented in code but are not yet runtime-verified.
+
+## Progress accounting
+
+- Repository scaffold, documentation and initial scene builder are in place.
+- Manual image input and basic camera controls are coded.
+- Runtime render, QC, downloadable artifact and character-animation milestones remain pending.
+- Progress percentage must be based on verified working milestones, not just planned or committed code.
 
 ## Rules
 
