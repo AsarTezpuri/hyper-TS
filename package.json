@@ -22,6 +22,7 @@
     "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs",
     "test:character-expressions": "node --test scripts/character-expressions.test.mjs",
     "test:head-gaze": "node --test scripts/head-gaze.test.mjs",
-    "test:line-art": "node --experimental-strip-types --test scripts/line-art/renderer.test.mjs"
+    "test:line-art": "node --experimental-strip-types --test scripts/line-art/renderer.test.mjs",
+    "test:motion-contract": "node --test scripts/motion/contract.test.mjs"
   }
 }
