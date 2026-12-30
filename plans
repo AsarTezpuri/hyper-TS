@@ -13,9 +13,12 @@ Standalone image-to-motion MP4 engine with timed character dialogue. Google AI S
 ## User-approved engine checklist
 - [x] Story-aware image arrangement step: Gemini vision matches shuffled images from `assets/inbox/` to scene descriptions and writes the scene image assignments before rendering.
 - [x] Dialogue audio is placed on the absolute story timeline; generated clip durations are probed before building.
+- [x] Dialogue clips are automatically queued sequentially using measured WAV durations, preventing overlap and truncation when requested cue points are too close.
+- [x] QC checks that every generated dialogue has a caption entry and valid in-project start/end timing.
 - [x] Dialogue captions are burned at the exact generated clip start/end times, using white text on a dark translucent backing for contrast across light and dark backgrounds.
 - [ ] Verify image arrangement against a real shuffled user image set and confirm all images are assigned correctly.
 - [ ] Verify every caption/voice pair visually and audibly in a complete rendered story.
+- [ ] Run the updated workflow end-to-end for all duration/aspect options and inspect the MP4 outputs.
 
 ## Implemented in source
 - [x] Separate single-slot Voice-over Studio workflow with voice selection, style selection, optional expression cue, one dialogue field, and downloadable WAV artifact.
