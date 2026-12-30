@@ -212,7 +212,7 @@ for (const originalScene of manifest.scenes) {
 const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + ',height=' + height + '"><title>' + esc(manifest.project.title) + '</title>' +
   '<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>' +
   '<style>html,body{margin:0;padding:0;background:#101820;color:#fff}#root{color:#fff}</style><div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
-  hosts.join("\\n") +
+  hosts.join("\n") +
   dialogueClips.map(clip => '<audio id="dialogue-' + clip.id + '" class="clip" src="assets/dialogue/' + clip.file + '" data-start="' + clip.start + '" data-duration="' + clip.duration + '" data-track-index="2" data-volume="' + clip.volume + '" preload="auto"></audio>').join("") +
   (audioMode === "story-audio" ? '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="3" data-volume="0.12"></audio>' : "") +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
