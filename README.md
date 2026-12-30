@@ -241,9 +241,9 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
 | Google Gemini Developer API | Story-image matching when required | In use for image analysis |
 | GitHub Actions | Automated visual render workflows | In use |
-| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | First adapter integrated; universal rig and other style adapters pending |
+| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |
 
-The Line Art repository is selected as the motion foundation, not yet an installed runtime dependency. Its Claude-specific skill instructions are not required. Hyper-TS will adapt reusable, MIT-licensed source modules and retain the required license notices. The upstream commit and dependency audit remain pending.
+The Line Art repository is selected as the motion foundation, not as a runtime package dependency. Hyper-TS vendors only the reusable `lib/gait.ts`, `lib/motion.ts` and `lib/ink.ts` modules. These three files and the MIT license were byte-for-byte compared with upstream commit `f9be468823ce9efa763be038dca1a90077d2404e` (2026-11-28); the Claude-specific skill instructions are not used at runtime. The full upstream examples/style-guide audit remains open.
 
 ### Tools not currently selected
 
@@ -354,7 +354,7 @@ The goal is to separate **how a character moves** from **how that character look
 ### Implementation plan and checklist
 
 #### Phase 1 — Upstream extraction and compatibility
-- [ ] Pin and record the upstream repository commit used for the integration.
+- [x] Pin and record upstream source commit `f9be468823ce9efa763be038dca1a90077d2404e`; vendored gait, motion and ink modules plus MIT license match exactly.
 - [x] Review the upstream library modules, examples, package requirements and MIT license; full example/style guide audit remains pending.
 - [x] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion and easing.
 - [ ] Separate reusable engine code from Claude-specific skill instructions and prompts.
@@ -402,11 +402,11 @@ The goal is to separate **how a character moves** from **how that character look
 - [x] Convert sampled gait poses into deterministic SVG path timeline updates inside HyperFrames scene compositions, interpolating between samples with linear GSAP attribute tweens rather than frame-stepped path swaps.
 - [ ] Support mixed scenes containing generated animated characters, existing illustrations, backgrounds and props.
 - [ ] Add frame caching and reuse so unchanged assets/motions are not needlessly regenerated.
-- [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
+- [x] Emit `render-project/line-art-motion-report.json` with scene, character, adapter, gait, facing, speed, stride, timing and action metadata; include it in proof/render artifacts.
 
 #### Phase 7 — Proof of concept and quality gates
 - [x] Add a short eight-second line-art motion proof manifest with walk, wave, explain, bow and turn cues.
-- [ ] Render and visually approve the dedicated eight-second Line Art proof scene; the successful 90-second story render uses existing illustrations and is not proof of articulated Line Art motion.
+- [x] Render the dedicated eight-second Line Art proof MP4; FFprobe confirms 1920×1080 H.264, 30 FPS and 8.0 seconds, and strict QC passed. Sampled frames visibly show walk, wave/explain, bow and turn. The proof character remains a minimal SVG test figure, not a finished story character.
 - [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
 - [ ] Reuse the same motion specification with at least one non-line-art style adapter.
 - [ ] Verify character identity and proportions remain stable across poses.
@@ -470,7 +470,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - [ ] Non-line-art style adapter validated.
 - [ ] Story-aware motion direction integrated.
 - [ ] Hyper-TS render pipeline integration completed.
-- [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
+- [x] Real 8-second MP4 proof rendered, FFprobe-checked and visually sampled; mechanics are verified, while character-art polish and richer rigging remain open.
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not the dedicated Line Art articulated-character proof. The shared motion contract now includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter now applies facing direction, gait speed, stride length and shared easing choices to gesture transitions. It still draws a simple generic SVG figure with pivoted head, torso, arms and legs. The latest rig-schema, facing/speed/stride and easing test extensions passed CI on run #98. The Honest Woodcutter manifest caption/order correction is committed separately and its CI run #99 is queued. Automatic character preparation/segmentation, full articulated joint chains, non-line-art style adapters and visual approval of the dedicated Line Art proof remain pending.
+**Current status:** The first Line Art motion-adapter milestone is complete (100% for the adapter foundation): the upstream source is pinned and audited, shared action/gait/rig contracts are implemented, the SVG adapter is integrated into HyperFrames, the render build emits an auditable motion report, and a dedicated 8-second MP4 passed tests, render and strict QC. The proof visibly demonstrates walk, wave/explain, bow and turn. This is not the completion of Hyper-TS's universal animation system: automatic image segmentation/rigging, full artwork-driven joint chains, story-specific character preparation, secondary motion and non-line-art style adapters remain future integration work.\n\n**Earlier pipeline verification:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not the dedicated Line Art articulated-character proof. The shared motion contract now includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter now applies facing direction, gait speed, stride length and shared easing choices to gesture transitions. It still draws a simple generic SVG figure with pivoted head, torso, arms and legs. The latest rig-schema, facing/speed/stride and easing test extensions passed CI on run #98. The Honest Woodcutter manifest caption/order correction is committed separately and its CI run #99 is queued. Automatic character preparation/segmentation, full articulated joint chains, non-line-art style adapters and visual approval of the dedicated Line Art proof remain pending.
