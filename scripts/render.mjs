@@ -13,4 +13,6 @@ run(["doctor", "--json"]);
 run(["lint", "."]);
 run(["check", "--json"]);
 run(["render", "--quality", "looks", "-o", path.join(artifacts, "hyper-ts-demo.mp4")]);
-console.log("Render command completed.");
+console.log("HyperFrames render completed; burning dialogue-synchronized captions.");
+execFileSync("node", [path.join(repo, "scripts", "burn-captions.mjs")], { cwd: repo, stdio: "inherit" });
+console.log("Render and caption pass completed.");
