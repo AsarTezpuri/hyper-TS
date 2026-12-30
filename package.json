@@ -14,6 +14,7 @@
     "captions:burn": "node scripts/burn-captions.mjs",
     "images:arrange": "node scripts/arrange-images.mjs",
     "voice:direct": "node scripts/analyze-voice-direction.mjs",
-    "test:voice-direction": "node --test scripts/voice-direction.test.mjs"
+    "test:voice-direction": "node --test scripts/voice-direction.test.mjs",
+    "test:character-motion": "node --test scripts/character-motion.test.mjs"
   }
 }
