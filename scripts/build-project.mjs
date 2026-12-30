@@ -238,10 +238,6 @@ writeFileSync(path.join(out, "animation-direction-adapter-report.json"), JSON.st
   engine: "hyper-ts-animation-direction-adapter",
   scenes: animationDirectionAdapterRecords
 }, null, 2));
-writeFileSync(path.join(out, "animation-direction-adapter-report.json"), JSON.stringify({
-  engine: "hyper-ts-animation-direction-adapter",
-  scenes: animationDirectionAdapterRecords
-}, null, 2));
 writeFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
   engine: "hyper-ts-line-art",
   adapter: "svg",
