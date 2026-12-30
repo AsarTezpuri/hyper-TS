@@ -10,7 +10,7 @@ The one-slot studio is separate from the story renderer: it does not create mult
 
 ## Google AI Studio character dialogue
 
-Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. The narrator/narration track has been removed. Only named character dialogue is generated.
+Hyper-TS uses **Gemini 3.8 Flash TTS** through the Google AI Studio Gemini API. Narration is supported as an optional named speaker when requested in a story manifest, alongside character dialogue.
 
 1. Create an API key at [Google AI Studio API keys](https://aistudio.google.com/apikey).
 2. In GitHub, open this repo's **Settings → Secrets and variables → Actions → New repository secret**.
@@ -33,7 +33,7 @@ The generator uses the Gemini Developer API REST endpoint `https://generativelan
 
 ## Initial render choices
 
-The **HyperFrames story renderer** workflow asks for two initial choices: video length (30, 60, or 90 seconds) and aspect ratio (9:16 or 16:9). Scene durations are scaled proportionally to the selected total runtime.
+The **HyperFrames story renderer** workflow asks for video length (30, 60, or 90 seconds), aspect ratio (9:16 or 16:9), and story manifest. The Honest Woodcutter story is available alongside the Hare and Tortoise example. Scene durations and dialogue start times are scaled proportionally to the selected total runtime.
 
 ## Story image ordering
 
