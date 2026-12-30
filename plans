@@ -92,8 +92,9 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Add focused tests for arm overlay markup, visibility, pivots and wave/point/reach cue generation. (Execution still pending.)
 - [ ] Supply shoulder-aligned arm artwork for each character and visually tune pivots/gesture direction in a real MP4.
 - [x] Add optional nested upper-arm and forearm overlays with independent shoulder/elbow pivots; preserve legacy single-layer arm definitions.
+- [x] Add an optional hand overlay nested under the forearm with an independent wrist pivot; require a forearm when a hand is configured.
 - [x] Extend reach, wave and point cues to animate the forearm independently when a two-segment arm is supplied.
-- [x] Add tests for nested forearm markup and elbow timeline generation. (Execution still pending.)
+- [x] Add tests for nested forearm markup, elbow timeline generation and wrist/hand cue generation. (Execution still pending.)
 - [ ] Add wrist/hand articulation and physical contact (handshake, holding, grabbing) and object exchange using authored rigs/pose assets; hand-to-object contact still needs authored artwork and visual review.
 
 ## Pending end-to-end verification
