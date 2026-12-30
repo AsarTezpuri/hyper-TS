@@ -18,6 +18,12 @@ on:
         type: choice
         default: "examples/honest-woodcutter.json"
         options: ["examples/honest-woodcutter.json", "examples/hare-tortoise-full.json"]
+      audio_mode:
+        description: "Audio output mode"
+        required: true
+        type: choice
+        default: "visual-only"
+        options: ["visual-only", "story-audio"]
 
 permissions:
   contents: read
@@ -61,34 +67,39 @@ jobs:
         if: ${{ inputs.story_file == 'examples/hare-tortoise-full.json' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run images:arrange
       - name: Analyze story and automatically direct every character voice
+        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: node scripts/analyze-voice-direction.mjs
       - name: Generate every character dialogue with Gemini TTS
+        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run audio:generate
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
-          STORY_FILE: ${{ inputs.story_file }}
-          VIDEO_ASPECT: ${{ inputs.resolution }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          VIDEO_ASPECT: ${{ inputs.resolution || '16:9' }}
+          AUDIO_MODE: ${{ inputs.audio_mode || 'visual-only' }}
         run: npm run build:project
       - name: Apply emotion-matched character expressions
         env:
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         run: node scripts/apply-character-expressions.mjs
       - name: Apply independent head-gaze direction
         env:
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         run: node scripts/apply-head-gaze.mjs
       - name: Apply scene-aware camera direction
         env:
-          STORY_FILE: ${{ inputs.story_file }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run camera:apply
       - name: Render with HyperFrames
         run: npm run render
