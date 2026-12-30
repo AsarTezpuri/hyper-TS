@@ -12,7 +12,7 @@ function inferCamera(scene) {
     return { move: "fast-zoom-in", intensity: 1.17, direction: "center" };
   }
   if (/run|running|chase|races ahead|moving|journey|walk|travel|progress/.test(text)) {
-    return { move: "pan-right", intensity: 3.2, direction: "right" };
+    return { move: "pan-right", intensity: 1.12, direction: "right" };
   }
   if (/lesson|memory|reflect|goodbye|ending|peace|calm|steady|quiet|rest/.test(text)) {
     return { move: "slow-zoom-out", intensity: 1.07, direction: "center" };
@@ -22,7 +22,7 @@ function inferCamera(scene) {
   }
   const legacy = scene.camera;
   if (legacy === "left" || legacy === "right") {
-    return { move: legacy === "left" ? "pan-left" : "pan-right", intensity: 2.5, direction: legacy };
+    return { move: legacy === "left" ? "pan-left" : "pan-right", intensity: 1.12, direction: legacy };
   }
   return { move: "slow-zoom-in", intensity: 1.1, direction: "center" };
 }
