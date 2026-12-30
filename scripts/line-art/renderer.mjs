@@ -36,7 +36,7 @@ export function lineArtCharacterMarkup(character) {
   const top = Number(character.top ?? 38);
   if (!/^[a-z0-9-]+$/.test(id || "")) throw new Error("Line-art character needs a safe id.");
   if (![width, scale, left, top].every(Number.isFinite) || width <= 0 || scale <= 0) throw new Error("Invalid line-art character dimensions.");
-  return '<svg id="' + id + '-lineart" viewBox="0 0 100 150" aria-label="Animated line-art character" style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + Number(character.width ?? 16) + '%;height:' + Number(character.height ?? 48) + '%;overflow:visible;transform:translate(-50%,-50%) scale(' + scale + ') scaleX(' + (character.facing === "left" ? -1 : 1) + ');">' +
+  return '<svg id="' + id + '-lineart" viewBox="0 0 100 150" aria-label="Animated line-art character" style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + Number(character.width ?? 16) + '%;height:' + Number(character.height ?? 48) + '%;overflow:visible;transform-origin:50% 50%;">' +
     '<g fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round">' +
     '<g id="' + id + '-lineart-body" style="transform-box:fill-box;transform-origin:50% 100%"><path id="' + id + '-lineart-body-shape" d="M40 43 Q28 51 31 70 L49 70 Q52 51 40 43Z" fill="' + fill + '"/></g>' +
     '<g id="' + id + '-lineart-head" style="transform-box:fill-box;transform-origin:50% 100%"><circle id="' + id + '-lineart-head-shape" cx="40" cy="29" r="12" fill="' + fill + '"/></g>' +
@@ -57,7 +57,11 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
   const startAt = motion.startAt;
   const activeDuration = Math.max(0, Math.min(duration, startAt + motion.duration) - startAt);
   if (!activeDuration) return "";
-  const statements = [];
+  const scale = Number(character.scale ?? 1);
+  if (!Number.isFinite(scale) || scale <= 0) throw new Error("Invalid line-art character scale.");
+  const statements = [
+    'tl.set("#' + id + '-lineart",{xPercent:-50,yPercent:-50,scale:' + scale + ',scaleX:' + (motion.facing === "left" ? -1 : 1) + '},0);'
+  ];
   const actions = motion.actions;
   for (let i = 0; i <= Math.ceil(activeDuration * rate); i++) {
     const local = Math.min(activeDuration, i / rate);
