@@ -28,9 +28,10 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Fast camera moves complete in a short configurable move duration, then hold the resulting frame for the remainder of the scene.
 - [x] Emit an auditable per-scene camera-direction report as a render artifact.
 - [x] Add unit tests for camera inference, explicit overrides, fast timing and invalid settings.
+- [x] Add an integration-level unit test proving the camera pass replaces the shared world transform while leaving title overlays untouched.
 - [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
-- [ ] Validate camera direction on a full story render; inspect framing, crop safety and transition continuity.
+- [ ] Validate camera direction on a full story render; inspect framing, crop safety and transition continuity. (Still pending; tests have not yet been executed.)
 - [ ] Tune scene-specific camera speed/intensity against real image compositions and story beats.
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
