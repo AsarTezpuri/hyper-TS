@@ -241,6 +241,8 @@ export function sceneObjectFlightStyles(objects = []) {
 export function objectInteractionTimeline(objects = [], interactions = [], characters = [], sceneDuration = Infinity) {
   const byObject = new Map(objects.map(o => [o.id,o])), byCharacter = new Map(characters.map(c => [c.id,c])), parts = [];
   const owner = new Map(objects.map(object => [object.id, object.character]));
+  const activeMarker = new Map(objects.map(object => [object.id, object.id]));
+  const activeArm = new Map(objects.map(object => [object.id, object.arm]));
   const held = new Set();
   const ordered = interactions.filter(cue => ["pickup","release","handoff"].includes(cue.type)).slice().sort((a,b) => Number(a.start ?? 0) - Number(b.start ?? 0));
   for (const cue of ordered) {
@@ -249,13 +251,14 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
     const actor = byCharacter.get(cue.actor);
     if (!actor || owner.get(object.id) !== actor.id) throw new Error("Object " + cue.type + " needs the current owning character as actor.");
     const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8);
-    const side = cue.arm === "left" ? "left" : object.arm;
+    const side = cue.arm === "left" ? "left" : activeArm.get(object.id);
+    const markerId = activeMarker.get(object.id);
     if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
     if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
     if (cue.type === "pickup") {
       if (held.has(object.id)) throw new Error("Object " + object.id + " cannot be picked up while already held.");
       held.add(object.id);
-      parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
+      parts.push('tl.fromTo("#' + markerId + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
     } else if (cue.type === "release") {
       if (!held.has(object.id)) throw new Error("Object " + object.id + " cannot be released before pickup.");
       held.delete(object.id);
@@ -273,11 +276,11 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
       const receiverId = object.id + "-handoff-" + target.id + "-" + targetSide;
       const midY = Math.max(0, Math.min(100, Math.min(fromY,toY) - Number(cue.arc ?? 8)));
       parts.push('tl.set("#' + object.id + '-flight",{left:"' + fromX.toFixed(2) + '%",top:"' + fromY.toFixed(2) + '%",opacity:1,scale:.9},' + start + ');');
-      parts.push('tl.to("#' + object.id + '",{opacity:0,duration:.12,ease:"sine.out"},' + start + ');');
+      parts.push('tl.to("#' + markerId + '",{opacity:0,duration:.12,ease:"sine.out"},' + start + ');');
       parts.push('tl.to("#' + object.id + '-flight",{left:"' + ((fromX+toX)/2).toFixed(2) + '%",top:"' + midY.toFixed(2) + '%",rotation:12,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + start + ');');
       parts.push('tl.to("#' + object.id + '-flight",{left:"' + toX.toFixed(2) + '%",top:"' + toY.toFixed(2) + '%",rotation:0,scale:1,duration:' + (duration/2).toFixed(2) + ',ease:"sine.inOut"},' + (start+duration/2).toFixed(2) + ');');
       parts.push('tl.set("#' + object.id + '-flight",{opacity:0},' + (start+duration) + ');tl.set("#' + receiverId + '",{opacity:1,scale:1},' + (start+duration) + ');');
-      owner.set(object.id,target.id); held.add(object.id);
+      owner.set(object.id,target.id); activeMarker.set(object.id,receiverId); activeArm.set(object.id,targetSide); held.add(object.id);
     }
     parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:"-=10",duration:.22,ease:"sine.out"},' + start + ');');
     if (cue.type === "handoff") parts.push('tl.to("#' + cue.target + '-arm-' + (cue.targetArm === "left" ? "left" : "right") + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22) + ');');
