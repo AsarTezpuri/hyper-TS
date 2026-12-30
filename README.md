@@ -30,6 +30,15 @@ npm run qc
 
 The generator uses the Gemini Developer API REST endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, authenticates with the `x-goog-api-key` header, and makes one API request per dialogue line. It passes the dialogue text verbatim and sends delivery instructions separately as speech metadata. The default model is `gemini-3.8-flash-tts`; override with `GEMINI_TTS_MODEL` if needed. Set `STORY_FILE` to select a different story manifest for both audio generation and project building.
 
+## Initial render choices
+The **HyperFrames story renderer** workflow asks for two initial choices: video length (30, 60, or 90 seconds) and aspect ratio (9:16 or 16:9). Scene durations are scaled proportionally to the selected total runtime.
+
+## Story image ordering
+Put shuffled story illustrations in `assets/inbox/`. Before TTS and rendering, `images:arrange` uses Gemini vision to match each image to the scene title/subtitle/description and writes the selected image path into the story manifest. Explicit scene image paths remain supported when no inbox images are supplied.
+
+## Dialogue synchronization and captions
+Each generated WAV is placed at its absolute manifest start time and measured with FFprobe. The post-render caption pass burns each character's exact dialogue onto the MP4 using the corresponding generated clip start and end. Captions use white lettering with a dark translucent backing and outline so they remain legible over both light and dark imagery.
+
 ## Manifest contract
 
 - `project`: width, height and fps.
