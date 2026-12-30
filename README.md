@@ -78,6 +78,10 @@ Set a baseline `style` per speaker under `audio.speakers`. Automatic story direc
 
 Generated per-line `autoDirection.emotion` and `intensity` metadata is carried into the character timeline. For the active speaker only, supported emotion families trigger restrained full-body acting beats: surprise/fear/panic produce a brief recoil and lift; confidence/amusement/joy produce a light upright bounce; regret/sadness produce a softened, lowered pose; anger/determination produce a firmer lean; curiosity/scepticism produce a small questioning tilt. Intensity scales the movement, and each beat returns to a neutral transform at the dialogue boundary. Neutral or unrecognised emotions do not invent a gesture. This is a procedural acting layer, not skeletal animation; natural hand gestures, contact, object handling and coordinated two-character choreography still need authored multi-pose assets and interaction timing.
 
+## Dialogue-aware listener reactions
+
+During another character's measured dialogue interval, a visible non-speaking character now performs a restrained attention beat and turns its body slightly toward the active speaker. The turn direction is inferred from the characters' relative on-screen positions; urgent emotional lines receive a slightly stronger alert reaction. Reactions are clipped to both characters' scene/visibility windows and do not trigger for the listener's own lines or for characters without a speaker identity. This is currently a whole-character orientation cue, not independent head or eye tracking.
+
 ## Emotion-matched character expressions
 
 A character may optionally provide transparent, full-character expression overlays keyed by the emotion labels returned by the Story-Aware Voice Director. Example scene character fragment:
