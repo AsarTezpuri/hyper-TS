@@ -1,6 +1,9 @@
 name: HyperFrames story renderer
 
 on:
+  push:
+    paths:
+      - '.github/workflows/render.yml'
   workflow_dispatch:
     inputs:
       resolution:
