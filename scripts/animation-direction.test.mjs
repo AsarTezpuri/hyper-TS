@@ -18,6 +18,14 @@ const base = {
   }]
 };
 
+test("validates the real Line Art proof scene's director plan", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const manifest = JSON.parse(await readFile(new URL("../examples/line-art-motion-proof.json", import.meta.url), "utf8"));
+  const result = validateAnimationDirection(manifest);
+  assert.equal(result.directedSceneCount, 1);
+  assert.equal(result.beatCount, 5);
+});
+
 test("validates authored character animation direction and summarizes beats", () => {
   const result = validateAnimationDirection(base);
   assert.equal(result.directedSceneCount, 1);
