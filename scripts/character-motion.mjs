@@ -199,6 +199,46 @@ export function listenerReactionTimeline(character, characters = [], dialogues =
   return parts.join("");
 }
 
+
+export function prepareSceneObjects(scene, characters, repo, assetDir) {
+  return (scene.objects || []).map((raw, index) => {
+    const id = raw.id || scene.id + "-object-" + (index + 1);
+    if (!/^[a-z0-9-]+$/.test(id)) throw new Error("Invalid scene object id: " + id);
+    const owner = characters.find(character => character.id === raw.character);
+    if (!owner) throw new Error("Scene object " + id + " needs a valid character owner.");
+    const source = path.resolve(repo, raw.image || ""), rel = path.relative(repo, source);
+    if (!raw.image || rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Scene object asset must be inside repository: " + raw.image);
+    const ext = path.extname(source).toLowerCase();
+    if (![".png", ".webp", ".jpg", ".jpeg"].includes(ext)) throw new Error("Unsupported scene object image: " + ext);
+    const x = Number(raw.x ?? 76), y = Number(raw.y ?? 62), width = Number(raw.width ?? 18), height = Number(raw.height ?? 18);
+    if (![x,y,width,height].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || width < 1 || width > 100 || height < 1 || height > 100) throw new Error("Invalid scene object placement for " + id);
+    const folder = path.join(assetDir, "objects"); mkdirSync(folder, { recursive: true });
+    const filename = id + ext; copyFileSync(source, path.join(folder, filename));
+    return { id, character: owner.id, image: "assets/objects/" + filename, x, y, width, height };
+  });
+}
+export function sceneObjectStyles(objects = []) {
+  return objects.map(o => "#" + o.id + "{position:absolute;left:" + o.x + "%;top:" + o.y + "%;width:" + o.width + "%;height:" + o.height + "%;transform:translate(-50%,-50%) scale(.82);opacity:0;pointer-events:none;z-index:8}#" + o.id + " img{width:100%;height:100%;object-fit:contain}").join("");
+}
+export function sceneObjectMarkup(objects = []) {
+  return objects.map(o => ({ character:o.character, marker:'<div id="' + o.id + '"><img src="' + o.image + '"/></div>' }));
+}
+export function objectInteractionTimeline(objects = [], interactions = [], characters = [], sceneDuration = Infinity) {
+  const byObject = new Map(objects.map(o => [o.id,o])), byCharacter = new Map(characters.map(c => [c.id,c])), parts = [];
+  for (const cue of interactions) {
+    if (!["pickup","release"].includes(cue.type)) continue;
+    const object = byObject.get(cue.object), actor = byCharacter.get(cue.actor);
+    const start = Number(cue.start ?? 0), duration = Number(cue.duration ?? .8), side = cue.arm === "left" ? "left" : "right";
+    if (!object || !actor || object.character !== actor.id) throw new Error("Object " + cue.type + " needs an object owned by the cue actor.");
+    if (!Number.isFinite(start) || !Number.isFinite(duration) || duration < .24 || start < actor.startAt || start + duration > Math.min(sceneDuration, actor.startAt + actor.duration) + .001) throw new Error("Invalid object interaction timing for " + object.id + ".");
+    if (!actor.arms?.[side]?.hand) throw new Error("Object " + cue.type + " needs a hand overlay on " + actor.id + " " + side + " arm.");
+    if (cue.type === "pickup") parts.push('tl.fromTo("#' + object.id + '",{opacity:0,scale:.72,rotation:-8},{opacity:1,scale:1,rotation:0,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"back.out(1.4)"},' + start + ');');
+    else parts.push('tl.to("#' + object.id + '",{opacity:0,scale:.72,rotation:8,duration:' + Math.min(.28,duration-.18).toFixed(2) + ',ease:"power2.in"},' + start + ');');
+    parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:' + (cue.type === "pickup" ? '"-=12"' : '0') + ',duration:.28,ease:"sine.out"},' + start + ');');
+  }
+  return parts.join("");
+}
+
 export function interactionTimeline(characters = [], interactions = [], sceneDuration = Infinity) {
   const byId = new Map(characters.map(character => [character.id, character]));
   const parts = [];
