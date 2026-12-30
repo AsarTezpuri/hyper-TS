@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { prepareCharacters, characterStyles, characterMarkup, characterTimeline, interactionTimeline } from "./character-motion.mjs";
+import { prepareCharacters, characterStyles, characterMarkup, characterTimeline, interactionTimeline, prepareSceneObjects, sceneObjectStyles, sceneObjectMarkup, objectInteractionTimeline } from "./character-motion.mjs";
 import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -110,7 +110,7 @@ async function prepareDialogues() {
 }
 const dialogueClips = await prepareDialogues();
 
-function sceneHtml(scene, imageFile, characters = [], dialogueClips = [], sceneStart = 0) {
+function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClips = [], sceneStart = 0) {
   const motion = scene.motion || {};
   const zoomFrom = Number(motion.zoomFrom ?? 1.02);
   const zoomTo = Number(motion.zoomTo ?? 1.12);
@@ -131,15 +131,15 @@ function sceneHtml(scene, imageFile, characters = [], dialogueClips = [], sceneS
     '#' + id + '-title{font-size:94px;line-height:1.04;font-weight:800;letter-spacing:-3px;margin:0 0 22px}' +
     '#' + id + '-subtitle{font-size:38px;line-height:1.3;color:#e7edf3;margin:0}' +
     '#' + id + '-rule{width:140px;height:6px;background:' + accent + ';margin-top:42px;transform-origin:left center}' +
-    characterStyles(characters) +
+    characterStyles(characters) + sceneObjectStyles(objects) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters) + '</div>' +
+    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div>' + characterMarkup(characters) + characters.map(c => sceneObjectMarkup(objects.filter(o => o.character === c.id)).map(o => o.marker).join("")).join("") + '</div>' +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
     'window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});' +
     'tl.fromTo("#' + id + '-world",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
-    characterTimeline(characters, dialogueClips, sceneStart, duration) + interactionTimeline(characters, scene.interactions || [], duration) +
+    characterTimeline(characters, dialogueClips, sceneStart, duration) + interactionTimeline(characters, scene.interactions || [], duration) + objectInteractionTimeline(objects, scene.interactions || [], characters, duration) +
     'tl.fromTo("#' + id + '-eyebrow",{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:"power3.out"},.35);' +
     'tl.fromTo("#' + id + '-title",{opacity:0,y:42,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out"},.8);' +
     'tl.fromTo("#' + id + '-subtitle",{opacity:0,y:24},{opacity:1,y:0,duration:.9,ease:"power2.out"},1.7);' +
@@ -156,7 +156,8 @@ for (const scene of manifest.scenes) {
   }
   const imageFile = prepareSceneImage(scene);
   const characters = prepareCharacters(scene, repo, assetDir);
-  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters, dialogueClips, cursor));
+  const objects = prepareSceneObjects(scene, characters, repo, assetDir);
+  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters, objects, dialogueClips, cursor));
   hosts.push('<div id="' + scene.id + '" data-composition-id="' + scene.id + '" data-composition-src="compositions/' + scene.id + '.html" data-start="' + cursor + '" data-duration="' + scene.duration + '" data-track-index="1" data-width="' + width + '" data-height="' + height + '"></div>');
   sceneRecords.push({ id: scene.id, duration: Number(scene.duration), image: scene.image || null, renderedAsset: imageFile, characters: characters.map(c => ({ id: c.id, motion: c.motion, frameCount: c.frames.length })) });
   cursor += Number(scene.duration);
