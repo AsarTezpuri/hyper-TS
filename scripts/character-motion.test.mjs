@@ -269,12 +269,15 @@ test("scene object pickup and release cues require the owning character hand", (
   const objects = [{ id:"hare-carrot", character:"hare", arm:"right", image:"carrot.png", x:76, y:62, width:18, height:18 }];
   const characters = [{ id:"hare", startAt:0, duration:5, arms:{right:{hand:{}}} }];
   assert.match(sceneObjectStyles(objects), /opacity:0/);
-  assert.match(sceneObjectMarkup(objects)[0].marker, /hare-carrot/);\n  const nested = characterMarkup([{id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}}], objects);\n  assert.match(nested, /arm-right-hand.*hare-carrot/);
+  assert.match(sceneObjectMarkup(objects)[0].marker, /hare-carrot/);
+  const nested = characterMarkup([{id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}}], objects);\n  assert.match(nested, /arm-right-hand.*hare-carrot/);
   const timeline = objectInteractionTimeline(objects, [
     {type:"pickup",actor:"hare",object:"hare-carrot",start:1,duration:.8},
     {type:"release",actor:"hare",object:"hare-carrot",start:3,duration:.8}
   ], characters, 5);
   assert.match(timeline,/back.out/);
   assert.match(timeline,/power2.in/);
-  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);\n  assert.throws(() => objectInteractionTimeline(objects,[{type:"release",actor:"hare",object:"hare-carrot",start:1}],characters,5),/released before pickup/);\n  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1},{type:"pickup",actor:"hare",object:"hare-carrot",start:2}],characters,5),/already held/);
+  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);
+  assert.throws(() => objectInteractionTimeline(objects,[{type:"release",actor:"hare",object:"hare-carrot",start:1}],characters,5),/released before pickup/);
+  assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1},{type:"pickup",actor:"hare",object:"hare-carrot",start:2}],characters,5),/already held/);
 });
