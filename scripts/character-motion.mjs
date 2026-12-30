@@ -296,8 +296,36 @@ export function objectInteractionTimeline(objects = [], interactions = [], chara
       parts.push('tl.set("#' + object.id + '-flight",{opacity:0},' + (start+duration) + ');tl.set("#' + receiverId + '",{opacity:1,scale:1},' + (start+duration) + ');');
       owner.set(object.id,target.id); activeMarker.set(object.id,receiverId); activeArm.set(object.id,targetSide); held.add(object.id);
     }
-    parts.push('tl.to("#' + actor.id + '-arm-' + side + '-hand",{rotation:"-=10",duration:.22,ease:"sine.out"},' + start + ');');
-    if (cue.type === "handoff" || cue.type === "throw") parts.push('tl.to("#' + cue.target + '-arm-' + (cue.targetArm === "left" ? "left" : "right") + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22) + ');');
+    // Prop actions articulate the complete arm chain, not just the wrist.
+    const actionPose = cue.type === "pickup" ? { shoulder: -9, elbow: -24, wrist: 12 } :
+      cue.type === "place" ? { shoulder: 13, elbow: 28, wrist: -8 } :
+      cue.type === "release" ? { shoulder: 7, elbow: 18, wrist: 18 } :
+      cue.type === "throw" ? { shoulder: -24, elbow: -42, wrist: 30 } :
+      { shoulder: -8, elbow: -18, wrist: 8 };
+    const poseAt = start + Math.min(.16, duration * .2);
+    const poseDuration = Math.max(.12, Math.min(.28, duration * .3));
+    const armRoot = "#" + actor.id + "-arm-" + side;
+    if (actor.arms[side].upper) {
+      parts.push('tl.to("' + armRoot + '",{rotation:"+=' + actionPose.shoulder + '",duration:' + poseDuration.toFixed(2) + ',ease:"sine.out"},' + poseAt.toFixed(2) + ');');
+      parts.push('tl.to("' + armRoot + '",{rotation:0,duration:.22,ease:"sine.inOut"},' + (start + duration - .22).toFixed(2) + ');');
+    }
+    if (actor.arms[side].forearm) {
+      parts.push('tl.to("' + armRoot + '-forearm",{rotation:"+=' + actionPose.elbow + '",duration:' + poseDuration.toFixed(2) + ',ease:"sine.out"},' + poseAt.toFixed(2) + ');');
+      parts.push('tl.to("' + armRoot + '-forearm",{rotation:0,duration:.22,ease:"sine.inOut"},' + (start + duration - .22).toFixed(2) + ');');
+    }
+    if (actor.arms[side].hand) {
+      parts.push('tl.to("' + armRoot + '-hand",{rotation:"+=' + actionPose.wrist + '",duration:' + poseDuration.toFixed(2) + ',ease:"sine.out"},' + poseAt.toFixed(2) + ');');
+      parts.push('tl.to("' + armRoot + '-hand",{rotation:0,duration:.22,ease:"sine.inOut"},' + (start + duration - .22).toFixed(2) + ');');
+    }
+    if (cue.type === "handoff" || cue.type === "throw") {
+      const receiverRoot = "#" + cue.target + "-arm-" + (cue.targetArm === "left" ? "left" : "right");
+      const receiver = byCharacter.get(cue.target);
+      if (receiver?.arms?.[cue.targetArm === "left" ? "left" : "right"]?.upper)
+        parts.push('tl.to("' + receiverRoot + '",{rotation:"+=-8",duration:.22,ease:"sine.out"},' + (start+duration-.22).toFixed(2) + ');');
+      if (receiver?.arms?.[cue.targetArm === "left" ? "left" : "right"]?.forearm)
+        parts.push('tl.to("' + receiverRoot + '-forearm",{rotation:"+=-18",duration:.22,ease:"sine.out"},' + (start+duration-.22).toFixed(2) + ');');
+      parts.push('tl.to("' + receiverRoot + '-hand",{rotation:"+=10",duration:.22,ease:"sine.out"},' + (start+duration-.22).toFixed(2) + ');');
+    }
   }
   return parts.join("");
 }
