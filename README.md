@@ -123,7 +123,7 @@ Example scene fragment:
         "assets/characters/hare-run-02.png",
         "assets/characters/hare-run-03.png"
       ],
-      "motion": "run",
+      "speaker": "Hare",\n      "mouth": {\n        "closed": "assets/characters/hare-mouth-closed.png",\n        "open": "assets/characters/hare-mouth-open.png",\n        "x": 48, "y": 32, "width": 16, "height": 9, "fps": 7\n      },\n      "motion": "run",
       "fps": 12,
       "fromX": 8,
       "toX": 82,
@@ -137,7 +137,7 @@ Example scene fragment:
 }
 ```
 
-For a natural walk/run cycle, supply multiple transparent pose frames in the correct order. A single cut-out can be positioned and moved, but cannot invent leg articulation or realistic body mechanics. Lip-sync and emotion-matched facial animation remain a later phase and need mouth/face pose assets or a suitable character rig.
+For a natural walk/run cycle, supply multiple transparent pose frames in the correct order. A single cut-out can be positioned and moved, but cannot invent leg articulation or realistic body mechanics. A character can optionally declare a `speaker` and two transparent mouth overlays (`mouth.closed` and `mouth.open`). These overlays are switched only during that speaker’s measured dialogue clip intervals, using the post-scheduling audio start/end times. Mouth placement (`x`, `y`, `width`, `height`) is percentage-based within the character layer, and `fps` controls the flap cadence (2–12). This is dialogue-timed open/closed mouth animation, not phoneme-accurate viseme lip-sync; the two mouth images must be aligned to the supplied character art.
 
 ## Limits
 
