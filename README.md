@@ -82,6 +82,31 @@ Generated per-line `autoDirection.emotion` and `intensity` metadata is carried i
 
 During another character's measured dialogue interval, a visible non-speaking character now performs a restrained attention beat and turns its body slightly toward the active speaker. The turn direction is inferred from the characters' relative on-screen positions; urgent emotional lines receive a slightly stronger alert reaction. Reactions are clipped to both characters' scene/visibility windows and do not trigger for the listener's own lines or for characters without a speaker identity. This is currently a whole-character orientation cue, not independent head or eye tracking.
 
+## Two-character interaction choreography
+
+Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:
+
+- `approach`: both characters move toward a shared meeting point while turning slightly toward one another.
+- `face`: the actor turns its body toward the target.
+- `reach`: the actor leans/reaches toward the target with a restrained upper-body cue.
+- `recoil`: the actor moves away from the target with a startled body reaction.
+- `retreat`: the actor steps away from the target; optional `distance` is 1–30 percentage points.
+
+Example:
+
+```json
+{
+  "interactions": [
+    { "type": "approach", "actor": "hare", "target": "tortoise", "start": 2.0, "duration": 0.9 },
+    { "type": "face", "actor": "hare", "target": "tortoise", "start": 3.0, "duration": 0.5 },
+    { "type": "reach", "actor": "hare", "target": "tortoise", "start": 3.6, "duration": 0.7 },
+    { "type": "recoil", "actor": "hare", "target": "tortoise", "start": 5.0, "duration": 0.6, "distance": 6 }
+  ]
+}
+```
+
+Cues are validated against character IDs and scene duration, and use the generated character position as their starting point. These are procedural position/rotation/lean cues, not skeletal hand animation or physical-contact simulation. Handshake, holding, grabbing, object exchange and other contact actions still require authored pose artwork/rigs and must be visually reviewed.
+
 ## Independent head-gaze movement
 
 A character may optionally provide a separately rendered transparent head overlay using `head.image`, with percentage-based placement (`x`, `y`, `width`, `height`) and a rotation pivot (`originX`, `originY`). During another character's dialogue, the listener head turns toward the active speaker based on their relative screen positions; urgent emotion cues increase the turn slightly. The gaze interval is clipped to both characters' visibility windows and returns the head to neutral when the line ends. To avoid a doubled head, the character's base/body artwork must be prepared without the head in the overlay region. This pass rotates the supplied head artwork as a single layer; it does not synthesize eye direction, blinking, or facial muscle movement. No head assets are bundled by default.
