@@ -96,6 +96,7 @@ Standalone image-to-motion MP4 engine with timed character dialogue, story-aware
 - [x] Extend reach, wave and point cues to animate the forearm independently when a two-segment arm is supplied.
 - [x] Add tests for nested forearm markup, elbow timeline generation and wrist/hand cue generation. (Execution still pending.)
 - [x] Add a paired handshake interaction cue with independently selected actor/target arms, elbow and wrist articulation, and return-to-neutral easing; requires transparent arm rigs on both characters.
+- [x] Reject paired interaction cues that begin before either character appears or end after either character exits; validate both actor and target visibility windows and cover early/late/valid timing with tests.
 - [ ] Calibrate handshake arm pivots and verify actual hand-to-hand contact using authored character artwork; procedural choreography alone cannot guarantee contact.
 - [ ] Add wrist/hand articulation and physical contact (handshake, holding, grabbing) and object exchange using authored rigs/pose assets; hand-to-object contact still needs authored artwork and visual review.
 
