@@ -24,7 +24,7 @@ const dialogueTimingsValid = dialogueExpected.every(clip => Number(clip.start) >
 const checks = {
   fileExistsAndNonEmpty: bytes > 10000,
   videoStreamPresent: Boolean(videoStream),
-  audioStreamPresent: expected.audio && expected.audio.mode === "visual-only" ? !audioStream : Boolean(audioStream),
+  audioModeMatchesExpected: expected.audio && expected.audio.mode === "visual-only" ? !audioStream : Boolean(audioStream),
   dialogueAssetsPresent,
   captionsMatchDialogue,
   dialogueTimingsValid,
@@ -34,7 +34,7 @@ const checks = {
 const report = {
   ok: Object.values(checks).every(Boolean),
   expected: { duration: expected.duration, width: expected.width, height: expected.height },
-  actual: { bytes, duration: actualDuration, videoCodec: videoStream && videoStream.codec_name || null, audioCodec: audioStream && audioStream.codec_name || null, width: videoStream && videoStream.width || null, height: videoStream && videoStream.height || null },
+  actual: { bytes, duration: actualDuration, videoCodec: videoStream && videoStream.codec_name || null, audioCodec: audioStream && audioStream.codec_name || null, audioStreamPresent: Boolean(audioStream), audioMode: expected.audio && expected.audio.mode || "unspecified", width: videoStream && videoStream.width || null, height: videoStream && videoStream.height || null },
   checks
 };
 writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
