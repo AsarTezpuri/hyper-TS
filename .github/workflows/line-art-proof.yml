@@ -50,7 +50,8 @@ jobs:
         run: |
           npm run test:line-art
           npm run test:motion-contract
-          STORY_FILE=examples/line-art-motion-proof.json npm run animation:validate
+          STORY_FILE: examples/line-art-motion-proof.json
+        run: npm run animation:validate
           npm run test:animation-direction
           npm run test:animation-direction-adapter
 
