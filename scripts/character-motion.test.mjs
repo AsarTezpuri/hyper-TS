@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline, interactionTimeline, sceneObjectStyles, sceneObjectMarkup, objectInteractionTimeline } from "./character-motion.mjs";
+import { characterStyles, characterMarkup, characterTimeline, characterDialogueIntervals, listenerReactionTimeline, interactionTimeline, sceneObjectStyles, sceneObjectMarkup, sceneObjectFlightMarkup, objectInteractionTimeline } from "./character-motion.mjs";
 
 const character = {
   id: "hare", frames: ["assets/characters/hare-000.png", "assets/characters/hare-001.png"],
@@ -281,4 +281,30 @@ test("scene object pickup and release cues require the owning character hand", (
   assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1}], [{...characters[0],arms:{}}],5),/needs a hand overlay/);
   assert.throws(() => objectInteractionTimeline(objects,[{type:"release",actor:"hare",object:"hare-carrot",start:1}],characters,5),/released before pickup/);
   assert.throws(() => objectInteractionTimeline(objects,[{type:"pickup",actor:"hare",object:"hare-carrot",start:1},{type:"pickup",actor:"hare",object:"hare-carrot",start:2}],characters,5),/already held/);
+});
+
+test("object handoff validates both hand rigs and animates a visible flight between characters", () => {
+  const objects = [{ id:"parcel", character:"hare", arm:"right", image:"parcel.png", x:80, y:55, width:16, height:16 }];
+  const hare = { id:"hare", fromX:20, toX:20, y:60, startAt:0, duration:5, arms:{right:{hand:{}}} };
+  const tortoise = { id:"tortoise", fromX:75, toX:75, y:58, startAt:0, duration:5, arms:{left:{hand:{}}} };
+  const html = characterMarkup([
+    {id:"hare",frames:["hare.png"],arms:{right:{image:"upper.png",forearm:{image:"forearm.png"},hand:{image:"hand.png"}}}},
+    {id:"tortoise",frames:["tortoise.png"],arms:{left:{image:"upper2.png",forearm:{image:"forearm2.png"},hand:{image:"hand2.png"}}}}
+  ], objects);
+  assert.match(html,/parcel-handoff-tortoise-right/);
+  assert.match(sceneObjectFlightMarkup(objects),/parcel-flight/);
+  const timeline = objectInteractionTimeline(objects,[
+    {type:"pickup",actor:"hare",object:"parcel",start:1,duration:.6},
+    {type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2,duration:1,targetArm:"left"},
+  ],[hare,tortoise],5);
+  assert.match(timeline,/parcel-flight/);
+  assert.match(timeline,/parcel-handoff-tortoise-left/);
+  assert.match(timeline,/left:.*37\.50%/);
+  assert.throws(()=>objectInteractionTimeline(objects,[
+    {type:"pickup",actor:"hare",object:"parcel",start:1},
+    {type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:2}
+  ],[hare,{...tortoise,arms:{}}],5),/authored right hand rig/);
+  assert.throws(()=>objectInteractionTimeline(objects,[
+    {type:"handoff",actor:"hare",target:"tortoise",object:"parcel",start:1}
+  ],[hare,tortoise],5),/before pickup/);
 });
