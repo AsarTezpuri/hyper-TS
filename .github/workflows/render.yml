@@ -106,6 +106,12 @@ jobs:
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
         run: npm run animation:validate
+      - name: Validate director-led shot continuity
+        env:
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: |
+          npm run continuity:validate
+          npm run test:continuity
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
@@ -164,6 +170,7 @@ jobs:
             artifacts/voice-direction-report.json
             artifacts/camera-direction-report.json
             artifacts/animation-direction-report.json
+            artifacts/shot-continuity-report.json
             render-project/animation-direction-adapter-report.json
             render-project/line-art-motion-report.json
             assets/audio/*.wav

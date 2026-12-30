@@ -78,6 +78,39 @@ Supported actions are `anticipate`, `move`, `hold`, `settle`, `react`, `reveal`,
 
 Hyper-TS adopts the useful Diko Image planning discipline without copying its skill files or requiring a Diko runtime: keep character identity references, scene/location plates, prop designs and shot-specific keyframes as distinct asset roles. A character reference locks identity and stable design; a scene plate locks spatial layout and lighting; a prop reference locks shape, ownership and state; a keyframe describes only the visible instant required by its shot. Use the approved reference for each role, preserve source asset names/versions, and describe only the changes required by the current shot. Do not treat a reference sheet, camera angle or temporary pose as a new character identity. Asset planning and prompt writing do not generate images by themselves; Hyper-TS still consumes supplied assets and the configured render adapters.
 
+## Shot continuity and editorial handoffs
+
+Hyper-TS can validate explicit relationships across adjacent scenes using an optional `continuity` object on the later scene. This is a director-led editorial contract inspired by continuity and cutting principles: it records why a cut works and checks that the handoff is complete. It does not invent cuts or change scene order.
+
+Supported `cutType` values are `direct`, `match-action`, `eyeline`, `screen-direction`, `graphic-match` and `sound-bridge`. Every declared transition names the immediately preceding `fromScene` and gives a short `reason`. Specialized cuts also declare their required evidence: action and direction for a match-action cut, a target for an eyeline cut, before/after visual anchors for a graphic match, or source and behavior for a sound bridge. Optional `props` entries record object state before and after the cut so a handoff or state change is explicit.
+
+Example:
+
+```json
+{
+  "id": "scene-02",
+  "continuity": {
+    "fromScene": "scene-01",
+    "cutType": "match-action",
+    "subject": "woodcutter",
+    "screenDirection": "left-to-right",
+    "actionBefore": "right hand reaches toward the pond",
+    "actionAfter": "right hand continues reaching toward the water",
+    "props": [
+      {
+        "id": "iron-axe",
+        "before": "slipping from hand",
+        "after": "falling toward water",
+        "reason": "The cut preserves the same uninterrupted action."
+      }
+    ],
+    "reason": "Continue the same movement across the cut."
+  }
+}
+```
+
+The contract is optional and backward-compatible with existing manifests. Validation writes `artifacts/shot-continuity-report.json`; a scene without a continuity declaration is left unchanged. Run `npm run continuity:validate` and `npm run test:continuity` locally or in CI.
+
 ## Two-character interaction choreography
 
 Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:
