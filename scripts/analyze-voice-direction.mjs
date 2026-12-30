@@ -77,7 +77,7 @@ for (const line of dialogues) {
   if (!direction || !direction.style?.trim() || !allowed.has(direction.expression || "")) {
     throw new Error("Invalid or missing voice direction for dialogue " + line.id + ".");
   }
-  // Explicit creator-authored style/expression always wins; auto direction fills the defaults.
+  // Store automatic direction separately; TTS uses it unless manual mode is selected.
   line.autoDirection = {
     emotion: direction.emotion, intensity: direction.intensity, delivery: direction.delivery,
     pace: direction.pace, pitch: direction.pitch, style: direction.style,
@@ -89,5 +89,5 @@ for (const line of dialogues) {
 await writeFile(storyPath, JSON.stringify(manifest, null, 2) + "\n");
 const reportPath = path.join(repo, "artifacts", "voice-direction-report.json");
 await import("node:fs/promises").then(fs => fs.mkdir(path.dirname(reportPath), { recursive: true }));
-await writeFile(reportPath, JSON.stringify({ model, story: input.story.title, directions: dialogues.map(line => ({ id: line.id, speaker: line.speaker, ...line.autoDirection, manuallyOverriddenStyle: Boolean(line.style && line.style !== line.autoDirection.style), manuallyOverriddenExpression: Boolean(line.expression && line.expression !== line.autoDirection.expression) })) }, null, 2) + "\n");
+await writeFile(reportPath, JSON.stringify({ model, story: input.story.title, directions: dialogues.map(line => ({ id: line.id, speaker: line.speaker, ...line.autoDirection, manuallyOverriddenStyle: line.styleMode === "manual", manuallyOverriddenExpression: line.expressionMode === "manual" })) }, null, 2) + "\n");
 console.log("Story-aware voice direction generated for " + dialogues.length + " dialogue lines using " + model + ".");
