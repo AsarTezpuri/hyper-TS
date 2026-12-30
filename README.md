@@ -123,7 +123,13 @@ Example scene fragment:
         "assets/characters/hare-run-02.png",
         "assets/characters/hare-run-03.png"
       ],
-      "speaker": "Hare",\n      "mouth": {\n        "closed": "assets/characters/hare-mouth-closed.png",\n        "open": "assets/characters/hare-mouth-open.png",\n        "x": 48, "y": 32, "width": 16, "height": 9, "fps": 7\n      },\n      "motion": "run",
+      "speaker": "Hare",
+      "mouth": {
+        "closed": "assets/characters/hare-mouth-closed.png",
+        "open": "assets/characters/hare-mouth-open.png",
+        "x": 48, "y": 32, "width": 16, "height": 9, "fps": 7
+      },
+      "motion": "run",
       "fps": 12,
       "fromX": 8,
       "toX": 82,
