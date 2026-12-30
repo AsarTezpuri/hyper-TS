@@ -1,22 +1,53 @@
-# Hyper-TS Experiment Lab
+# Hyper-TS — Image-to-Motion Video Engine
 
-An isolated prototype for testing a story-to-MP4 pipeline with the open-source HyperFrames CLI.
+An isolated, open-source experiment for turning manually supplied scene images into animated MP4 videos. Hyper-TS is a standalone lab; it is not yet integrated with TaleSmith.
 
-## Goals
+## Product direction
 
-1. Read a structured story/scene manifest.
-2. Generate deterministic visual assets for scenes.
-3. Build editable HTML/CSS/GSAP compositions.
-4. Validate and render MP4 through HyperFrames.
-5. Inspect output metadata and write a machine-readable QC report.
+Hyper-TS is intended to be more than a slideshow maker. The target is a story-driven 2.5D video engine with a path toward character animation.
+
+### Animation levels
+
+**Level 1 — 2.5D scene animation**
+- Import user-supplied images for each scene.
+- Animate camera movement: pan, zoom, tilt and controlled framing.
+- Support layered foreground/background assets and parallax.
+- Add scene transitions and optional environmental effects such as rain, fog, snow, particles and light.
+- Animate titles and on-screen text.
+
+**Level 2 — Character animation**
+- Walking cycles and other reusable body-motion sequences.
+- Speaking animation with lip-sync/viseme timing.
+- Facial-expression changes.
+- Hand gestures and pose changes.
+- Prefer reusable image layers, frame sequences and open-source/local tools.
+- A single flat still image does not contain enough motion information for natural walking or speech; character rigs, separated layers, pose frames or a compatible animation model/assets will be required.
+
+The engine should compose and render animation. HyperFrames is the composition/rendering layer, not an image or character-generation model. No paid AI media API is a required dependency. Optional external models, if ever added, must be clearly separated from the free/local core.
+
+## Intended workflow
+
+1. User supplies scene images and a structured story/scene manifest.
+2. Scene planner validates assets, timing, dimensions and motion instructions.
+3. Motion builder creates scene compositions and animation timelines.
+4. HyperFrames composes HTML/CSS/JS/GSAP scenes.
+5. FFmpeg-backed rendering produces MP4.
+6. FFprobe/QC validates the actual output.
+7. GitHub Actions uploads the MP4 and QC report as downloadable artifacts.
+
+No separate dashboard, website or APK is required for the initial version. GitHub Actions is the initial render runner.
+
+## Current smoke-test scaffold
+
+The current prototype contains a three-scene, 30-second deterministic test using procedural SVG placeholders, generated test audio and basic camera/text animation. These are scaffolding assets, not the final manual-image workflow or character animation system.
+
+A successful CI run with a non-empty MP4 and passing QC is still required before the render pipeline can be considered operational.
 
 ## Runtime
 
 - Node.js >= 22.19
 - FFmpeg + FFprobe
 - HyperFrames CLI pinned to 0.10.82 (Apache-2.0)
-
-No HeyGen Studio account, AI credits, or external media-generation API is required for this deterministic smoke test. Generated SVG assets are procedural placeholders, not AI artwork.
 
 ## Run locally
 
@@ -27,28 +58,32 @@ npm run render
 npm run qc
 ```
 
-Or run the GitHub Actions workflow manually from **Actions → HyperFrames smoke test**. The workflow uploads the MP4 and QC report as artifacts.
+Or run **Actions → HyperFrames smoke test**. A successful workflow uploads the MP4 and QC report as artifacts.
 
 ## Pipeline
 
 ```
-story.json
-   ↓
-build-project.mjs
-   ├── generated SVG backgrounds
-   ├── scene compositions
-   └── root timeline
-   ↓
+scene images + story.json
+          ↓
+scene planner / asset validation
+          ↓
+motion timeline + HTML/CSS/GSAP compositions
+          ↓
 HyperFrames lint + check
-   ↓
-HyperFrames render (FFmpeg-backed)
-   ↓
+          ↓
+HyperFrames render (FFmpeg)
+          ↓
 FFprobe + QC report
+          ↓
+downloadable MP4 artifact
 ```
 
-## Status
+## Non-goals for the initial build
 
-Prototype scaffold. A successful CI run with a non-empty MP4 and passing QC is the first end-to-end proof; repository setup alone is not counted as a successful render.
+- No separate dashboard, website or APK.
+- No mandatory paid AI provider, credits or external media-generation API.
+- No claim that static images can produce natural human motion without additional animation data or tooling.
+- No TaleSmith integration until this standalone engine is verified.
 
 ## Upstream
 
