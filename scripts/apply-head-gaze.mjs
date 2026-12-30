@@ -82,7 +82,14 @@ export async function applyHeadGaze({ repo = process.cwd(), storyFile = "story.j
       const marker = '<div id="' + character.id + '">';
       const at = html.indexOf(marker);
       if (at < 0) throw new Error("Could not locate character layer " + character.id + " in " + scene.id + ".");
-      const insertAt = html.indexOf("</div>", at);
+      const tags = /<div\\b[^>]*>|<\\/div>/g;
+      tags.lastIndex = at;
+      let depth = 0, insertAt = -1, match;
+      while ((match = tags.exec(html))) {
+        if (match[0].startsWith("</div")) depth--;
+        else depth++;
+        if (depth === 0) { insertAt = match.index; break; }
+      }
       if (insertAt < 0) throw new Error("Could not locate character layer end for " + character.id + ".");
       html = html.slice(0, insertAt) + headOverlayMarkup(character, head) + html.slice(insertAt);
       html = html.replace("</style>", headOverlayStyles(character, head) + "</style>");
