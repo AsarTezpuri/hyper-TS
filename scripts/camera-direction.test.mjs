@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inferCamera, cameraFor } from "./camera-direction-core.mjs";
+import { inferCamera, cameraFor, applyCameraTimeline } from "./camera-direction-core.mjs";
 
 test("panic scene selects a fast zoom that completes before scene end", () => {
   const camera = cameraFor({ id: "panic", title: "Hare wakes in panic", duration: 7.5 });
@@ -28,4 +28,13 @@ test("invalid intensity and duration are rejected", () => {
 
 test("legacy left/right camera hints remain supported", () => {
   assert.equal(inferCamera({ id: "old", duration: 4, camera: "left" }).move, "pan-left");
+});
+
+test("camera pass replaces the shared world transform and preserves overlays", () => {
+  const html = '<script>tl.fromTo("#scene-01-world",{scale:1},{scale:1.1,duration:8,ease:"none"},0);tl.fromTo("#scene-01-title",{opacity:0},{opacity:1},0);</script>';
+  const camera = cameraFor({ id: "scene-01", duration: 8, camera: { move: "fast-zoom-in", speed: "fast", moveDuration: 1 } });
+  const updated = applyCameraTimeline(html, "scene-01", camera);
+  assert.match(updated, /#scene-01-world.*duration:1/);
+  assert.match(updated, /#scene-01-title/);
+  assert.throws(() => applyCameraTimeline('<script>no camera target</script>', "scene-01", camera), /Could not locate/);
 });
