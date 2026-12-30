@@ -1,0 +1,64 @@
+
+import { gait } from "./upstream/gait.ts";
+
+const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
+const num = (value) => Number(value).toFixed(2);
+const pathFor = (points) => "M" + points.map(([x,y]) => num(x) + " " + num(y)).join(" L");
+
+export function lineArtCharacterMarkup(character) {
+  const id = character.id;
+  const stroke = esc(character.stroke || "#202020");
+  const fill = esc(character.fill || "#f8f5ec");
+  const width = Number(character.lineWidth ?? 2.1);
+  const scale = Number(character.scale ?? 1);
+  const left = Number(character.left ?? 42);
+  const top = Number(character.top ?? 38);
+  if (!/^[a-z0-9-]+$/.test(id || "")) throw new Error("Line-art character needs a safe id.");
+  if (![width, scale, left, top].every(Number.isFinite) || width <= 0 || scale <= 0) throw new Error("Invalid line-art character dimensions.");
+  return '<svg id="' + id + '-lineart" viewBox="0 0 100 150" aria-label="Animated line-art character" style="position:absolute;left:' + left + '%;top:' + top + '%;width:' + Number(character.width ?? 16) + '%;height:' + Number(character.height ?? 48) + '%;overflow:visible;transform:translate(-50%,-50%) scale(' + scale + ');">' +
+    '<g fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M40 43 Q28 51 31 70 L49 70 Q52 51 40 43Z" fill="' + fill + '"/>' +
+    '<circle cx="40" cy="29" r="12" fill="' + fill + '"/>' +
+    '<path id="' + id + '-lineart-arm-a" d="M34 49 L24 69 L22 82"/>' +
+    '<path id="' + id + '-lineart-arm-b" d="M46 49 L56 69 L58 82"/>' +
+    '<path id="' + id + '-lineart-leg-a" d="M40 70 L29 94 L28 119"/>' +
+    '<path id="' + id + '-lineart-leg-b" d="M40 70 L51 94 L52 119"/>' +
+    '<path id="' + id + '-lineart-foot-a" d="M28 119 l-7 1"/>' +
+    '<path id="' + id + '-lineart-foot-b" d="M52 119 l7 1"/>' +
+    '</g></svg>';
+}
+
+export function lineArtCharacterTimeline(character, duration, fps = 12) {
+  const id = character.id;
+  const kind = character.gait || "walk";
+  const solver = gait({ kind });
+  const rate = Math.max(4, Math.min(24, Number(fps) || 12));
+  const count = Math.max(2, Math.ceil(duration * rate));
+  const startAt = Math.max(0, Number(character.startAt ?? 0));
+  const endAt = Math.min(duration, startAt + Number(character.duration ?? duration));
+  const activeDuration = Math.max(0, endAt - startAt);
+  if (!activeDuration) return "";
+  const statements = [];
+  for (let i = 0; i <= Math.ceil(activeDuration * rate); i++) {
+    const local = Math.min(activeDuration, i / rate);
+    const pose = solver.pose(local / solver.period);
+    const leftFoot = pose.feet[0], rightFoot = pose.feet[1];
+    const leftLeg = pathFor([pose.hip, leftFoot.knee, leftFoot.ankle]);
+    const rightLeg = pathFor([pose.hip, rightFoot.knee, rightFoot.ankle]);
+    const leftShoe = pathFor([leftFoot.ankle, [leftFoot.ankle[0] - 7, leftFoot.ankle[1] + Math.tan(leftFoot.pitch * Math.PI / 180) * 7]]);
+    const rightShoe = pathFor([rightFoot.ankle, [rightFoot.ankle[0] - 7, rightFoot.ankle[1] + Math.tan(rightFoot.pitch * Math.PI / 180) * 7]]);
+    const armSwing = Math.sin(local / solver.period * Math.PI * 2) * 8;
+    const at = startAt + local;
+    statements.push('tl.set("#' + id + '-lineart-leg-a",{attr:{d:' + JSON.stringify(leftLeg) + '}},' + at.toFixed(4) + ');');
+    statements.push('tl.set("#' + id + '-lineart-leg-b",{attr:{d:' + JSON.stringify(rightLeg) + '}},' + at.toFixed(4) + ');');
+    statements.push('tl.set("#' + id + '-lineart-foot-a",{attr:{d:' + JSON.stringify(leftShoe) + '}},' + at.toFixed(4) + ');');
+    statements.push('tl.set("#' + id + '-lineart-foot-b",{attr:{d:' + JSON.stringify(rightShoe) + '}},' + at.toFixed(4) + ');');
+    statements.push('tl.set("#' + id + '-lineart-arm-a",{attr:{d:' + JSON.stringify(pathFor([[34,49],[24,69],[22 + armSwing,82]])) + '}},' + at.toFixed(4) + ');');
+    statements.push('tl.set("#' + id + '-lineart-arm-b",{attr:{d:' + JSON.stringify(pathFor([[46,49],[56,69],[58 - armSwing,82]])) + '}},' + at.toFixed(4) + ');');
+  }
+  return statements.join("");
+}
+
+export function lineArtStyles() {
+  return '.line-art-character{pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}';
+}
