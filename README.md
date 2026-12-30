@@ -340,12 +340,12 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 2 — Universal 2D motion core
 - [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
-- [ ] Implement reusable walk, run, idle, start/stop, turn, sit, rise, jump, fall and gesture motion.
+- [x] Add a validated action contract for idle, wave, point, explain, bow and turn gestures, with timed GSAP articulation for head, torso and arms.\n- [ ] Implement reusable start/stop, sit, rise, jump, fall and blended transitions.
 - [ ] Support head, torso, shoulder, elbow, wrist, hip, knee and ankle articulation where a rig exposes those joints.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
 - [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
-- [x] Add deterministic unit tests for gait output, character markup and timeline boundaries (execution pending).
+- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries and timed gesture-action validation (CI execution pending).
 
 #### Phase 3 — Automatic character preparation and rigging
 - [ ] Define a character asset contract that records body parts, pivots, proportions, layers and neutral pose.
@@ -379,7 +379,7 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Add render logs and an animation report identifying the motion engine, style adapter and assets used.
 
 #### Phase 7 — Proof of concept and quality gates
-- [ ] Create a short line-art scene with a character walking, stopping, gesturing and turning.
+- [ ] Create a short line-art scene with a character walking, stopping, gesturing and turning.\n- [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
 - [ ] Reuse the same motion specification with at least one non-line-art style adapter.
 - [ ] Verify character identity and proportions remain stable across poses.
 - [ ] Verify feet do not visibly slide, limbs do not detach, pivots do not drift and transitions do not snap.
@@ -404,7 +404,7 @@ The integration is **not complete** merely because upstream files are copied or 
 - [x] Upstream repository identified: `JDhruv14/line-art-animation`.
 - [x] Initial source inspection completed; gait, motion and animated-scene examples identified.
 - [x] Vendor upstream gait.ts, motion.ts and ink.ts with the MIT license notice.
-- [x] Add the first opt-in Line Art SVG renderer and connect it to Hyper-TS scene composition.
+- [x] Add the first opt-in Line Art SVG renderer and connect it to Hyper-TS scene composition.\n- [x] Add reusable timed gesture actions to the line-art renderer; visual quality remains unverified.
 - [x] Add a Line Art unit-test suite and include it in the render workflow test gate.
 - [x] Integration direction approved: reusable motion core with style-specific adapters.
 - [x] Plan and acceptance criteria recorded in this README.
@@ -420,4 +420,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved.
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
+**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and tests are added. Tests have not yet been executed in CI. The adapter currently draws a simple generic line-art figure; basic timed head/torso/arm gestures (wave, point, explain, bow and turn) are now wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
