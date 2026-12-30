@@ -3,11 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.19.0"
-  },
+  "engines": { "node": ">=22.19.0" },
   "scripts": {
     "build:project": "node scripts/build-project.mjs",
+    "camera:apply": "node scripts/apply-camera-direction.mjs",
     "render": "node scripts/render.mjs",
     "qc": "node scripts/qc.mjs",
     "audio:generate": "node scripts/generate-dialogue-audio.mjs",
