@@ -1,0 +1,197 @@
+{
+  "project": {
+    "title": "The Hare and the Tortoise — Full Dialogue",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "id": "scene-01",
+      "duration": 7.5,
+      "title": "HARE'S BOAST",
+      "subtitle": "Confidence without measure",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#39251d",
+      "endColor": "#a65c31",
+      "accent": "#ffd28a",
+      "camera": "left"
+    },
+    {
+      "id": "scene-02",
+      "duration": 7.5,
+      "title": "THE CHALLENGE",
+      "subtitle": "A race is proposed",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#1c382d",
+      "endColor": "#56886a",
+      "accent": "#d5e9a8",
+      "camera": "right"
+    },
+    {
+      "id": "scene-03",
+      "duration": 7.5,
+      "title": "THE RACE BEGINS",
+      "subtitle": "The hare races ahead",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#28435a",
+      "endColor": "#7aa2b7",
+      "accent": "#ffe0a0",
+      "camera": "left"
+    },
+    {
+      "id": "scene-04",
+      "duration": 7.5,
+      "title": "THE NAP",
+      "subtitle": "The hare gets overconfident",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#443324",
+      "endColor": "#ad8452",
+      "accent": "#f4d49a",
+      "camera": "right"
+    },
+    {
+      "id": "scene-05",
+      "duration": 7.5,
+      "title": "STEADY PROGRESS",
+      "subtitle": "The tortoise keeps moving",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#1c382d",
+      "endColor": "#56886a",
+      "accent": "#d5e9a8",
+      "camera": "left"
+    },
+    {
+      "id": "scene-06",
+      "duration": 7.5,
+      "title": "TOO LATE?",
+      "subtitle": "The hare wakes in panic",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#4a2a24",
+      "endColor": "#bb684a",
+      "accent": "#ffd28a",
+      "camera": "right"
+    },
+    {
+      "id": "scene-07",
+      "duration": 7.5,
+      "title": "THE FINISH",
+      "subtitle": "The tortoise wins",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#1c382d",
+      "endColor": "#56886a",
+      "accent": "#d5e9a8",
+      "camera": "left"
+    },
+    {
+      "id": "scene-08",
+      "duration": 7.5,
+      "title": "THE LESSON",
+      "subtitle": "Respect and consistency",
+      "eyebrow": "THE HARE AND THE TORTOISE",
+      "startColor": "#273747",
+      "endColor": "#728c9d",
+      "accent": "#ffe0a0",
+      "camera": "right"
+    }
+  ],
+  "audio": {
+    "speakers": {
+      "Hare": "Puck",
+      "Tortoise": "Charon"
+    },
+    "dialogues": [
+      {
+        "id": "hare-01",
+        "speaker": "Hare",
+        "text": "I'm the fastest animal around! Nobody can beat me!",
+        "start": 0.5,
+        "style": "Young male character, lively, playful confidence, clear natural English."
+      },
+      {
+        "id": "tortoise-01",
+        "speaker": "Tortoise",
+        "text": "Perhaps we should have a race.",
+        "start": 5,
+        "style": "Warm male character, calm, patient, measured pace, clear natural English."
+      },
+      {
+        "id": "hare-02",
+        "speaker": "Hare",
+        "text": "You want to race against ME?",
+        "start": 8.2,
+        "style": "Young male character, surprised and mocking, playful confidence, clear natural English."
+      },
+      {
+        "id": "tortoise-02",
+        "speaker": "Tortoise",
+        "text": "Yes. Let's race to the finish line.",
+        "start": 11.2,
+        "style": "Warm male character, calm and assured, measured pace, clear natural English."
+      },
+      {
+        "id": "hare-03",
+        "speaker": "Hare",
+        "text": "Ha! This will be easy!",
+        "start": 14.2,
+        "style": "Young male character, boastful, amused, energetic, clear natural English."
+      },
+      {
+        "id": "hare-04",
+        "speaker": "Hare",
+        "text": "Try to catch me!",
+        "start": 17.5,
+        "style": "Young male character, teasing, energetic, calling out, clear natural English."
+      },
+      {
+        "id": "hare-05",
+        "speaker": "Hare",
+        "text": "I'm so far ahead. I'll take a little nap!",
+        "start": 22,
+        "style": "Young male character, smug, relaxed, playful, clear natural English."
+      },
+      {
+        "id": "tortoise-03",
+        "speaker": "Tortoise",
+        "text": "One step at a time.",
+        "start": 30,
+        "style": "Warm male character, steady, gentle, quietly determined, clear natural English."
+      },
+      {
+        "id": "hare-06",
+        "speaker": "Hare",
+        "text": "What?! He's almost at the finish!",
+        "start": 38,
+        "style": "Young male character, startled, panicked, quick delivery, clear natural English."
+      },
+      {
+        "id": "hare-07",
+        "speaker": "Hare",
+        "text": "I lost... How is that possible?",
+        "start": 46,
+        "style": "Young male character, breathless, shocked, disappointed, clear natural English."
+      },
+      {
+        "id": "tortoise-04",
+        "speaker": "Tortoise",
+        "text": "I never stopped.",
+        "start": 49.2,
+        "style": "Warm male character, calm, humble, assured, clear natural English."
+      },
+      {
+        "id": "hare-08",
+        "speaker": "Hare",
+        "text": "I should never have underestimated you.",
+        "start": 52,
+        "style": "Young male character, sincere, regretful, respectful, clear natural English."
+      },
+      {
+        "id": "tortoise-05",
+        "speaker": "Tortoise",
+        "text": "Slow and steady wins the race.",
+        "start": 55.2,
+        "style": "Warm male character, wise, reassuring, measured pace, clear natural English."
+      }
+    ]
+  }
+}
