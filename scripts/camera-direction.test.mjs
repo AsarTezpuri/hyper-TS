@@ -7,6 +7,7 @@ test("panic scene selects a fast zoom that completes before scene end", () => {
   assert.equal(camera.move, "fast-zoom-in");
   assert.equal(camera.speed, "fast");
   assert.ok(camera.moveDuration < camera.duration);
+  assert.equal(camera.transformOrigin, "50% 50%");
 });
 
 test("quiet reflective scene selects a slow zoom-out", () => {
@@ -19,6 +20,7 @@ test("explicit camera override wins over inferred direction", () => {
   const camera = cameraFor({ id: "custom", title: "panic", duration: 5, camera: { move: "pan-up", speed: "fast", moveDuration: 0.8 } });
   assert.equal(camera.move, "pan-up");
   assert.equal(camera.moveDuration, 0.8);
+  assert.equal(camera.transformOrigin, "50% 50%");
 });
 
 test("slow pan aliases in story manifests normalize to supported pan moves", () => {
@@ -26,6 +28,14 @@ test("slow pan aliases in story manifests normalize to supported pan moves", () 
     const camera = cameraFor({ id: "pan-" + direction, duration: 5.625, camera: { move: "slow-pan-" + direction, speed: "slow", intensity: 1.08 } });
     assert.equal(camera.move, "pan-" + direction);
   }
+});
+
+test("subject focus controls the zoom anchor and validates normalized coordinates", () => {
+  const leftSubject = cameraFor({ id: "woodcutter-left", duration: 5.625, camera: { move: "slow-zoom-in", focusX: 0.28, focusY: 0.52, intensity: 1.2, moveDuration: 3.2 } });
+  assert.equal(leftSubject.transformOrigin, "28.000000000000004% 52%");
+  assert.equal(leftSubject.toScale, 1.2);
+  assert.equal(leftSubject.moveDuration, 3.2);
+  assert.throws(() => cameraFor({ id: "bad-focus", duration: 4, camera: { focusX: 1.2 } }), /focus coordinates/);
 });
 
 test("invalid intensity and duration are rejected", () => {
@@ -41,6 +51,7 @@ test("camera pass replaces the shared world transform and preserves overlays", (
   const html = '<script>tl.fromTo("#scene-01-world",{scale:1},{scale:1.1,duration:8,ease:"none"},0);tl.fromTo("#scene-01-title",{opacity:0},{opacity:1},0);</script>';
   const camera = cameraFor({ id: "scene-01", duration: 8, camera: { move: "fast-zoom-in", speed: "fast", moveDuration: 1 } });
   const updated = applyCameraTimeline(html, "scene-01", camera);
+  assert.match(updated, /#scene-01-world.*transformOrigin/);
   assert.match(updated, /#scene-01-world.*duration:1/);
   assert.match(updated, /#scene-01-title/);
   assert.throws(() => applyCameraTimeline('<script>no camera target</script>', "scene-01", camera), /Could not locate/);
