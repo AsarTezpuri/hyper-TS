@@ -45,8 +45,8 @@ export function characterTimeline(characters) {
   return characters.map(c => {
     const frameDuration = 1 / c.fps;
     const steps = Math.max(1, Math.ceil(c.duration * c.fps));
-    let script = 'tl.set("#' + c.id + '",{left:' + c.fromX + '},' + c.startAt + ');';
-    script += 'tl.to("#' + c.id + '",{left:' + c.toX + ',duration:' + c.duration + ',ease:"none"},' + c.startAt + ');';
+    let script = 'tl.set("#' + c.id + '",{left:"' + c.fromX + '%"},' + c.startAt + ');';
+    script += 'tl.to("#' + c.id + '",{left:"' + c.toX + '%",duration:' + c.duration + ',ease:"none"},' + c.startAt + ');';
     for (let step = 0; step < steps; step++) {
       const active = step % c.frames.length;
       for (let frame = 0; frame < c.frames.length; frame++)
