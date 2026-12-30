@@ -14,9 +14,11 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [ ] Actual image-file ingestion and render verified end-to-end with a dedicated image fixture.
 - [ ] Layered composition and parallax when separate layers are supplied.
 - [ ] Scene transitions and optional environmental effects.
-- [ ] Optional user-supplied audio track support and timing.
+- [x] Optional user-supplied narration audio input, timing and volume controls implemented; end-to-end test with an actual HayaiTTS export pending.
 - [x] Generate a standalone 30-second procedural ambient music bed without paid services or API credits.
+- [x] Add optional narration track support without requiring a TTS API or cloud model.
 - [ ] Verify the generated soundtrack by listening and confirm its audio metadata.
+- [ ] Test a real HayaiTTS-exported narration file through render and QC.
 - [x] A 30-second, three-scene MP4 has rendered successfully in GitHub Actions.
 - [x] FFprobe QC passed for non-empty file, video/audio streams, 1920×1080 dimensions and 30-second duration.
 - [x] GitHub Actions uploaded the MP4 and QC report; artifact download and extraction were verified.
@@ -38,6 +40,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Artifact upload, download and extraction verified.
 - [x] Fresh render confirms the newline visual defect is fixed.
 - [ ] Actual image-file ingestion test completed.
+- [ ] HayaiTTS narration file ingestion/render test completed.
 - [ ] Standalone soundtrack artifact rendered, downloaded and listened to.
 - [ ] Failure handling and rerun behavior verified.
 - [ ] README and examples match the tested implementation.
@@ -53,6 +56,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - [x] Render/QC scripts and GitHub Actions workflow committed.
 - [x] Product direction expanded to manual-image 2.5D motion plus character-animation roadmap.
 - [x] Manual image ingestion and configurable pan/zoom added to builder; dedicated image-file render test pending.
+- [x] HayaiTTS external narration input contract added; actual audio-file test pending.
 - [x] Workflow run #11 passed render, QC and artifact upload.
 - [x] Run #11 artifact inspected; 30-second MP4, H.264/AAC, 1920×1080 at 30 fps.
 - [x] Manual frame inspection identified literal backslash-n text between scene hosts.
@@ -77,8 +81,8 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 
 ## Progress accounting
 
-- Provisional verified progress: 45%.
-- The three-scene render pipeline, automated QC, artifact delivery and clean visual output are demonstrated.
+- Provisional verified progress: 50%.
+- The three-scene render pipeline, automated QC, artifact delivery and clean visual output are demonstrated. HayaiTTS audio import support is implemented in code but not yet verified with a real exported voice file.
 - Do not count roadmap documentation as implemented functionality.
 - Increase progress only when additional features pass real build/render/QC checks.
 
@@ -88,7 +92,7 @@ Build a standalone image-to-motion MP4 engine using manually supplied scene imag
 - Do not copy the HyperFrames monorepo into this project; consume the published CLI.
 - No paid AI media API, credits, or secrets for the core pipeline.
 - Prefer open-source/local tools for character animation; document hardware/runtime needs honestly.
-- Procedural test visuals/audio are placeholders, not production artwork or narration. The new audio is an original ambient instrumental bed, not voice narration.
+- Procedural test visuals/audio are placeholders, not production artwork or narration. The ambient bed is original instrumental audio; narration must be exported from HayaiTTS and supplied as an input file.
 - Do not claim a successful render or feature until it has been run and inspected.
 - Keep this repository isolated. No edits to TaleSmith, TS-assets, pawn-storage, or upstream HyperFrames fork.
 

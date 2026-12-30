@@ -62,6 +62,25 @@ The current prototype contains a deterministic multi-scene test, procedural fall
 
 A successful CI run with a non-empty MP4 and passing QC is still required before the render pipeline can be considered operational.
 
+## HayaiTTS narration input
+
+Voice generation happens separately on the user's Android device with HayaiTTS. Hyper-TS does not run HayaiTTS, download its models, or call a cloud TTS API. Export/share the generated voice audio from HayaiTTS, place it inside this repository (for example `assets/audio/narration.wav`), then set the optional audio fields in `story.json`:
+
+```json
+{
+  "audio": {
+    "narration": "assets/audio/narration.wav",
+    "narrationStart": 0,
+    "narrationDuration": 30,
+    "narrationVolume": 1.0
+  }
+}
+```
+
+Supported input formats: WAV, MP3, M4A, AAC, OGG and FLAC. Paths must remain inside the repository. The narration is copied into the HyperFrames project as a separate audio clip; the procedural ambient bed remains a quieter, independent background track. Set `narrationDuration` to the intended clip duration and keep it within the project timeline. If no narration is configured, the existing ambient-only demo behavior remains unchanged.
+
+HayaiTTS currently lists Hindi voices (including Pratham, Priyamvada and Rohan) and an Urdu voice (Fasih, ur-PK). Voice availability is not a quality guarantee; audition the voices on-device before using them. HayaiTTS is an Android on-device TTS engine, so this workflow intentionally uses exported audio rather than trying to call the phone-local engine from GitHub Actions.
+
 ## Runtime
 
 - Node.js >= 22.19
@@ -101,7 +120,7 @@ downloadable MP4 artifact
 
 - No separate dashboard, website or APK.
 - No mandatory paid AI provider, credits or external media-generation API.
-- The built-in soundtrack is procedural instrumental ambience, not speech or narration; it can be replaced with a user-supplied audio file in a later audio-input milestone.
+- The built-in soundtrack is procedural instrumental ambience, not speech or narration. HayaiTTS narration is supplied separately as an exported audio file and mixed as an independent track.
 - No claim that static images can produce natural human motion without additional animation data or tooling.
 - No TaleSmith integration until this standalone engine is verified.
 

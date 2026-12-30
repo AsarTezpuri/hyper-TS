@@ -11,6 +11,8 @@ if (!Array.isArray(manifest.scenes) || manifest.scenes.length < 1) {
   throw new Error("story.json must contain at least one scene.");
 }
 const totalDuration = manifest.scenes.reduce((sum, scene) => sum + Number(scene.duration || 0), 0);
+const audioConfig = manifest.audio || {};
+const narrationConfig = audioConfig.narration || null;
 if (!(width > 0 && height > 0 && fps > 0 && totalDuration > 0)) {
   throw new Error("Project dimensions, fps and total duration must be positive.");
 }
@@ -53,6 +55,29 @@ function prepareSceneImage(scene) {
   copyFileSync(source, path.join(assetDir, filename));
   return filename;
 }
+function prepareNarration() {
+  if (!narrationConfig) return null;
+  const source = path.resolve(repo, narrationConfig);
+  const relative = path.relative(repo, source);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw new Error("Narration audio must be inside the repository: " + narrationConfig);
+  }
+  const ext = path.extname(source).toLowerCase();
+  if (![".wav", ".mp3", ".m4a", ".aac", ".ogg", ".flac"].includes(ext)) {
+    throw new Error("Unsupported narration audio format: " + ext);
+  }
+  const filename = "narration" + ext;
+  copyFileSync(source, path.join(assetDir, filename));
+  const start = Number(audioConfig.narrationStart ?? 0);
+  const duration = Number(audioConfig.narrationDuration ?? (totalDuration - start));
+  const volume = Number(audioConfig.narrationVolume ?? 1);
+  if (start < 0 || duration <= 0 || start + duration > totalDuration + 0.001 || volume < 0 || volume > 2) {
+    throw new Error("Invalid narrationStart, narrationDuration or narrationVolume in story.json.");
+  }
+  return { file: filename, start, duration, volume, source: narrationConfig };
+}
+const narration = prepareNarration();
+
 function sceneHtml(scene, imageFile) {
   const motion = scene.motion || {};
   const zoomFrom = Number(motion.zoomFrom ?? 1.02);
@@ -104,7 +129,8 @@ const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><me
   '<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script></head><body>' +
   '<style>html,body{margin:0;padding:0;background:#101820;color:#fff}#root{color:#fff}</style><div id="root" data-composition-id="main" data-start="0" data-duration="' + totalDuration + '" data-width="' + width + '" data-height="' + height + '">' +
   hosts.join("\n") +
-  '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="2" data-volume="0.12"></audio>' +
+  (narration ? '<audio id="narration" class="clip" src="assets/' + narration.file + '" data-start="' + narration.start + '" data-duration="' + narration.duration + '" data-track-index="2" data-volume="' + narration.volume + '" preload="auto"></audio>' : '') +
+  '<audio id="music-bed" class="clip" src="assets/music-bed.mp3" data-start="0" data-duration="' + totalDuration + '" data-track-index="3" data-volume="0.12"></audio>' +
   '</div><script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script></body></html>';
 writeFileSync(path.join(out, "index.html"), rootHtml);
 const ambientTones = [
@@ -119,5 +145,5 @@ execFileSync("ffmpeg", [
   "-af", "lowpass=f=1400,aecho=0.8:0.7:75:0.22,volume=0.35,afade=t=in:st=0:d=2,afade=t=out:st=" + Math.max(0, totalDuration - 3) + ":d=3",
   "-ac", "2", "-codec:a", "libmp3lame", "-b:a", "160k", path.join(assetDir, "music-bed.mp3")
 ], { stdio: "inherit" });
-writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords }, null, 2));
+writeFileSync(path.join(out, "experiment-manifest.json"), JSON.stringify({ title: manifest.project.title, width, height, fps, duration: totalDuration, scenes: sceneRecords, audio: { narration } }, null, 2));
 console.log("Built " + manifest.scenes.length + " scenes (" + totalDuration + "s) in " + out);

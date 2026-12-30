@@ -15,10 +15,13 @@ const streams = probe.streams || [];
 const videoStream = streams.find((s) => s.codec_type === "video");
 const audioStream = streams.find((s) => s.codec_type === "audio");
 const actualDuration = Number(probe.format && probe.format.duration || 0);
+const narrationExpected = expected.audio && expected.audio.narration;
+const narrationAssetPresent = !narrationExpected || statSync(path.join(repo, "render-project", "assets", narrationExpected.file)).size > 1000;
 const checks = {
   fileExistsAndNonEmpty: bytes > 10000,
   videoStreamPresent: Boolean(videoStream),
   audioStreamPresent: Boolean(audioStream),
+  narrationAssetPresent,
   dimensionsMatch: videoStream && videoStream.width === expected.width && videoStream.height === expected.height,
   durationWithinOneSecond: Math.abs(actualDuration - expected.duration) <= 1
 };
