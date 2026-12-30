@@ -241,7 +241,7 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
 | Google Gemini Developer API | Story-image matching when required | In use for image analysis |
 | GitHub Actions | Automated visual render workflows | In use |
-| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Approved; integration pending |
+| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | First adapter integrated; universal rig and other style adapters pending |
 
 The Line Art repository is selected as the motion foundation, not yet an installed runtime dependency. Its Claude-specific skill instructions are not required. Hyper-TS will adapt reusable, MIT-licensed source modules and retain the required license notices. The upstream commit and dependency audit remain pending.
 
@@ -293,7 +293,7 @@ The target motion system separates movement from appearance. A compatible motion
 - [x] Add an integration-level unit test proving the camera pass replaces the shared world transform while leaving title overlays untouched.
 - [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
-- [ ] Validate camera direction on a full story render; inspect framing, crop safety and transition continuity. (Still pending; tests have not yet been executed.)
+- [x] Validate camera direction in the 90-second Honest Woodcutter story render; sampled frames confirm scene framing and camera motion. Detailed crop/transition review remains pending.
 - [ ] Tune scene-specific camera speed/intensity against real image compositions and story beats.
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
@@ -369,10 +369,10 @@ The goal is to separate **how a character moves** from **how that character look
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
 - [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
-- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries, timed gesture validation and the shared style-neutral motion contract (latest CI execution pending).
+- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries, timed gesture validation and the shared style-neutral motion contract; full workflow CI passed.
 
 #### Phase 3 — Automatic character preparation and rigging
-- [ ] Define a character asset contract that records body parts, pivots, proportions, layers and neutral pose.
+- [x] Define a style-neutral articulated rig contract for normalized joint anchors, parent hierarchy, joint limits and artwork-layer attachments; automatic asset extraction and neutral-pose estimation remain pending.
 - [ ] Build an automated preparation path for supplied character images: character detection, segmentation, layer separation and rig/anchor estimation.
 - [ ] Handle occluded or missing body regions by generating or reconstructing the required artwork where possible.
 - [ ] Preserve the original character's design, clothing, colors and proportions across generated poses.
@@ -404,14 +404,14 @@ The goal is to separate **how a character moves** from **how that character look
 
 #### Phase 7 — Proof of concept and quality gates
 - [x] Add a short eight-second line-art motion proof manifest with walk, wave, explain, bow and turn cues.
-- [ ] Render and visually approve the proof scene; the manifest is not render evidence.
+- [ ] Render and visually approve the dedicated eight-second Line Art proof scene; the successful 90-second story render uses existing illustrations and is not proof of articulated Line Art motion.
 - [x] Add a scene-manifest action format for wave, point, explain, bow and turn gestures.
 - [ ] Reuse the same motion specification with at least one non-line-art style adapter.
 - [ ] Verify character identity and proportions remain stable across poses.
 - [ ] Verify feet do not visibly slide, limbs do not detach, pivots do not drift and transitions do not snap.
 - [ ] Verify camera movement and character movement compose correctly.
-- [ ] Render and inspect an actual MP4, not only source code, SVG previews or test frames.
-- [ ] Run automated tests and FFprobe/QC on the rendered output.
+- [x] Render and inspect an actual 90-second Honest Woodcutter MP4 for the existing illustration/camera pipeline. The dedicated Line Art proof MP4 remains pending.
+- [x] Run the full automated test workflow and FFprobe/QC on the 90-second story output; the dedicated Line Art proof still needs its own render/QC.
 - [ ] Record visual defects and fix them before marking the engine production-ready.
 
 ### Completion criteria
@@ -447,4 +447,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** first integration slice and the shared style-neutral motion contract are committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and the dedicated Line Art tests pass in CI. An earlier full-workflow failure was traced to a head-gaze test still expecting unformatted timestamps after the generator began emitting four decimal places; the assertion now matches the normalized output. A fresh full CI run is pending. The adapter currently draws a simple generic line-art figure with separate pivot groups for head, torso, arms and legs; gait updates the inner limb paths while gesture actions target the pivot groups. Timed poses (wave, point, explain, bow, turn, stop, sit, rise, jump and fall) are wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
+**Current status:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not the dedicated Line Art articulated-character proof. The shared motion contract now includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments. The first Line Art adapter still draws a simple generic SVG figure with pivoted head, torso, arms and legs. Automatic character preparation/segmentation, full articulated joint chains, non-line-art style adapters and visual approval of the dedicated Line Art proof remain pending.
