@@ -358,13 +358,13 @@ The goal is to separate **how a character moves** from **how that character look
 - [x] Review the upstream library modules, examples, package requirements and MIT license; full example/style guide audit remains pending.
 - [x] Identify reusable motion primitives: gait, two-bone leg solving, arm swing, spring/pendulum motion and easing.
 - [ ] Separate reusable engine code from Claude-specific skill instructions and prompts.
-- [ ] Define a Hyper-TS-owned TypeScript motion API and adapter boundary.
+- [x] Define a Hyper-TS-owned, style-neutral motion contract for action timing, gait selection, character lifetime and pose blend semantics; richer rig/joint APIs remain pending.
 - [x] Confirm the dependency-free upstream motion modules can be loaded by Node 22.19+ using native TypeScript stripping; full render compatibility remains pending.
 
 #### Phase 2 — Universal 2D motion core
 - [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
 - [x] Add a validated action contract for idle, wave, point, explain, bow, turn, stop, sit, rise, jump and fall poses, with timed GSAP articulation for head, torso, arms and legs.
-- [ ] Add smooth blended transitions between gait cycles and the new stop/sit/rise/jump/fall poses; current poses are timed articulations, not a complete physical rig.
+- [x] Add shared smooth blend-in/hold/blend-out semantics and feed the pose envelope into the gait solver for stop/sit/rise/jump/fall; current poses remain timed articulations, not a complete physical rig.
 - [x] Add pivoted SVG groups so head, torso, arms and legs can rotate independently while gait updates the inner path geometry. Full shoulder/elbow/wrist and hip/knee/ankle joint chains remain pending.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
 - [ ] Support facing direction, speed, stride length, timing, easing and motion blending.
@@ -437,7 +437,7 @@ The integration is **not complete** merely because upstream files are copied or 
 - [x] Plan and acceptance criteria recorded in this README.
 - [x] User approved Line Art Animation as the final motion-engine foundation for Hyper-TS.
 - [ ] Upstream commit pinned and full dependency/license audit completed.
-- [ ] Motion API and adapter contract implemented.
+- [x] First style-neutral motion contract implemented; richer rig/joint schema and cross-style adapter contract remain pending.
 - [ ] Universal motion core integrated beyond the first gait adapter.
 - [ ] Automatic character preparation/rigging implemented.
 - [ ] First line-art adapter integrated.
@@ -447,4 +447,4 @@ The integration is **not complete** merely because upstream files are copied or 
 - [ ] Real MP4 proof-of-concept visually approved (proof manifest exists; MP4 render and visual review pending).
 - [ ] Regression tests and production acceptance completed.
 
-**Current status:** first integration slice is committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and the dedicated Line Art tests pass in CI. An earlier full-workflow failure was traced to a head-gaze test still expecting unformatted timestamps after the generator began emitting four decimal places; the assertion now matches the normalized output. A fresh full CI run is pending. The adapter currently draws a simple generic line-art figure with separate pivot groups for head, torso, arms and legs; gait updates the inner limb paths while gesture actions target the pivot groups. Timed poses (wave, point, explain, bow, turn, stop, sit, rise, jump and fall) are wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
+**Current status:** first integration slice and the shared style-neutral motion contract are committed on `integrate/line-art-motion-core`: upstream gait/motion/ink sources and MIT notice are vendored, an opt-in SVG character adapter is wired into scene composition, and the dedicated Line Art tests pass in CI. An earlier full-workflow failure was traced to a head-gaze test still expecting unformatted timestamps after the generator began emitting four decimal places; the assertion now matches the normalized output. A fresh full CI run is pending. The adapter currently draws a simple generic line-art figure with separate pivot groups for head, torso, arms and legs; gait updates the inner limb paths while gesture actions target the pivot groups. Timed poses (wave, point, explain, bow, turn, stop, sit, rise, jump and fall) are wired through the action contract. Automatic character design transfer, richer body/gesture rigs, cross-style adapters and a real MP4 proof remain pending.
