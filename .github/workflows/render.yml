@@ -46,12 +46,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Validate voice-direction unit tests
+        run: node --test scripts/voice-direction.test.mjs
       - name: Arrange shuffled story images against scene descriptions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: examples/hare-tortoise-full.json
         run: npm run images:arrange
-      - name: Analyze story and automatically direct every character voice\n        env:\n          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}\n          STORY_FILE: examples/hare-tortoise-full.json\n        run: node scripts/analyze-voice-direction.mjs\n      - name: Generate every character dialogue with Gemini TTS
+      - name: Analyze story and automatically direct every character voice
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORY_FILE: examples/hare-tortoise-full.json
+        run: node scripts/analyze-voice-direction.mjs
+      - name: Generate every character dialogue with Gemini TTS
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           STORY_FILE: examples/hare-tortoise-full.json
@@ -73,7 +80,8 @@ jobs:
           name: hyper-ts-render-${{ github.run_number }}
           path: |
             artifacts/hyper-ts-demo.mp4
-            artifacts/qc-report.json\n            artifacts/voice-direction-report.json
+            artifacts/qc-report.json
+            artifacts/voice-direction-report.json
             assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
