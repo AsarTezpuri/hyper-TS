@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const allowed = new Set(["slow-zoom-in","slow-zoom-out","fast-zoom-in","fast-zoom-out","pan-left","pan-right","pan-up","pan-down","push-in","pull-out","static"]);
+const allowed = new Set(["slow-zoom-in","slow-zoom-out","fast-zoom-in","fast-zoom-out","pan-left","pan-right","pan-up","pan-down","slow-pan-left","slow-pan-right","slow-pan-up","slow-pan-down","push-in","pull-out","static"]);
 export function validateCameraPlan(manifest) {
   if (!Array.isArray(manifest?.scenes) || !manifest.scenes.length) throw new Error("Camera plan needs at least one scene.");
   const errors = [];
