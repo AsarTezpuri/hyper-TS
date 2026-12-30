@@ -12,6 +12,7 @@
     "qc": "node scripts/qc.mjs",
     "audio:generate": "node scripts/generate-dialogue-audio.mjs",
     "audio:voiceover": "node scripts/generate-voice-over.mjs",
-    "captions:burn": "node scripts/burn-captions.mjs"
+    "captions:burn": "node scripts/burn-captions.mjs",
+    "images:arrange": "node scripts/arrange-images.mjs"
   }
 }
