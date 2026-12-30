@@ -134,7 +134,7 @@ function sceneHtml(scene, imageFile, characters = []) {
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
     'window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});' +
-    'tl.fromTo("#' + id + '-bg",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
+    'tl.fromTo("#' + id + '-world",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
     characterTimeline(characters) +
     'tl.fromTo("#' + id + '-eyebrow",{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:"power3.out"},.35);' +
     'tl.fromTo("#' + id + '-title",{opacity:0,y:42,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out"},.8);' +
