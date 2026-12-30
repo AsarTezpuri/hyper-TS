@@ -316,3 +316,14 @@ Example:
 ```
 
 This is authored 2D ballistic-style choreography, not a physics simulation: gravity, collision, mass and bounce are not simulated. Tune endpoint percentages and arc for each composition.
+
+
+### Place and drop
+
+Use `place` to detach a held object from its hand, move it to a scene coordinate and settle it with a small bounce. Coordinates are scene percentages; `landX` and `landY` set the final position. The default bounce can be disabled with `"bounce": false`, or tuned with `bounceHeight`. The prop remains visible at its landing position after the cue.
+
+```json
+{ "type": "place", "actor": "hare", "object": "parcel", "arm": "right", "start": 5.0, "duration": 1.0, "landX": 42, "landY": 72, "bounceHeight": 3 }
+```
+
+A `release` cue also performs a scene-level drop and settle; use `place` when an explicit landing position is intended.
