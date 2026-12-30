@@ -64,6 +64,7 @@ jobs:
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
+          npm run test:motion-contract
           node --test scripts/voice-direction.test.mjs
           node --test scripts/character-motion.test.mjs
           node --test scripts/character-expressions.test.mjs
