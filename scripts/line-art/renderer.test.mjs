@@ -35,6 +35,7 @@ test("line-art timeline samples deterministic articulated poses within character
 });
 
 
+// The same blend envelope is passed into the upstream gait solver's pose(phase, go) argument.
 test("gait eases into stationary actions and resumes after their blend-out", () => {
   const [stop] = normalizeLineArtActions({ actions: [{ type: "stop", start: 1, duration: 1 }] }, 4);
   assert.equal(lineArtGaitDrive(1, [stop]), 1);
