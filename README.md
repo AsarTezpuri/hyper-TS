@@ -66,7 +66,7 @@ Example explicit scene override:
 }
 ```
 
-Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
+Fast moves use a short configurable move duration and then hold their final framing; slow moves span the scene. Each render writes an auditable camera-direction report. Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
 
 ## Dialogue spacing and emotional delivery
 
@@ -141,7 +141,7 @@ For a natural walk/run cycle, supply multiple transparent pose frames in the cor
 
 ## Limits
 
-Camera movement is now generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Character walking, lip-sync, facial expression and gestures are not implemented yet.
+Camera movement is generated as a scene-level timeline pass, but its visual quality still needs full-story render verification. Frame-based character overlays and motion presets are implemented; natural walk/run quality depends on supplied multi-pose frame sequences and still needs render verification. A single cut-out moves as one layer and does not create articulated limbs. Audio-aligned lip-sync and emotion-matched facial expression are not implemented yet.
 
 ## Security
 
