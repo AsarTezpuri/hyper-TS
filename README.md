@@ -111,6 +111,23 @@ Example:
 
 The contract is optional and backward-compatible with existing manifests. Validation writes `artifacts/shot-continuity-report.json`; a scene without a continuity declaration is left unchanged. Run `npm run continuity:validate` and `npm run test:continuity` locally or in CI.
 
+## Visual asset identity and continuity
+
+The optional `assetCatalog` and per-scene `assetRefs` contract keeps character, location, prop, effect and keyframe assets traceable across a story. Catalog entries carry a stable ID, source path, version and concise identity/purpose description. Each shot reference names the asset ID and explains its shot-specific use; optional state labels make changes explicit. Character state variants require `stateChangesAllowed: true` so a different pose or costume is not silently treated as the same approved design. When enabled, CI checks catalog integrity, unknown references, role mismatches and missing source files, then writes `artifacts/asset-continuity-report.json`. Legacy manifests without an asset catalog remain unchanged. This is metadata/file validation, not visual recognition: it does not claim to detect a face mismatch or judge image quality.
+
+Example:
+
+```json
+{
+  "assetCatalog": [
+    { "id": "woodcutter-main", "kind": "character", "path": "assets/characters/woodcutter.png", "version": "v1", "description": "Woodcutter identity reference in brown work clothes" }
+  ],
+  "scenes": [
+    { "id": "scene-01", "assetRefs": [{ "assetId": "woodcutter-main", "use": "walking wide shot", "state": "walking" }] }
+  ]
+}
+```
+
 ## Two-character interaction choreography
 
 Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:

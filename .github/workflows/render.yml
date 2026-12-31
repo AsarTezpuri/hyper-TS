@@ -112,6 +112,12 @@ jobs:
         run: |
           npm run continuity:validate
           npm run test:continuity
+      - name: Validate visual asset continuity
+        env:
+          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+        run: |
+          npm run assets:validate
+          npm run test:asset-continuity
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
