@@ -57,6 +57,7 @@ export function compileRasterRigTimeline(input, tracks, sceneDuration) {
     seen.add(track.joint);
     let previousEnd = -Infinity;
     for (const [index,frame] of track.keyframes.entries()) {
+      if (!frame || typeof frame !== "object") throw new Error("Invalid raster rig keyframe " + index + " for joint " + track.joint + ".");
       const at=Number(frame.at), duration=Number(frame.duration), angle=Number(frame.angle), easing=frame.easing??"ease-in-out";
       if (!finite(at)||!finite(duration)||!finite(angle)||at<0||duration<=0||at+duration>Number(sceneDuration)+0.001||
           angle < -180||angle>180||at<previousEnd||!Object.hasOwn(EASING,easing)) {
