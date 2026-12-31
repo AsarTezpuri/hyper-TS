@@ -1,0 +1,71 @@
+{
+  "project": {
+    "title": "Honest Woodcutter — 10 Second Director Proof",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "genre": "Visual motion proof",
+  "synopsis": "A three-shot, ten-second test using the first three existing Honest Woodcutter images in their established story order.",
+  "tone": "Warm illustrated fairy tale",
+  "scenes": [
+    {
+      "id": "proof-scene-01",
+      "duration": 3.333333,
+      "title": "THE WOODCUTTER ARRIVES",
+      "subtitle": "A quiet walk through the forest.",
+      "description": "The woodcutter walks through the forest carrying his axe.",
+      "image": "assets/images/img_01.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "slow",
+        "intensity": 1.12,
+        "moveDuration": 3.333333,
+        "focusX": 0.5,
+        "focusY": 0.52,
+        "ease": "power2.out",
+        "reason": "Hold the woodcutter as the subject while gently pushing in.",
+        "director": "ChatGPT visual director"
+      }
+    },
+    {
+      "id": "proof-scene-02",
+      "duration": 3.333333,
+      "title": "A DAY OF HARD WORK",
+      "subtitle": "He begins chopping wood beside the pond.",
+      "description": "The woodcutter grips his axe and chops into the tree stump.",
+      "image": "assets/images/img_02.png",
+      "camera": {
+        "move": "slow-zoom-in",
+        "speed": "fast",
+        "intensity": 1.16,
+        "moveDuration": 2.8,
+        "focusX": 0.28,
+        "focusY": 0.52,
+        "ease": "power2.out",
+        "reason": "Keep the focal point on the woodcutter positioned left of frame.",
+        "director": "ChatGPT visual director"
+      }
+    },
+    {
+      "id": "proof-scene-03",
+      "duration": 3.333334,
+      "title": "THE AXE SLIPS",
+      "subtitle": "His grip suddenly gives way.",
+      "description": "The axe slips from the woodcutter's hands; his fingers reach after it.",
+      "image": "assets/images/img_03.png",
+      "camera": {
+        "move": "slow-pan-down",
+        "speed": "slow",
+        "intensity": 1,
+        "focusX": 0.5,
+        "focusY": 0.55,
+        "panAmount": 1,
+        "moveDuration": 3.333334,
+        "flickerStrength": 0,
+        "reason": "Follow the slipping hands downward toward the falling axe.",
+        "director": "ChatGPT visual director"
+      }
+    }
+  ]
+}
