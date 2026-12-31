@@ -53,3 +53,21 @@ test("leaves camera and environment beats to their dedicated adapters", () => {
   const result = applyAnimationDirection(input);
   assert.equal(result.report.skipped, 2);
 });
+
+test("compiles move beats into timed gait windows instead of continuous walking", () => {
+  const input = {
+    id: "timed-walk", duration: 5,
+    characters: [{ id: "walker", engine: "line-art", gait: "walk" }],
+    animationDirection: { beats: [
+      { at: 1, duration: 2, subject: "walker", action: "move", keyPose: "Walks toward the pond", spacing: "ease-in-out" }
+    ] }
+  };
+  const result = applyAnimationDirection(input);
+  assert.deepEqual(result.scene.characters[0].gaitWindows, [
+    { type: "walk", start: 1, duration: 2, blendIn: 0.18, blendOut: 0.18 }
+  ]);
+  assert.equal(result.report.generated, 1);
+  assert.equal(result.report.skipped, 0);
+  assert.equal(result.report.beats[0].status, "compiled-gait-window");
+  assert.equal(input.characters[0].gaitWindows, undefined);
+});
