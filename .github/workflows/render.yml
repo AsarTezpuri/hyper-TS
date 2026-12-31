@@ -121,6 +121,7 @@ jobs:
       - name: Validate visual motion and camera unit tests
         run: |
           npm run test:line-art
+          npm run test:raster-rig
           npm run test:motion-contract
           npm run test:woodcutter-order
           node --test scripts/character-motion.test.mjs
@@ -179,6 +180,7 @@ jobs:
             artifacts/shot-continuity-report.json
             render-project/animation-direction-adapter-report.json
             render-project/line-art-motion-report.json
+            render-project/raster-rig-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
