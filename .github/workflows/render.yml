@@ -180,6 +180,7 @@ jobs:
             artifacts/shot-continuity-report.json
             render-project/animation-direction-adapter-report.json
             render-project/line-art-motion-report.json
+            render-project/raster-rig-motion-report.json
             assets/audio/*.wav
           if-no-files-found: warn
           retention-days: 7
