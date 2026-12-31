@@ -130,12 +130,6 @@ jobs:
           node --test scripts/camera-direction.test.mjs
           npm run test:animation-direction
           npm run test:animation-direction-adapter
-      - name: Arrange shuffled story images against scene descriptions
-        if: ${{ inputs.story_file == 'examples/hare-tortoise-full.json' }}
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
-        run: npm run images:arrange
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
