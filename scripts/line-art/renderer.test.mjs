@@ -105,3 +105,24 @@ test("line-art root transform is GSAP-owned and honors initial facing", () => {
   assert.match(timeline,/xPercent:-50,yPercent:-50,scale:1.2,scaleX:-1/);
   assert.doesNotMatch(lineArtCharacterMarkup({id:"hero"}),/transform:translate/);
 });
+
+test("director gait windows start, hold and settle movement at authored beat times", () => {
+  const [window] = normalizeTimedMotionActions([
+    { type: "walk", start: 1, duration: 2, blendIn: 0.2, blendOut: 0.3 }
+  ], 4, ["walk"]);
+  assert.equal(lineArtGaitDrive(0.99, [], [window]), 0);
+  assert.equal(lineArtGaitDrive(1, [], [window]), 0);
+  assert.ok(lineArtGaitDrive(1.1, [], [window]) > 0.8);
+  assert.equal(lineArtGaitDrive(1.5, [], [window]), 1);
+  assert.ok(lineArtGaitDrive(2.8, [], [window]) > 0.8);
+  assert.equal(lineArtGaitDrive(3, [], [window]), 0);
+  assert.equal(lineArtGaitDrive(2, [{ type: "stop", start: 1.5, duration: 1, blendIn: 0, blendOut: 0 }], [window]), 0);
+  assert.throws(() => lineArtCharacterTimeline({
+    id: "hero", gait: "walk", duration: 2,
+    gaitWindows: [{ type: "walk", start: 1.5, duration: 1 }]
+  }, 2), /Invalid timing/);
+});
+
+test("legacy line-art characters keep continuous gait when no director windows are supplied", () => {
+  assert.equal(lineArtGaitDrive(1, [], null), 1);
+});
