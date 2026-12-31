@@ -100,21 +100,21 @@ jobs:
         run: node --test scripts/validate-intake.test.mjs
       - name: Validate image-by-image camera plan
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         run: npm run camera:validate
       - name: Validate director-led animation plan
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         run: npm run animation:validate
       - name: Validate director-led shot continuity
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         run: |
           npm run continuity:validate
           npm run test:continuity
       - name: Validate visual asset continuity
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         run: |
           npm run assets:validate
           npm run test:asset-continuity
@@ -135,7 +135,7 @@ jobs:
         run: npm run test:final-edit
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
           VIDEO_ASPECT: ${{ inputs.resolution || '16:9' }}
           DOWNLOAD_QUALITY: ${{ inputs.download_quality || '240p' }}
           ART_STYLE: ${{ inputs.art_style || '' }}
@@ -145,17 +145,17 @@ jobs:
         run: npm run build:project
       - name: Apply emotion-matched character expressions
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         run: node scripts/apply-character-expressions.mjs
       - name: Apply independent head-gaze direction
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         if: ${{ (inputs.audio_mode || 'visual-only') == 'story-audio' }}
         run: node scripts/apply-head-gaze.mjs
       - name: Apply scene-aware camera direction
         env:
-          STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
+          STORY_FILE: ${{ inputs.story_file || 'examples/three-images-10s-director-proof.json' }}
         run: npm run camera:apply
       - name: Render with HyperFrames
         run: npm run render
