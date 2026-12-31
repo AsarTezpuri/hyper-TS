@@ -49,7 +49,7 @@ on:
         required: true
         type: choice
         default: "examples/honest-woodcutter.json"
-        options: ["examples/honest-woodcutter.json", "examples/hare-tortoise-full.json", "examples/line-art-motion-proof.json"]
+        options: ["examples/honest-woodcutter.json", "examples/line-art-motion-proof.json"]
       audio_mode:
         description: "Audio output mode"
         required: true
