@@ -333,7 +333,7 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | FFmpeg / FFprobe | Media rendering, duration probing and QC | In use |
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
 | GitHub Actions | Automated visual render workflows | In use |
-| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |
+| Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |\n| Hyper-TS Native Final Edit Engine | Final MP4 finishing: color treatment, fades, audio gain/limiting, H.264/AAC mastering and technical QC | Implemented on `feat/native-final-edit-engine`; CI verification pending |
 
 The Line Art repository is selected as the motion foundation, not as a runtime package dependency. Hyper-TS vendors only the reusable `lib/gait.ts`, `lib/motion.ts` and `lib/ink.ts` modules. These three files and the MIT license were byte-for-byte compared with upstream commit `f9be468823ce9efa763be038dca1a90077d2404e` (2026-11-28); the Claude-specific skill instructions are not used at runtime. The full upstream examples/style-guide audit remains open.
 
