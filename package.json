@@ -32,6 +32,7 @@
     "test:asset-continuity": "node --test scripts/asset-continuity.test.mjs",
     "finish": "node scripts/final-edit.mjs",
     "test:final-edit": "node --test scripts/final-edit-engine.test.mjs",
-    "test:raster-rig": "node --test scripts/raster-rig.test.mjs"
+    "test:raster-rig": "node --test scripts/raster-rig.test.mjs",
+    "test:raster-see-through": "node --test scripts/raster-see-through-adapter.test.mjs"
   }
 }
