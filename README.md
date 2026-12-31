@@ -12,7 +12,7 @@ Story manifests must use explicit image paths in their authored narrative order.
 
 ## Scene-aware camera direction
 
-After project build and before HyperFrames rendering, `camera:apply` assigns a camera move to every scene. The camera transform applies to the sd scene world (background plus character layers), while title overlays stay stable. It can infer the move from the scene title, subtitle and visual description, or use an explicit per-scene override. Supported moves:
+After project build and before HyperFrames rendering, `camera:apply` assigns a camera move to every scene. The camera transform applies to the shared scene world (background plus character layers), while title overlays stay stable. It can infer the move from the scene title, subtitle and visual description, or use an explicit per-scene override. Supported moves:
 
 - Slow or fast zoom-in / zoom-out
 - Push-in / pull-out
@@ -33,7 +33,7 @@ Example explicit scene override:
 }
 ```
 
-Fast moves use a short configurable move duration and then hold their final framing; slow moves span the scene. Each render writes an auditable camera-direction report. The camera pass replaces the generated sd-world transform (not the background-only transform), so background and character layers move together while text overlays remain fixed. An integration-level unit test covers this replacement. Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
+Fast moves use a short configurable move duration and then hold their final framing; slow moves span the scene. Each render writes an auditable camera-direction report. The camera pass replaces the generated shared-world transform (not the background-only transform), so background and character layers move together while text overlays remain fixed. An integration-level unit test covers this replacement. Camera intensity is bounded to keep the frame crop-safe; pan offsets are also validated. Camera tilt/rotation is not enabled yet and will be added after crop-safe behavior is tested. Automated camera choices are a first pass and must be visually inspected against real scene images before being treated as final cinematography.
 
 ## Director-led animation direction
 
@@ -132,7 +132,7 @@ Example:
 
 Scenes may declare timed interaction cues in `interactions[]`. Each cue names an `actor`, a `target`, a `type`, a scene-local `start` and a `duration`. Supported actions are:
 
-- `approach`: both characters move toward a sd meeting point while turning slightly toward one another.
+- `approach`: both characters move toward a shared meeting point while turning slightly toward one another.
 - `face`: the actor turns its body toward the target.
 - `reach`: the actor leans/reaches toward the target with a restrained upper-body cue.
 - `recoil`: the actor moves away from the target with a startled body reaction.
@@ -397,19 +397,19 @@ Aspect ratio and download quality are independent. Each quality tier is scaled f
 
 ## Camera direction status
 - [x] Add a dedicated scene-aware camera pass after project build and before HyperFrames render.
-- [x] Apply camera transforms to a sd scene world containing the background and character layers, keeping title/caption overlays stable.
+- [x] Apply camera transforms to a shared scene world containing the background and character layers, keeping title/caption overlays stable.
 - [x] Support slow/fast zoom-in and zoom-out, push-in/pull-out, horizontal and vertical pans, and static holds.
 - [x] Support normalized subject focal points (`focusX`/`focusY`) so zoom anchors to the important subject instead of always zooming around frame center.
 - [x] Make zoom intensity and movement duration independently configurable, with focal point and strength included in the camera audit report.
 - [x] Fast camera moves complete in a short configurable move duration, then hold the resulting frame for the remainder of the scene.
 - [x] Emit an auditable per-scene camera-direction report as a render artifact.
 - [x] Add unit tests for camera inference, explicit overrides, fast timing and invalid settings.
-- [x] Add an integration-level unit test proving the camera pass replaces the sd world transform while leaving title overlays untouched.
+- [x] Add an integration-level unit test proving the camera pass replaces the shared world transform while leaving title overlays untouched.
 - [x] Infer a camera move from scene title, subtitle and visual description when no explicit camera move is authored.
 - [x] Allow explicit per-scene camera overrides, with bounded intensity and pan offsets.
 - [x] Validate camera direction in the 90-second Honest Woodcutter story render; sampled frames confirm scene framing and camera motion. Detailed crop/transition review remains pending.
 - [x] Tune the Honest Woodcutter opening shots: arrival zooms toward the centered woodcutter; chopping zoom anchors left toward the woodcutter, with stronger 1.16×/1.20× zooms over 3.2s/3.0s.
-- [x] Review and author subject focal points for all 16 Honest Woodcutter scenes against rendered midpoint frames and story beats; multi-subject scenes use a balanced sd focal point.
+- [x] Review and author subject focal points for all 16 Honest Woodcutter scenes against rendered midpoint frames and story beats; multi-subject scenes use a balanced shared focal point.
 - [ ] Add camera tilt/rotation after crop-safe behavior is tested.
 
 ## End-to-end verification checklist
@@ -459,7 +459,7 @@ The goal is to separate **how a character moves** from **how that character look
 - Keep HyperFrames and FFmpeg as the final composition and MP4 output pipeline.
 - Treat the Line Art engine as a motion/scene renderer module, not as a replacement for the existing renderer.
 - Keep motion definitions independent from art-style definitions wherever technically possible.
-- Use a sd motion contract for character identity, rig joints, pose targets, timing, easing, facing direction and scene coordinates.
+- Use a shared motion contract for character identity, rig joints, pose targets, timing, easing, facing direction and scene coordinates.
 - Provide style adapters for line art, Ghibli-inspired, anime, wool/felt, watercolor and other selected styles. Do not hard-code one global art style.
 - Preserve story-specific character appearance, proportions, costumes and identifying details across poses.
 - Generate missing poses/assets automatically where feasible; manual per-scene pose preparation must not become the normal user workflow.
@@ -479,17 +479,17 @@ The goal is to separate **how a character moves** from **how that character look
 #### Phase 2 — Universal 2D motion core
 - [x] Vendor the upstream gait solver and integrate a Hyper-TS SVG character adapter that samples deterministic walk/run poses.
 - [x] Add a validated action contract for idle, wave, point, explain, bow, turn, stop, sit, rise, jump and fall poses, with timed GSAP articulation for head, torso, arms and legs.
-- [x] Add sd smooth blend-in/hold/blend-out semantics and feed the pose envelope into the gait solver for stop/sit/rise/jump/fall; current poses remain timed articulations, not a complete physical rig.
+- [x] Add shared smooth blend-in/hold/blend-out semantics and feed the pose envelope into the gait solver for stop/sit/rise/jump/fall; current poses remain timed articulations, not a complete physical rig.
 - [x] Add pivoted SVG groups so head, torso, arms and legs can rotate independently while gait updates the inner path geometry. Full shoulder/elbow/wrist and hip/knee/ankle joint chains remain pending.
 - [ ] Add secondary motion for hair, clothing, scarves, bags and loose props.
-- [x] Apply sd facing direction, speed and stride-length controls in the Line Art adapter.
-- [x] Apply sd easing choices to Line Art gesture blend-in/blend-out and turn transitions; cross-adapter easing consistency remains pending.
+- [x] Apply shared facing direction, speed and stride-length controls in the Line Art adapter.
+- [x] Apply shared easing choices to Line Art gesture blend-in/blend-out and turn transitions; cross-adapter easing consistency remains pending.
 - [ ] Ensure characters can enter, exit, stop, change direction and transition between actions without visible snapping.
-- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries, timed gesture validation and the sd style-neutral motion contract; full workflow CI passed.
+- [x] Add deterministic unit tests for gait output, character markup, timeline boundaries, timed gesture validation and the shared style-neutral motion contract; full workflow CI passed.
 
 #### Phase 3 — Automatic character preparation and rigging
 - [x] Define a style-neutral articulated rig contract for normalized joint anchors, parent hierarchy, joint limits and artwork-layer attachments; automatic asset extraction and neutral-pose estimation remain pending.
-- [x] Extend the sd motion contract with facing direction, gait speed, stride length and easing fields; applying those controls inside each style adapter remains pending.
+- [x] Extend the shared motion contract with facing direction, gait speed, stride length and easing fields; applying those controls inside each style adapter remains pending.
 - [ ] Build an automated preparation path for supplied character images: character detection, segmentation, layer separation and rig/anchor estimation.
 - [ ] Handle occluded or missing body regions by generating or reconstructing the required artwork where possible.
 - [ ] Preserve the original character's design, clothing, colors and proportions across generated poses.
@@ -598,7 +598,7 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 
 **Honest Woodcutter sequence correction:** Workflow run #110 passed the order regression test, build, HyperFrames render and strict QC. It produced a 90-second, 1920×1080, 30fps H.264 silent MP4 (152,214,892 bytes). Sampled frames from the opening, fairy encounter, axe offers and ending confirm that the captions/descriptions now follow the existing `img_01.png`–`img_16.png` order. This remains the illustration-and-camera render path; it does not yet animate the watercolor woodcutter as an articulated character.
 
-**Earlier pipeline verification:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, sd motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not a story-specific articulated woodcutter. The sd motion contract includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter applies facing direction, gait speed, stride length and sd easing choices to gesture transitions. It still uses a generic SVG figure; automatic preparation of the watercolor story characters remains pending.
+**Earlier pipeline verification:** PR #1 is merged into `main`. The full workflow passed on commit `b53cf76d48b5def3902a58ba7002025bdec87d2e5d3fef0f012e89b7023f354c`, including Line Art tests, shared motion-contract tests, project build, HyperFrames render, strict QC and artifact upload. The workflow produced a 90-second, 1920×1080 H.264 visual-only Honest Woodcutter MP4 using the existing 16 illustration assets and scene-aware camera moves; sampled frames were visually inspected. This validates the existing story-image/camera pipeline, not a story-specific articulated woodcutter. The shared motion contract includes a validated rig schema for joint hierarchy, normalized anchors, angle limits and artwork-layer attachments, plus facing, speed, stride-length and easing fields. The Line Art adapter applies facing direction, gait speed, stride length and shared easing choices to gesture transitions. It still uses a generic SVG figure; automatic preparation of the watercolor story characters remains pending.
 
 
 ## Image-aware camera direction
@@ -606,4 +606,4 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - Each image-backed story needs an image-by-image visual direction plan: move, focal point, strength, duration and optional atmospheric flicker. Close-ups can be held static; wide shots can receive a measured push or pan.
 - The first two Honest Woodcutter shots are locked to creator-approved camera directions; the remaining 14 shots have individual directions based on their actual compositions.
 - The camera-plan validator blocks image-backed scenes that have no valid direction instead of silently applying a generic move. Applied moves, focal points, rationale and flicker strength are recorded in `artifacts/camera-direction-report.json`.
-- The existing Line Art renderer is a separate vector-character engine. It is not forced onto fully painted raster illustrations because doing so would introduce a mismatched character style. Image-based motion uses the sd GSAP camera and atmospheric animation layer instead.
+- The existing Line Art renderer is a separate vector-character engine. It is not forced onto fully painted raster illustrations because doing so would introduce a mismatched character style. Image-based motion uses the shared GSAP camera and atmospheric animation layer instead.
