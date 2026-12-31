@@ -879,3 +879,62 @@ VideoMason may emit factual action/physics markers (such as a foot contacting a 
 - [ ] Add deterministic event/timeline tests and an end-to-end synchronized SFX proof.
 
 **Status:** architecture and research plan only. Earshot is not an approved dependency, and the shared sound-design service is not claimed implemented.
+
+
+## Owner-managed external reference library
+
+### Purpose
+
+HyperAutomation-TS uses an external reference-video library to build and maintain quality benchmarks for generated videos. Reference media is stored outside GitHub so large video files do not inflate the source repository or encounter repository upload limits. The library is connected through a replaceable storage adapter and authenticated backend API; the storage provider is not hard-coded into the orchestration core.
+
+The owner manually selects and uploads reference videos from sources such as Instagram and YouTube. A video being publicly viewable does not by itself grant download, storage, analysis, reuse, or model-training rights. Each reference must carry source and rights/provenance metadata, and ingestion must respect the applicable platform terms and permissions.
+
+### Owner and shared-user permissions
+
+**Owner-only controls**
+- Configure or rotate external-storage API credentials and provider settings.
+- Upload, organize, replace, or remove reference material.
+- Review source, permission, licence, and provenance information.
+- Approve or reject reference videos for benchmark use.
+- Approve benchmark versions and explicitly authorize any future training/fine-tuning dataset or run.
+- Manage reference-library policy and access.
+
+**Shared-user capabilities**
+- Use the shared HyperAutomation application to create videos and view permitted QC results.
+- Do not need to configure, connect, or supply external-storage API credentials.
+- Cannot upload, replace, delete, approve, or promote reference/training material.
+- Cannot access owner-only library administration or provider secrets.
+
+A shared user must never be prompted to connect the owner's storage account. Shared-user access is mediated by the authenticated HyperAutomation backend and its authorization policy.
+
+### Credential and storage security
+
+- External provider credentials and tokens are backend-only secrets. Never commit them to Git, expose them in frontend code, browser storage, client logs, generated artifacts, or shared-user configuration.
+- The backend uses least-privilege credentials and scoped operations; clients receive only the application capabilities they are authorized to use.
+- Use private storage by default. Where media access is needed for processing, issue short-lived, narrowly scoped access rather than exposing permanent public object URLs.
+- Keep the storage adapter provider-neutral so the external provider can be changed without redesigning the Director or QC contracts.
+- Keep video binaries outside this repository. Store only the necessary reference IDs, metadata, rights/provenance records, benchmark versions, and opaque storage references in HyperAutomation-TS.
+
+### Reference analysis and learning boundary
+
+Reference videos are analyzed to derive measurable quality characteristics and versioned benchmarks, including visual clarity, edge quality, character consistency, motion smoothness, temporal stability, composition, pacing, editing, audio quality, narration, and synchronization. Benchmarks may be organized by output format, content category, art style, and motion type.
+
+The system distinguishes three separate activities:
+
+1. **Reference analysis:** extract observations, measurements, and candidate quality criteria from an owner-submitted reference.
+2. **Benchmark approval:** the owner reviews and approves the resulting benchmark profile before it is used as an acceptance standard.
+3. **Model training/fine-tuning:** a separate, explicitly authorized process that requires suitable rights, a curated dataset, documented objective, evaluation split, and measurable acceptance criteria.
+
+Uploading a video does not automatically train or fine-tune a model. Analysis results and benchmark candidates do not become approved standards until the owner accepts them.
+
+### Training-data isolation and approval
+
+- Only the owner may supply or approve reference/training material.
+- Shared users' generated videos, uploads, feedback, and project assets are not training inputs by default.
+- No generated output may be added to the reference library, benchmark corpus, or training dataset without explicit owner approval.
+- Benchmark updates and any future training dataset changes must be versioned and auditable, including source, rights/provenance, approval actor, timestamp, and intended use.
+- QC feedback may guide corrections and regression tests without silently changing creator-authored story, dialogue, or other immutable creative inputs.
+
+### Implementation status
+
+This section defines the approved target architecture and permission contract. It does not claim that an external storage provider, owner dashboard, authenticated shared-user application, reference analyzer, benchmark approval interface, or model-training pipeline is already deployed. Implement these capabilities incrementally behind tested backend interfaces, and verify that a shared-user account can generate and review a video without receiving or configuring any external API credential.
