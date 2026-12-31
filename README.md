@@ -8,7 +8,7 @@ The **HyperFrames story renderer** workflow uses a selected story manifest and o
 
 ## Story image ordering
 
-Put shuffled story illustrations in `assets/inbox/` only when they still need matching. Before rendering, `images:arrange` can use Gemini vision to match those unassigned inbox images to scene descriptions. When a story already has explicitly named and ordered files, its manifest image paths are canonical: preserve the supplied filename order and do not run automatic rearrangement over those assignments. The Honest Woodcutter sequence was visually checked in `img_01.png`–`img_16.png`; the scene text now follows that exact order.
+Story manifests must use explicit image paths in their authored narrative order. Hyper-TS preserves those assignments exactly; it does not shuffle, infer or automatically rearrange story images. The Honest Woodcutter sequence is the active visual regression story and its 16 images remain in the approved order.
 
 ## Scene-aware camera direction
 
@@ -143,10 +143,10 @@ Example:
 ```json
 {
   "interactions": [
-    { "type": "approach", "actor": "hare", "target": "tortoise", "start": 2.0, "duration": 0.9 },
-    { "type": "face", "actor": "hare", "target": "tortoise", "start": 3.0, "duration": 0.5 },
-    { "type": "reach", "actor": "hare", "target": "tortoise", "start": 3.6, "duration": 0.7 },
-    { "type": "recoil", "actor": "hare", "target": "tortoise", "start": 5.0, "duration": 0.6, "distance": 6 }
+    { "type": "approach", "actor": "character-a", "target": "character-b", "start": 2.0, "duration": 0.9 },
+    { "type": "face", "actor": "character-a", "target": "character-b", "start": 3.0, "duration": 0.5 },
+    { "type": "reach", "actor": "character-a", "target": "character-b", "start": 3.6, "duration": 0.7 },
+    { "type": "recoil", "actor": "character-a", "target": "character-b", "start": 5.0, "duration": 0.6, "distance": 6 }
   ]
 }
 ```
@@ -161,7 +161,7 @@ For visible arm gestures, a character can optionally provide transparent, indepe
 {
   "arms": {
     "right": {
-      "image": "assets/characters/hare-right-arm.png",
+      "image": "assets/characters/character-a-right-arm.png",
       "x": 58, "y": 38, "width": 42, "height": 38,
       "pivotX": 12, "pivotY": 18,
       "rotation": 0
@@ -175,12 +175,12 @@ For visible arm gestures, a character can optionally provide transparent, indepe
   "arms": {
     "right": {
       "upper": {
-        "image": "assets/characters/hare-upper-arm.png",
+        "image": "assets/characters/character-a-upper-arm.png",
         "x": 58, "y": 38, "width": 42, "height": 38,
         "pivotX": 12, "pivotY": 18
       },
       "forearm": {
-        "image": "assets/characters/hare-forearm.png",
+        "image": "assets/characters/character-a-forearm.png",
         "x": 55, "y": 48, "width": 88, "height": 88,
         "pivotX": 10, "pivotY": 18
       }
@@ -190,7 +190,7 @@ For visible arm gestures, a character can optionally provide transparent, indepe
 ```
 ```json
 "hand": {
-  "image": "assets/characters/hare-hand.png",
+  "image": "assets/characters/character-a-hand.png",
   "x": 78, "y": 64, "width": 42, "height": 42,
   "pivotX": 12, "pivotY": 50
 }
@@ -203,8 +203,8 @@ A paired handshake can be authored as a scene interaction. Both characters must 
   "interactions": [
     {
       "type": "handshake",
-      "actor": "hare",
-      "target": "tortoise",
+      "actor": "character-a",
+      "target": "character-b",
       "arm": "right",
       "targetArm": "left",
       "start": 4.2,
@@ -221,10 +221,10 @@ Example character fragment:
 
 ```json
 {
-  "id": "hare",
-  "image": "assets/characters/hare-body-no-head.png",
+  "id": "character-a",
+  "image": "assets/characters/character-a-body-no-head.png",
   "head": {
-    "image": "assets/characters/hare-head.png",
+    "image": "assets/characters/character-a-head.png",
     "x": 50, "y": 20, "width": 28, "height": 24,
     "originX": 50, "originY": 75
   }
@@ -235,12 +235,12 @@ Example character fragment:
 
 ```json
 {
-  "id": "hare",
-  "image": "assets/characters/hare.png",
+  "id": "character-a",
+  "image": "assets/characters/character-a.png",
   "expressions": {
-    "neutral": "assets/characters/hare-neutral.png",
-    "panic": "assets/characters/hare-panic.png",
-    "regret": "assets/characters/hare-regret.png"
+    "neutral": "assets/characters/character-a-neutral.png",
+    "panic": "assets/characters/character-a-panic.png",
+    "regret": "assets/characters/character-a-regret.png"
   }
 }
 ```
@@ -257,11 +257,11 @@ Example scene fragment:
   "duration": 8,
   "characters": [
     {
-      "id": "hare",
+      "id": "character-a",
       "frames": [
-        "assets/characters/hare-run-01.png",
-        "assets/characters/hare-run-02.png",
-        "assets/characters/hare-run-03.png"
+        "assets/characters/character-a-run-01.png",
+        "assets/characters/character-a-run-02.png",
+        "assets/characters/character-a-run-03.png"
       ],
       "motion": "run",
       "fps": 12,
@@ -293,8 +293,8 @@ Example (inside a scene's `interactions` array):
 
 ```json
 [
-  { "type": "pickup", "actor": "hare", "object": "parcel", "arm": "right", "start": 1.0, "duration": 0.6 },
-  { "type": "handoff", "actor": "hare", "target": "tortoise", "object": "parcel", "arm": "right", "targetArm": "left", "start": 2.0, "duration": 1.0, "arc": 8 }
+  { "type": "pickup", "actor": "character-a", "object": "parcel", "arm": "right", "start": 1.0, "duration": 0.6 },
+  { "type": "handoff", "actor": "character-a", "target": "character-b", "object": "parcel", "arm": "right", "targetArm": "left", "start": 2.0, "duration": 1.0, "arc": 8 }
 ]
 ```
 
@@ -307,7 +307,7 @@ A `throw` cue uses the same validated ownership transfer as `handoff`, but appli
 Example:
 
 ```json
-{ "type": "throw", "actor": "hare", "target": "tortoise", "object": "parcel", "arm": "right", "targetArm": "left", "start": 4.0, "duration": 0.8, "arc": 18 }
+{ "type": "throw", "actor": "character-a", "target": "character-b", "object": "parcel", "arm": "right", "targetArm": "left", "start": 4.0, "duration": 0.8, "arc": 18 }
 ```
 
 This is authored 2D ballistic-style choreography, not a physics simulation: gravity, collision, mass and bounce are not simulated. Tune endpoint percentages and arc for each composition.
@@ -317,7 +317,7 @@ This is authored 2D ballistic-style choreography, not a physics simulation: grav
 Use `place` to detach a held object from its hand, move it to a scene coordinate and settle it with a small bounce. Coordinates are scene percentages; `landX` and `landY` set the final position. The default bounce can be disabled with `"bounce": false`, or tuned with `bounceHeight`. The prop remains visible at its landing position after the cue.
 
 ```json
-{ "type": "place", "actor": "hare", "object": "parcel", "arm": "right", "start": 5.0, "duration": 1.0, "landX": 42, "landY": 72, "bounceHeight": 3 }
+{ "type": "place", "actor": "character-a", "object": "parcel", "arm": "right", "start": 5.0, "duration": 1.0, "landX": 42, "landY": 72, "bounceHeight": 3 }
 ```
 
 A `release` cue also performs a scene-level drop and settle; use `place` when an explicit landing position is intended.
@@ -332,7 +332,6 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | HyperFrames 0.10.82 | Scene composition and MP4 rendering | In use |
 | FFmpeg / FFprobe | Media rendering, duration probing and QC | In use |
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
-| Google Gemini Developer API | Story-image matching when required | In use for image analysis |
 | GitHub Actions | Automated visual render workflows | In use |
 | Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |
 
