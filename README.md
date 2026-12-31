@@ -353,7 +353,7 @@ Story + character references + scene assets + selected art style
        Automatic character preparation / rigging
                          |
                          v
-        Sd 2D motion core + style adapter
+        Shared 2D motion core + style adapter
                          |
                          v
         HyperFrames scene composition + camera
