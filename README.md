@@ -683,21 +683,21 @@ The default profile is deliberately neutral. Customize `examples/final-edit-prof
 
 ## Product goal
 
-HyperAutomation-TS is intended to operate as a conversation-first creative production system. The user supplies the **story and polls/production choices** in ChatGPT. ChatGPT acts as the orchestrator; the production pipeline performs the work from asset preparation through final MP4 delivery. The user should not have to manually populate or curate the TS-assets repository.
+HyperAutomation-TS is intended to operate as a conversation-first creative production system. The user supplies the **story and polls/production choices** in ChatGPT. ChatGPT acts as the orchestrator; the production pipeline performs the work from asset preparation through final MP4 delivery. The user should not have to manually populate or curate the ResourceMason-TS repository.
 
 ## Approved end-to-end flow
 
 1. The user submits a story and the required polls/choices in chat.
 2. Before starting production, the orchestrator asks the storage pipeline for a capacity/admission check.
 3. Production starts only if the available capacity can accommodate the estimated assets, previews, metadata and final MP4.
-4. The pipeline generates the required assets and stores them directly in the user's TS-assets repository through the storage-engine boundary.
+4. The pipeline generates the required assets and stores them directly in the user's ResourceMason-TS repository through the storage-engine boundary.
 5. The pipeline renders and validates the final MP4, then stores it alongside the story's assets and registry records.
 6. ChatGPT presents the final MP4 for review.
 7. If the user rejects the MP4, ChatGPT requests a new render using the already-stored assets and their stable Asset IDs. It must not regenerate or duplicate unchanged assets. Only assets explicitly found to need replacement should be regenerated.
 
 ## Storage and pipeline admission are one gate
 
-The per-user TS-assets storage capacity is **800 MB (800,000,000 bytes)**.
+The per-user ResourceMason-TS storage capacity is **800 MB (800,000,000 bytes)**.
 
 | Usage | Required behaviour |
 |---|---|
@@ -730,12 +730,12 @@ ChatGPT is the workflow orchestrator, not a direct storage administrator. It may
 ## Component ownership
 
 - **HyperAutomation-TS:** conversation intake, polls, production orchestration, creative decisions, render/review loop and user-facing status.
-- **pawn-storage:** reusable storage engine, project registration, quota/admission/reservations, trusted-host authorization, asset lifecycle execution, ZIP export verification, permanent deletion and audit.
-- **TS-assets:** project-specific source assets, previews, final MP4s, authoritative registry, project state and audit/operation evidence.
+- **StorageMason-TS:** reusable storage engine, project registration, quota/admission/reservations, trusted-host authorization, asset lifecycle execution, ZIP export verification, permanent deletion and audit.
+- **ResourceMason-TS:** project-specific source assets, previews, final MP4s, authoritative registry, project state and audit/operation evidence.
 
 ## Implementation status
 
-This section records the approved product and integration contract. It is not a claim that the complete conversation orchestrator, automatic TS-assets provisioning, production capacity lock, ZIP export workflow, or permanent-delete-only lifecycle is already deployed. Existing modules and tests must be reconciled with this contract before production is enabled.
+This section records the approved product and integration contract. It is not a claim that the complete conversation orchestrator, automatic ResourceMason-TS provisioning, production capacity lock, ZIP export workflow, or permanent-delete-only lifecycle is already deployed. Existing modules and tests must be reconciled with this contract before production is enabled.
 
 
 ### Raster character rig renderer
