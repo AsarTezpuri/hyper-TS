@@ -644,3 +644,12 @@ The version-1 profile supports:
 - strict post-render checks for stream presence, preserved audio presence, dimensions, duration and output encoding.
 
 The default profile is deliberately neutral. Customize `examples/final-edit-profile.json`, or set `FINISHING_PROFILE` to another profile path. Run `npm run test:final-edit` for the unit tests and `npm run finish` after a HyperFrames render. The engine operates on the already-rendered, captioned master; it does not claim to replace character animation, create missing footage, or provide Resolve's live grading/Fusion workspace.
+
+
+### Raster character rig renderer
+
+The style-neutral motion contract can describe a 2D joint hierarchy. The raster rig renderer turns that rig into nested, joint-pivoted DOM layers and compiles validated joint-angle keyframes into GSAP timeline statements. Every artwork layer must be a separate, transparent, full-canvas image under `assets/`; retaining the same canvas dimensions keeps all pivots aligned.
+
+This is a renderer for **already segmented artwork**, not an automatic image-segmentation model. A single flattened character image is rejected as insufficient input rather than being advertised as rigged. Automatic cutout/segmentation remains a separate future capability.
+
+Run `npm run test:raster-rig` to validate hierarchy, asset paths, joint animation timing and easing.
