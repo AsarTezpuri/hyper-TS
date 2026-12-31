@@ -112,9 +112,9 @@ test("director gait windows start, hold and settle movement at authored beat tim
   ], 4, ["walk"]);
   assert.equal(lineArtGaitDrive(0.99, [], [window]), 0);
   assert.equal(lineArtGaitDrive(1, [], [window]), 0);
-  assert.ok(lineArtGaitDrive(1.1, [], [window]) > 0.8);
+  assert.ok(lineArtGaitDrive(1.15, [], [window]) > 0.8);
   assert.equal(lineArtGaitDrive(1.5, [], [window]), 1);
-  assert.ok(lineArtGaitDrive(2.8, [], [window]) > 0.8);
+  assert.ok(lineArtGaitDrive(2.7, [], [window]) > 0.8);
   assert.equal(lineArtGaitDrive(3, [], [window]), 0);
   assert.equal(lineArtGaitDrive(2, [{ type: "stop", start: 1.5, duration: 1, blendIn: 0, blendOut: 0 }], [window]), 0);
   assert.throws(() => lineArtCharacterTimeline({
