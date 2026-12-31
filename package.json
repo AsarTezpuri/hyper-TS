@@ -12,7 +12,6 @@
     "render": "node scripts/render.mjs",
     "qc": "node scripts/qc.mjs",
     "captions:burn": "node scripts/burn-captions.mjs",
-    "images:arrange": "node scripts/arrange-images.mjs",
     "test:character-motion": "node --test scripts/character-motion.test.mjs",
     "test:camera-direction": "node --test scripts/camera-direction.test.mjs",
     "test:audio-mouth": "node --test scripts/audio-mouth-analysis.test.mjs",
