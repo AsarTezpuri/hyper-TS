@@ -26,6 +26,7 @@ test("compiles timed joint rotations with validated easing and scene bounds",()=
  {joint:"head",keyframes:[{at:1.2,duration:.3,angle:8}]}],4);
  assert.match(timeline,/woodcutter-joint-arm.*rotation:-35/); assert.match(timeline,/ease:"power2.out"/); assert.match(timeline,/ease:"none"/);
  assert.throws(()=>compileRasterRigTimeline(rig,[{joint:"unknown",keyframes:[]}],4),/unknown\/duplicate joint/);
+ assert.throws(()=>compileRasterRigTimeline(rig,[{joint:"arm",keyframes:[null]}],4),/Invalid raster rig keyframe/);
  assert.throws(()=>compileRasterRigTimeline(rig,[{joint:"arm",keyframes:[{at:3.8,duration:.5,angle:20}]}],4),/Invalid raster rig keyframe/);
  assert.throws(()=>compileRasterRigTimeline(rig,[{joint:"arm",keyframes:[{at:1,duration:1,angle:10},{at:1.5,duration:.5,angle:20}]}],4),/Invalid raster rig keyframe/);
 });
