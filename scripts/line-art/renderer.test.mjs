@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { gait } from "./upstream/gait.ts";
 import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtGaitDrive, lineArtGaitOptions } from "./renderer.mjs";
 import { lineArtActionTimeline, normalizeLineArtActions } from "./actions.mjs";
+import { normalizeTimedMotionActions } from "../motion/contract.mjs";
 
 test("upstream gait solver produces stable walk, shuffle and run poses", () => {
   for (const kind of ["walk","shuffle","run"]) {
