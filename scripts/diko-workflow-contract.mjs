@@ -128,7 +128,7 @@ export function validateDikoWorkflow(workflow) {
     if (filmDirector.status === "ready" &&
         (!screenplayOk || !imageOk || !directorOk ||
          screenplay.status !== "ready" || imagePlan.status !== "ready" || directorPlan.status !== "ready" ||
-         filmDirector.blockers.length > 0)) {
+         (Array.isArray(filmDirector.blockers) && filmDirector.blockers.length > 0))) {
       issue(errors, "filmDirector cannot be ready until screenplay, imagePlan and directorPlan are ready with no blockers.");
     }
   }
