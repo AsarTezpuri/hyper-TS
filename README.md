@@ -385,6 +385,37 @@ Return the finished MP4 to the ChatGPT conversation
 
 The conversation is the creator-facing interface and orchestration layer. The creator supplies the story and answers any required polls; the repository pipeline performs production and returns the final MP4. No separate dashboard is part of this target architecture. The image-generation module is planned for a later stage and is not yet an integrated Hyper-TS capability.
 
+## Shared image-processing module — approved checkpoint
+
+HyperAutomation-TS will host the shared image-processing integration used by both PhotoMason-TS and VideoMason-TS. The purpose is to maintain reusable image-processing capabilities once, rather than implementing or maintaining duplicate copies in each engine.
+
+### Approved architecture
+
+- Integrate the upstream [rembg](https://github.com/danielgatis/rembg) project as an external dependency; do not rewrite or duplicate its background-removal algorithm.
+- Build and maintain a thin, engine-independent adapter in HyperAutomation-TS. The adapter owns the stable interface, input/output handling, configuration, error reporting and validation—not the underlying segmentation model implementation.
+- Keep model selection behind the adapter so additional compatible backends, including BiRefNet where appropriate, can be evaluated and added without changing consumer-facing contracts.
+- PhotoMason-TS and VideoMason-TS consume the shared module through a versioned, documented integration boundary. They must not maintain separate copies of the rembg integration.
+- Keep engine-specific workflows in their respective repositories: PhotoMason uses the capability for image editing and asset preparation; VideoMason uses it for foreground/character cutout and compositing preparation.
+
+### Implementation checkpoints
+
+- [ ] Inspect and pin a compatible rembg release; review upstream maintenance, Python/runtime requirements and dependency compatibility.
+- [ ] Verify the rembg source-code license and separately verify the licenses and usage terms for every selected model weight and dependent asset.
+- [ ] Implement the shared background-removal adapter and a stable input/output contract.
+- [ ] Add configuration for model selection, alpha-mask/output handling, batch processing and resource limits where supported.
+- [ ] Add deterministic tests for input validation, successful transparent-output generation, error handling and regression behavior.
+- [ ] Document installation, supported environments, version pinning, model acquisition and upgrade procedure.
+- [ ] Define and implement the cross-repository distribution mechanism so PhotoMason-TS and VideoMason-TS can consume immutable, versioned releases.
+- [ ] Integrate the shared release into PhotoMason-TS and verify its image-generation/editing use cases.
+- [ ] Integrate the same shared release into VideoMason-TS and verify its character-cutout/compositing preparation use cases.
+- [ ] Confirm both consumers use the same shared implementation/version and contain no duplicated rembg integration code.
+
+### Scope and limitations
+
+rembg provides background removal/foreground extraction; it does not automatically separate a character into semantic body parts such as upper arms, forearms, hands, legs and torso, nor does it generate an animation rig. VideoMason's semantic body-part segmentation, occlusion reconstruction and rig-generation requirements remain separate capabilities and must not be marked complete by integrating rembg.
+
+**Status:** Architecture decision approved; implementation and both consumer integrations are pending. This checkpoint records the plan only and is not a claim that rembg has already been integrated, packaged or made available to either engine.
+
 ## Mandatory ChatGPT creator polls
 
 Before a video-generation request can trigger the repository pipeline, ChatGPT must inspect the story and available project information, then ask for any required values that are still missing. These are the five required fields and their allowed choices:
