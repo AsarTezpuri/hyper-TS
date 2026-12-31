@@ -644,3 +644,64 @@ The version-1 profile supports:
 - strict post-render checks for stream presence, preserved audio presence, dimensions, duration and output encoding.
 
 The default profile is deliberately neutral. Customize `examples/final-edit-profile.json`, or set `FINISHING_PROFILE` to another profile path. Run `npm run test:final-edit` for the unit tests and `npm run finish` after a HyperFrames render. The engine operates on the already-rendered, captioned master; it does not claim to replace character animation, create missing footage, or provide Resolve's live grading/Fusion workspace.
+
+
+---
+
+# Conversation-first production and storage contract
+
+## Product goal
+
+HyperAutomation-TS is intended to operate as a conversation-first creative production system. The user supplies the **story and polls/production choices** in ChatGPT. ChatGPT acts as the orchestrator; the production pipeline performs the work from asset preparation through final MP4 delivery. The user should not have to manually populate or curate the TS-assets repository.
+
+## Approved end-to-end flow
+
+1. The user submits a story and the required polls/choices in chat.
+2. Before starting production, the orchestrator asks the storage pipeline for a capacity/admission check.
+3. Production starts only if the available capacity can accommodate the estimated assets, previews, metadata and final MP4.
+4. The pipeline generates the required assets and stores them directly in the user's TS-assets repository through the storage-engine boundary.
+5. The pipeline renders and validates the final MP4, then stores it alongside the story's assets and registry records.
+6. ChatGPT presents the final MP4 for review.
+7. If the user rejects the MP4, ChatGPT requests a new render using the already-stored assets and their stable Asset IDs. It must not regenerate or duplicate unchanged assets. Only assets explicitly found to need replacement should be regenerated.
+
+## Storage and pipeline admission are one gate
+
+The per-user TS-assets storage capacity is **800 MB (800,000,000 bytes)**.
+
+| Usage | Required behaviour |
+|---|---|
+| Below 700 MB | Normal admission, subject to estimated-output capacity check |
+| At/above 700 MB | First storage warning |
+| At/above 750 MB | Second storage warning |
+| At 800 MB / quota exhausted | Block new asset storage and lock new production-pipeline runs |
+
+Warnings are thresholds, not extra capacity. A run must not start merely because usage is below 800 MB: the admission check must verify that the remaining capacity can hold the estimated complete output. Reserve capacity before generation so concurrent runs cannot overbook storage. If the estimate cannot be established safely, fail closed and do not start production.
+
+At the hard limit, the pipeline itself is locked—not merely its final upload step. A story/poll submission must be rejected or held before expensive generation, rendering, or provider work begins. Existing stored assets remain available for authorized retrieval and regeneration only when the storage admission policy permits the required output; cleanup is the route to restoring production capacity.
+
+## Rejected-video reuse
+
+A rejected final MP4 does not imply rejected source assets. The orchestrator should identify the existing story's assets through the registry, retrieve them through the pipeline, and rerun only the necessary render/finishing stages. Asset identity, version and provenance must remain stable. Never create a second copy of an unchanged asset just to produce another MP4.
+
+## Cleanup choices
+
+When capacity needs to be recovered, there are exactly two supported cleanup paths:
+
+1. **Export then delete:** create an archive ZIP for the selected assets and associated required metadata, verify the ZIP's integrity and completeness, and only then permanently delete the exported source assets.
+2. **Permanent deletion:** permanently delete the selected assets through the authorized lifecycle workflow without creating an archive.
+
+There is no Trash, recycle-bin, soft-delete or restore stage in the approved target lifecycle. A failed or unverifiable ZIP export must leave the source assets untouched. Permanent deletion must preserve the required registry tombstone, audit evidence and non-reusable Asset ID history.
+
+## Security and control boundary
+
+ChatGPT is the workflow orchestrator, not a direct storage administrator. It may request asset lookup, retrieval, export, or deletion through approved pipeline operations. It must not receive unrestricted repository credentials or direct repository deletion access. The pipeline validates actor, project, target Asset IDs, operation intent, dependencies, capacity and creator authorization, then performs the provider operation and records the result in the audit trail.
+
+## Component ownership
+
+- **HyperAutomation-TS:** conversation intake, polls, production orchestration, creative decisions, render/review loop and user-facing status.
+- **pawn-storage:** reusable storage engine, project registration, quota/admission/reservations, trusted-host authorization, asset lifecycle execution, ZIP export verification, permanent deletion and audit.
+- **TS-assets:** project-specific source assets, previews, final MP4s, authoritative registry, project state and audit/operation evidence.
+
+## Implementation status
+
+This section records the approved product and integration contract. It is not a claim that the complete conversation orchestrator, automatic TS-assets provisioning, production capacity lock, ZIP export workflow, or permanent-delete-only lifecycle is already deployed. Existing modules and tests must be reconciled with this contract before production is enabled.
