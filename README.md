@@ -716,3 +716,18 @@ The renderer is integrated into scene composition through the optional `engine: 
 This is a renderer for **already segmented artwork**, not an automatic image-segmentation model. A single flattened character image is rejected as insufficient input rather than being advertised as rigged. Automatic cutout/segmentation remains a separate future capability.
 
 Run `npm run test:raster-rig` to validate hierarchy, asset paths, joint animation timing and easing.
+
+
+## Shared background-removal capability (rembg)
+
+HyperAutomation-TS now owns the shared rembg integration at `shared/image-processing/rembg/`. PhotoMason-TS and VideoMason-TS should consume this single adapter rather than maintaining separate rembg copies or implementations.
+
+- Upstream: [danielgatis/rembg](https://github.com/danielgatis/rembg), MIT-licensed software.
+- Pinned runtime: `rembg[cpu]==2.0.99`; Python `>=3.12,<3.15`.
+- The upstream package performs background-removal inference. HyperAutomation-TS supplies only a stable CLI adapter, validation, model allowlisting and JSON result contract.
+- Install with `python -m pip install -r shared/image-processing/rembg/requirements.txt` and invoke `python shared/image-processing/rembg/remove_background.py INPUT OUTPUT [--model MODEL]`.
+- The default model is `u2net`; model weights are fetched/cached by rembg at runtime and must not be committed to the repository.
+- PhotoMason uses it for background removal/transparent assets; VideoMason uses it for foreground cutouts before compositing or later rigging.
+- This is not semantic body-part segmentation, occlusion reconstruction or automatic rigging. Model-weight licenses must be checked independently before commercial use.
+
+The adapter documentation and usage contract are in [shared/image-processing/rembg/README.md](shared/image-processing/rembg/README.md).
