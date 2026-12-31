@@ -130,6 +130,8 @@ jobs:
           node --test scripts/camera-direction.test.mjs
           npm run test:animation-direction
           npm run test:animation-direction-adapter
+      - name: Test native final-edit engine
+        run: npm run test:final-edit
       - name: Build story using manifest scene timing and selected aspect ratio
         env:
           STORY_FILE: ${{ inputs.story_file || 'examples/honest-woodcutter.json' }}
@@ -158,6 +160,8 @@ jobs:
         run: npm run render
       - name: Run strict output QC
         run: npm run qc
+      - name: Finish and master final MP4
+        run: npm run finish
       - name: Upload final MP4 and QC report
         if: always()
         uses: actions/upload-artifact@v4
@@ -165,6 +169,8 @@ jobs:
           name: hyper-ts-render-${{ github.run_number }}
           path: |
             artifacts/hyper-ts-demo.mp4
+            artifacts/hyper-ts-final.mp4
+            artifacts/final-edit-report.json
             artifacts/qc-report.json
             artifacts/intake-report.json
             artifacts/voice-direction-report.json

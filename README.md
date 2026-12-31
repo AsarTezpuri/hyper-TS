@@ -334,62 +334,85 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
 | GitHub Actions | Automated visual render workflows | In use |
 | Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |
+| Hyper-TS Native Final Edit Engine | Final MP4 finishing: color treatment, fades, audio gain/limiting, H.264/AAC mastering and technical QC | Implemented on `feat/native-final-edit-engine`; CI verification pending |
 
 The Line Art repository is selected as the motion foundation, not as a runtime package dependency. Hyper-TS vendors only the reusable `lib/gait.ts`, `lib/motion.ts` and `lib/ink.ts` modules. These three files and the MIT license were byte-for-byte compared with upstream commit `f9be468823ce9efa763be038dca1a90077d2404e` (2026-11-28); the Claude-specific skill instructions are not used at runtime. The full upstream examples/style-guide audit remains open.
 
-### Tools not currently selected
+### Candidate tools (not integrated)
 
-Lemo Opuscar, Blender MCP, Shotcraft, Manim, PixelFX, Librosa and R3F Rapier are not part of the current runtime stack. They must not be described as active dependencies unless a later decision and integration are recorded here.
+| Candidate | Potential Hyper-TS use | Status |
+|---|---|---|
+| OpenAI Whisper | Speech-to-text transcription, subtitle draft generation and word/segment timestamps for aligning captions to supplied audio. It is not a TTS engine and will not generate narration. | Candidate only; no dependency or workflow integration |
+| Librosa | Music beat/onset detection and audio segmentation to help time edits and effects. | Candidate only; no dependency or workflow integration |
 
-### Target workflow
+Lemo Opuscar, Blender MCP, Shotcraft, Manim, PixelFX and R3F Rapier are not selected for the current runtime stack. Do not describe any candidate as an active dependency unless a later decision and integration are recorded here.
+
+### Target workflow — ChatGPT-first orchestration
 
 ```
-Story + character references + scene assets + selected art style
+Creator posts the story in a ChatGPT conversation
                          |
                          v
-             Story and scene analysis
+Creator asks: "Generate the video through Hyper-TS"
                          |
                          v
-       Automatic character preparation / rigging
+ChatGPT checks story + existing project/asset information
                          |
                          v
-        Shared 2D motion core + style adapter
+Ask mandatory polls only for information still missing
                          |
                          v
-        HyperFrames scene composition + camera
+Validate every required answer; block while anything is missing
                          |
                          v
-                  FFmpeg render
+Trigger the Hyper-TS repository pipeline
                          |
                          v
-                    FFprobe / QC
+Story breakdown + visual planning + asset preparation
                          |
                          v
-                Final MP4 artifact
+Image generation (planned module) + motion / camera
+                         |
+                         v
+HyperFrames composition + native final-edit engine
+                         |
+                         v
+FFprobe / strict QC + final MP4
+                         |
+                         v
+Return the finished MP4 to the ChatGPT conversation
 ```
 
-The target motion system separates movement from appearance. A compatible motion specification should drive line-art, Ghibli-inspired, anime, wool/felt and watercolor character adapters. This is a target architecture, not a claim that those adapters already exist. Flattened illustrations still require reliable automatic segmentation, rigging, missing-region reconstruction and style-preserving preparation before articulated movement can be applied.
+The conversation is the creator-facing interface and orchestration layer. The creator supplies the story and answers any required polls; the repository pipeline performs production and returns the final MP4. No separate dashboard is part of this target architecture. The image-generation module is planned for a later stage and is not yet an integrated Hyper-TS capability.
 
-## Mandatory creator intake polls
+## Mandatory ChatGPT creator polls
 
-The render workflow exposes these five required creator choices before a manual generation. The intake validator rejects missing or unsupported values rather than silently guessing.
+Before a video-generation request can trigger the repository pipeline, ChatGPT must inspect the story and available project information, then ask for any required values that are still missing. These are the five required fields and their allowed choices:
 
 1. **Art style** — Ghibli, Anime, Noir, Comic or Vintage.
 2. **Aspect ratio** — 9:16 or 16:9.
-3. **Platform** — Reels, Shorts or YouTube.
-4. **Download quality** — 240p, 480p, 720p or 1080p. This controls output dimensions and is the primary resolution/file-size setting.
+3. **Platform / niche** — Reels, Shorts or YouTube. This determines platform-specific text-safe zones.
+4. **Download quality** — 240p, 480p, 720p or 1080p. This controls output dimensions and is independent of aspect ratio.
 5. **Video type** — image-based or motion-based.
 
-Aspect ratio and download quality are independent. Each quality tier is scaled for either aspect ratio and rounded to encoder-safe even dimensions. Platform selection currently applies conservative text-layout insets: Reels (top 14%, bottom 24%, left 8%, right 18%), Shorts (12%, 22%, 8%, 16%) and YouTube (8%, 10%, 7%, 7%). These are protective composition margins, not a guarantee against every device/UI variation.
+**Hard trigger gate:**
+- Ask only for information that is genuinely missing; do not ask the creator to repeat details already present in the story or established project context.
+- Every required field must have a valid answer before the pipeline can be triggered.
+- An unanswered field, invalid choice or implicit/default value blocks the trigger. Never silently select an option.
+- Once all required values are resolved, ChatGPT can submit the completed production request to the repository pipeline.
+- The selected platform applies its corresponding text-safe layout insets.
 
-**Implementation boundary:** the current safe-zone pass keeps the title/copy overlay inside those insets; automatic reframing of all story subjects and camera focal points around platform UI is still pending. Art style and video type are collected, validated and recorded in the render manifest, but style-specific rendering adapters and a separate image-based/motion-based pipeline switch are not yet complete. The GitHub workflow inputs are the current creator intake surface; a dedicated TaleSmith front-end poll screen is outside this renderer repository.
+Aspect ratio and download quality are separate settings. Each quality tier is scaled for either aspect ratio and rounded to encoder-safe even dimensions. Current conservative text-layout insets are: Reels (top 14%, bottom 24%, left 8%, right 18%), Shorts (12%, 22%, 8%, 16%) and YouTube (8%, 10%, 7%, 7%). These are protective composition margins, not a guarantee against every device/UI variation.
+
+**Implementation status:** the repository already has the five-field intake schema/validator and render-workflow inputs. ChatGPT conversation polling, missing-field detection, the hard trigger gate and returning the resulting MP4 into the conversation are the target orchestration integration and are not yet implemented by this README update. The current safe-zone pass keeps title/copy overlays inside the configured insets; automatic reframing of every story subject and camera focal point remains pending.
 
 ## Render configuration
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
 - [x] Aspect ratio selector: 9:16 / 16:9.
-- [x] Download quality selector in the render workflow: 240p / 480p / 720p / 1080p; manual generation requires an explicit choice, while push-based smoke renders use 240p.
+- [x] Repository intake schema and validator support 240p / 480p / 720p / 1080p; development/smoke workflow inputs remain available.
 - [x] Build applies dimensions derived from the selected aspect ratio and quality, with even dimensions for H.264 encoding.
 - [x] Validate the five creator intake fields and write an auditable intake report.
+- [ ] Connect ChatGPT conversation polls to the intake validator and repository workflow trigger; block trigger until all required fields are answered.
 - [x] Apply conservative platform-specific safe insets to the title/copy overlay.
 - [ ] Reframe important story subjects and camera focal points inside each platform safe zone.
 - [ ] Connect the selected art style to a validated style adapter.
@@ -607,3 +630,17 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - The first two Honest Woodcutter shots are locked to creator-approved camera directions; the remaining 14 shots have individual directions based on their actual compositions.
 - The camera-plan validator blocks image-backed scenes that have no valid direction instead of silently applying a generic move. Applied moves, focal points, rationale and flicker strength are recorded in `artifacts/camera-direction-report.json`.
 - The existing Line Art renderer is a separate vector-character engine. It is not forced onto fully painted raster illustrations because doing so would introduce a mismatched character style. Image-based motion uses the shared GSAP camera and atmospheric animation layer instead.
+
+
+## Native final-edit and mastering engine
+
+Hyper-TS includes an original Node.js/FFmpeg finishing pass; it does not require DaVinci Resolve, a Resolve Studio licence, or a live MCP connection. After the HyperFrames render and caption pass, the final-edit engine creates `artifacts/hyper-ts-final.mp4` and a machine-readable `artifacts/final-edit-report.json`.
+
+The version-1 profile supports:
+- restrained global color treatment through brightness, contrast, saturation and gamma;
+- opening and closing video fades;
+- audio gain, audio fades and peak limiting when an audio stream exists;
+- H.264 delivery settings, AAC audio bitrate, yuv420p compatibility and fast-start MP4 output;
+- strict post-render checks for stream presence, preserved audio presence, dimensions, duration and output encoding.
+
+The default profile is deliberately neutral. Customize `examples/final-edit-profile.json`, or set `FINISHING_PROFILE` to another profile path. Run `npm run test:final-edit` for the unit tests and `npm run finish` after a HyperFrames render. The engine operates on the already-rendered, captioned master; it does not claim to replace character animation, create missing footage, or provide Resolve's live grading/Fusion workspace.
