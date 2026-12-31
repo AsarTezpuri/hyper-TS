@@ -50,8 +50,16 @@ export function applyAnimationDirection(scene) {
       continue;
     }
     if (beat.action === "move") {
-      report.skipped++;
-      report.beats.push({ subject: beat.subject, at: beat.at, status: "gait-driven" });
+      const [blendIn, blendOut] = BLENDS[beat.spacing] || BLENDS.even;
+      character.gaitWindows = [...(character.gaitWindows || []), {
+        type: "walk",
+        start: Number(beat.at),
+        duration: Number(beat.duration),
+        blendIn: Math.min(blendIn, Number(beat.duration) / 2),
+        blendOut: Math.min(blendOut, Number(beat.duration) / 2)
+      }];
+      report.generated++;
+      report.beats.push({ subject: beat.subject, at: beat.at, status: "compiled-gait-window", action: "walk", spacing: beat.spacing });
       continue;
     }
     let type = DIRECTED_ACTIONS[beat.action];

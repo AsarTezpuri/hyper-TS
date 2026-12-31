@@ -1,20 +1,23 @@
 
 import { gait } from "./upstream/gait.ts";
 import { lineArtActionTimeline } from "./actions.mjs";
-import { motionPoseWeight, normalizeMotionCharacter } from "../motion/contract.mjs";
+import { motionPoseWeight, normalizeMotionCharacter, normalizeTimedMotionActions } from "../motion/contract.mjs";
 
 const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[ch]);
 const num = (value) => Number(value).toFixed(2);
 const pathFor = (points) => "M" + points.map(([x,y]) => num(x) + " " + num(y)).join(" L");
 const GAIT_SUPPRESSING_ACTIONS = new Set(["stop", "sit", "rise", "jump", "fall"]);
 
-export function lineArtGaitDrive(time, actions) {
+export function lineArtGaitDrive(time, actions, gaitWindows = null) {
   let drive = 1;
+  if (gaitWindows !== null) {
+    drive = gaitWindows.reduce((weight, window) => Math.max(weight, motionPoseWeight(window, time)), 0);
+  }
   for (const action of actions) {
     if (!GAIT_SUPPRESSING_ACTIONS.has(action.type)) continue;
     drive = Math.min(drive, 1 - motionPoseWeight(action, time));
   }
-  return drive;
+  return Math.max(0, Math.min(1, drive));
 }
 
 export function lineArtGaitOptions(motion) {
@@ -63,10 +66,13 @@ export function lineArtCharacterTimeline(character, duration, fps = 12) {
     'tl.set("#' + id + '-lineart",{xPercent:-50,yPercent:-50,scale:' + scale + ',scaleX:' + (motion.facing === "left" ? -1 : 1) + '},0);'
   ];
   const actions = motion.actions;
+  const gaitWindows = character.gaitWindows == null
+    ? null
+    : normalizeTimedMotionActions(character.gaitWindows, duration, ["walk"]);
   for (let i = 0; i <= Math.ceil(activeDuration * rate); i++) {
     const local = Math.min(activeDuration, i / rate);
     const absoluteTime = startAt + local;
-    const pose = solver.pose(local / solver.period, lineArtGaitDrive(absoluteTime, actions));
+    const pose = solver.pose(local / solver.period, lineArtGaitDrive(absoluteTime, actions, gaitWindows));
     const leftFoot = pose.feet[0], rightFoot = pose.feet[1];
     const leftLeg = pathFor([pose.hip, leftFoot.knee, leftFoot.ankle]);
     const rightLeg = pathFor([pose.hip, rightFoot.knee, rightFoot.ankle]);
