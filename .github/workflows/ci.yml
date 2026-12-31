@@ -26,8 +26,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Checkout
+      - name: Checkout exact PR head commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Merge PR base for integration validation
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch --no-tags origin "${BASE_BRANCH}"
+          git merge --no-edit FETCH_HEAD
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
