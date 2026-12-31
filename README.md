@@ -835,3 +835,47 @@ For a vehicle travelling left-to-right past a character on an evening sidewalk:
 - [ ] Add deterministic tests, visual regression renders, and QC diagnostics.
 - [ ] Audit and pin the selected dependencies and document versioned consumption by VideoMason-TS.
 - [ ] Verify the Director coordinates physics, lighting, character motion, camera, and compositing on one timeline.
+
+
+## Shared sound-design orchestration — planned
+
+**Ownership:** HyperAutomation-TS owns the Director-approved sound plan, cross-engine sound-event contract, scene/timeline coordination, routing policy, and approval state. SfxMason-TS owns SFX design and production. AudioMason-TS owns dialogue/voice production and final audio mixing. BgmMason-TS owns background-music production. VideoMason-TS supplies visual/action/physics event evidence and consumes synchronized timeline markers; it does not become an SFX generator.
+
+### Shared Earshot research
+
+[Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) is a shared research candidate for procedural sound-effect and Foley generation. It is relevant to both VideoMason's action-driven animation events and SfxMason's sound-design workflows, so it is tracked here as a **shared HyperAutomation research capability**, not as a duplicated engine dependency.
+
+The repository is a source of design ideas and evaluation material only. No direct runtime dependency, vendoring, license approval, or production integration is claimed. Audit its exact repository contents, license, maintenance, dependencies, and generated-audio quality before selecting any reusable code.
+
+### Director-owned sound-event contract
+
+A planned event record should support:
+
+- event_id, scene_id, and optional shot_id, action_id, character_id, or prop_id;
+- event_type and semantic description (for example footstep, impact, door, water, ambience, whoosh);
+- start, optional duration, and timing tolerance in the shared scene time base;
+- source/trigger evidence and the producing engine (SfxMason-TS, or an explicitly approved library asset);
+- intensity, perspective, distance, surface/material, variation, and spatial hints where relevant;
+- approval state, asset reference, license/attribution metadata, and QC status.
+
+VideoMason may emit factual action/physics markers (such as a foot contacting a surface, an object impact, or a door interaction). Those markers are evidence, not automatic permission to add sound. The Director decides whether a sound is wanted and approves the event plan. SfxMason resolves the approved event into generated, procedural, or licensed audio.
+
+### Shared service boundary
+
+- **HyperAutomation-TS:** event schema, Director approval, routing, timeline authority, cross-engine validation, and final acceptance.
+- **VideoMason-TS:** visual/action/physics event markers and exact scene-time evidence; no SFX model ownership.
+- **SfxMason-TS:** sound interpretation, generation/sourcing, Foley, layering, spatial treatment, sound-specific QC, and SFX stems.
+- **AudioMason-TS:** receives approved dialogue, SFX, and BGM stems; applies the final audio mix and export contract.
+- **BgmMason-TS:** supplies approved music stems and music timing metadata.
+
+### Implementation checklist
+
+- [ ] Define and version the Director sound-event schema and event approval lifecycle.
+- [ ] Define VideoMason-to-Director action/physics event markers.
+- [ ] Audit Earshot as a shared research candidate; record license, dependency, maintenance, and quality findings.
+- [ ] Define SfxMason generation, procedural-synthesis, and licensed-library adapter contracts.
+- [ ] Define SFX stem, timing, asset-provenance, and QC handoff to AudioMason.
+- [ ] Validate Story Audio and Visual Only policy at Director, generation, mixing, and final-QC boundaries.
+- [ ] Add deterministic event/timeline tests and an end-to-end synchronized SFX proof.
+
+**Status:** architecture and research plan only. Earshot is not an approved dependency, and the shared sound-design service is not claimed implemented.
