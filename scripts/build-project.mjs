@@ -6,6 +6,7 @@ import { prepareCharacters, characterStyles, characterMarkup, characterTimeline,
 import { analyzePcm16le } from "./audio-mouth-analysis.mjs";
 import { lineArtCharacterMarkup, lineArtCharacterTimeline, lineArtStyles } from "./line-art/renderer.mjs";
 import { applyAnimationDirection } from "./animation-direction-adapter.mjs";
+import { compileRasterRigMarkup, compileRasterRigTimeline } from "./raster-rig.mjs";
 import { fileURLToPath } from "node:url";
 import { validateIntake } from "./validate-intake.mjs";
 
@@ -131,7 +132,7 @@ async function prepareDialogues() {
 }
 const dialogueClips = audioMode === "story-audio" ? await prepareDialogues() : [];
 
-function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClips = [], sceneStart = 0, lineArtCharacters = []) {
+function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClips = [], sceneStart = 0, lineArtCharacters = [], rasterRigCharacters = []) {
   const motion = scene.motion || {};
   const zoomFrom = Number(motion.zoomFrom ?? 1.02);
   const zoomTo = Number(motion.zoomTo ?? 1.12);
@@ -155,13 +156,13 @@ function sceneHtml(scene, imageFile, characters = [], objects = [], dialogueClip
     '#' + id + '-rule{width:' + ruleWidth + 'px;height:' + ruleHeight + 'px;background:' + accent + ';margin-top:' + ruleGap + 'px;transform-origin:left center}' +
     characterStyles(characters) + lineArtStyles() + sceneObjectStyles(objects) + sceneObjectFlightStyles(objects) +
     '</style><div id="root" data-composition-id="' + id + '" data-width="' + width + '" data-height="' + height + '">' +
-    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div><div id="' + id + '-atmosphere"></div>' + characterMarkup(characters, objects) + lineArtCharacters.map(lineArtCharacterMarkup).join('') + sceneObjectFlightMarkup(objects) + '</div>' +
+    '<div id="' + id + '-world"><img id="' + id + '-bg" src="assets/' + imageFile + '"/><div id="' + id + '-shade"></div><div id="' + id + '-atmosphere"></div>' + characterMarkup(characters, objects) + lineArtCharacters.map(lineArtCharacterMarkup).join('') + rasterRigCharacters.map(c => c.rasterMarkup).join('') + sceneObjectFlightMarkup(objects) + '</div>' +
     '<div id="' + id + '-copy"><div id="' + id + '-eyebrow">' + esc(scene.eyebrow || "") + '</div>' +
     '<h1 id="' + id + '-title">' + esc(scene.title || "") + '</h1><p id="' + id + '-subtitle">' + esc(scene.subtitle || "") + '</p>' +
     '<div id="' + id + '-rule"></div></div></div><script>' +
     'window.__timelines=window.__timelines||{};const tl=gsap.timeline({paused:true});' +
     'tl.fromTo("#' + id + '-world",{scale:' + zoomFrom + ',x:"' + xFrom + '%",y:"' + yFrom + '%"},{scale:' + zoomTo + ',x:"' + xTo + '%",y:"' + yTo + '%",duration:' + duration + ',ease:"none"},0);' +
-    characterTimeline(characters, dialogueClips, sceneStart, duration) + lineArtCharacters.map(c => lineArtCharacterTimeline(c, duration, c.fps)).join('') + interactionTimeline(characters, scene.interactions || [], duration) + objectInteractionTimeline(objects, scene.interactions || [], characters, duration) +
+    characterTimeline(characters, dialogueClips, sceneStart, duration) + lineArtCharacters.map(c => lineArtCharacterTimeline(c, duration, c.fps)).join('') + rasterRigCharacters.map(c => c.rasterTimeline).join('') + interactionTimeline(characters, scene.interactions || [], duration) + objectInteractionTimeline(objects, scene.interactions || [], characters, duration) +
     'tl.fromTo("#' + id + '-eyebrow",{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:"power3.out"},.35);' +
     'tl.fromTo("#' + id + '-title",{opacity:0,y:42,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out"},.8);' +
     'tl.fromTo("#' + id + '-subtitle",{opacity:0,y:24},{opacity:1,y:0,duration:.9,ease:"power2.out"},1.7);' +
@@ -173,6 +174,7 @@ let cursor = 0;
 const hosts = [];
 const sceneRecords = [];
 const lineArtMotionRecords = [];
+const rasterRigMotionRecords = [];
 const animationDirectionAdapterRecords = [];
 for (const originalScene of manifest.scenes) {
   if (!/^[a-z0-9-]+$/.test(originalScene.id || "") || !(Number(originalScene.duration) > 0)) {
@@ -183,6 +185,13 @@ for (const originalScene of manifest.scenes) {
   const imageFile = prepareSceneImage(scene);
   animationDirectionAdapterRecords.push(directed.report);
   const lineArtCharacters = (scene.characters || []).filter(c => c.engine === "line-art");
+  const rasterRigCharacters = (scene.characters || []).filter(c => c.engine === "raster-rig").map(character => {
+    if (!character.rig) throw new Error("Raster-rig character " + character.id + " needs a rig definition.");
+    const rasterMarkup = compileRasterRigMarkup(character.rig);
+    const rasterTimeline = compileRasterRigTimeline(character.rig, character.rigTracks || [], Number(scene.duration));
+    rasterRigMotionRecords.push({ sceneId: scene.id, characterId: character.id, engine: "raster-rig", jointCount: character.rig.joints.length, layerCount: character.rig.layers.length, trackCount: (character.rigTracks || []).length });
+    return { ...character, rasterMarkup, rasterTimeline };
+  });
   for (const character of lineArtCharacters) {
     lineArtMotionRecords.push({
       sceneId: scene.id,
@@ -201,12 +210,12 @@ for (const originalScene of manifest.scenes) {
       actions: (character.actions || []).map(action => ({ type: action.type, start: Number(action.start ?? 0), duration: Number(action.duration ?? 0.6) }))
     });
   }
-  const overlayScene = { ...scene, characters: (scene.characters || []).filter(c => c.engine !== "line-art") };
+  const overlayScene = { ...scene, characters: (scene.characters || []).filter(c => c.engine !== "line-art" && c.engine !== "raster-rig") };
   const characters = prepareCharacters(overlayScene, repo, assetDir);
   const objects = prepareSceneObjects(scene, characters, repo, assetDir);
-  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters, objects, dialogueClips, cursor, lineArtCharacters));
+  writeFileSync(path.join(compositionDir, scene.id + ".html"), sceneHtml(scene, imageFile, characters, objects, dialogueClips, cursor, lineArtCharacters, rasterRigCharacters));
   hosts.push('<div id="' + scene.id + '" data-composition-id="' + scene.id + '" data-composition-src="compositions/' + scene.id + '.html" data-start="' + cursor + '" data-duration="' + scene.duration + '" data-track-index="1" data-width="' + width + '" data-height="' + height + '"></div>');
-  sceneRecords.push({ id: scene.id, duration: Number(scene.duration), image: scene.image || null, renderedAsset: imageFile, characters: characters.map(c => ({ id: c.id, motion: c.motion, frameCount: c.frames.length })).concat(lineArtCharacters.map(c => ({ id: c.id, engine: c.engine, gait: c.gait || "walk" }))) });
+  sceneRecords.push({ id: scene.id, duration: Number(scene.duration), image: scene.image || null, renderedAsset: imageFile, characters: characters.map(c => ({ id: c.id, motion: c.motion, frameCount: c.frames.length })).concat(lineArtCharacters.map(c => ({ id: c.id, engine: c.engine, gait: c.gait || "walk" })), rasterRigCharacters.map(c => ({ id: c.id, engine: c.engine, jointCount: c.rig.joints.length }))) });
   cursor += Number(scene.duration);
 }
 const rootHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + ',height=' + height + '"><title>' + esc(manifest.project.title) + '</title>' +
@@ -244,4 +253,5 @@ writeFileSync(path.join(out, "line-art-motion-report.json"), JSON.stringify({
   characterCount: lineArtMotionRecords.length,
   characters: lineArtMotionRecords
 }, null, 2));
+writeFileSync(path.join(out, "raster-rig-motion-report.json"), JSON.stringify({ engine: "hyper-ts-raster-rig", adapter: "joint-pivot-dom", characterCount: rasterRigMotionRecords.length, characters: rasterRigMotionRecords }, null, 2));
 console.log("Built " + manifest.scenes.length + " scenes (" + totalDuration + "s) in " + out);
