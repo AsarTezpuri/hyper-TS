@@ -650,6 +650,8 @@ The default profile is deliberately neutral. Customize `examples/final-edit-prof
 
 The style-neutral motion contract can describe a 2D joint hierarchy. The raster rig renderer turns that rig into nested, joint-pivoted DOM layers and compiles validated joint-angle keyframes into GSAP timeline statements. Every artwork layer must be a separate, transparent, full-canvas image under `assets/`; retaining the same canvas dimensions keeps all pivots aligned.
 
+The renderer is integrated into scene composition through the optional `engine: "raster-rig"` character type; each character supplies a `rig` plus optional `rigTracks` joint-angle keyframes. Its joint/layer counts are written to `render-project/raster-rig-motion-report.json` and retained with the render artifact.
+
 This is a renderer for **already segmented artwork**, not an automatic image-segmentation model. A single flattened character image is rejected as insufficient input rather than being advertised as rigged. Automatic cutout/segmentation remains a separate future capability.
 
 Run `npm run test:raster-rig` to validate hierarchy, asset paths, joint animation timing and easing.
