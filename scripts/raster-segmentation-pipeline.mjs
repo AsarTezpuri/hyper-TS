@@ -46,7 +46,7 @@ export async function buildRasterSegmentationAssets({
     provider:output.provider,joints,
     parts:prepared.map(({cutout,mask,...part})=>part)
   },{sha256:sourceSha256,width:sourceWidth,height:sourceHeight},{
-    minConfidence,maxEdgeLeakRatio,maxSoftEdgeRatio
+    minConfidence,maxEdgeLeakRatio:maxBorderLeakRatio,maxSoftEdgeRatio
   });
   const root=resolve(rootDir);
   for(const part of prepared){
