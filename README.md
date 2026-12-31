@@ -347,55 +347,72 @@ The Line Art repository is selected as the motion foundation, not as a runtime p
 
 Lemo Opuscar, Blender MCP, Shotcraft, Manim, PixelFX and R3F Rapier are not selected for the current runtime stack. Do not describe any candidate as an active dependency unless a later decision and integration are recorded here.
 
-### Target workflow
+### Target workflow — ChatGPT-first orchestration
 
 ```
-Story + character references + scene assets + selected art style
+Creator posts the story in a ChatGPT conversation
                          |
                          v
-             Story and scene analysis
+Creator asks: "Generate the video through Hyper-TS"
                          |
                          v
-       Automatic character preparation / rigging
+ChatGPT checks story + existing project/asset information
                          |
                          v
-        Shared 2D motion core + style adapter
+Ask mandatory polls only for information still missing
                          |
                          v
-        HyperFrames scene composition + camera
+Validate every required answer; block while anything is missing
                          |
                          v
-                  FFmpeg render
+Trigger the Hyper-TS repository pipeline
                          |
                          v
-                    FFprobe / QC
+Story breakdown + visual planning + asset preparation
                          |
                          v
-                Final MP4 artifact
+Image generation (planned module) + motion / camera
+                         |
+                         v
+HyperFrames composition + native final-edit engine
+                         |
+                         v
+FFprobe / strict QC + final MP4
+                         |
+                         v
+Return the finished MP4 to the ChatGPT conversation
 ```
 
-The target motion system separates movement from appearance. A compatible motion specification should drive line-art, Ghibli-inspired, anime, wool/felt and watercolor character adapters. This is a target architecture, not a claim that those adapters already exist. Flattened illustrations still require reliable automatic segmentation, rigging, missing-region reconstruction and style-preserving preparation before articulated movement can be applied.
+The conversation is the creator-facing interface and orchestration layer. The creator supplies the story and answers any required polls; the repository pipeline performs production and returns the final MP4. No separate dashboard is part of this target architecture. The image-generation module is planned for a later stage and is not yet an integrated Hyper-TS capability.
 
-## Mandatory creator intake polls
+## Mandatory ChatGPT creator polls
 
-The render workflow exposes these five required creator choices before a manual generation. The intake validator rejects missing or unsupported values rather than silently guessing.
+Before a video-generation request can trigger the repository pipeline, ChatGPT must inspect the story and available project information, then ask for any required values that are still missing. These are the five required fields and their allowed choices:
 
 1. **Art style** — Ghibli, Anime, Noir, Comic or Vintage.
 2. **Aspect ratio** — 9:16 or 16:9.
-3. **Platform** — Reels, Shorts or YouTube.
-4. **Download quality** — 240p, 480p, 720p or 1080p. This controls output dimensions and is the primary resolution/file-size setting.
+3. **Platform / niche** — Reels, Shorts or YouTube. This determines platform-specific text-safe zones.
+4. **Download quality** — 240p, 480p, 720p or 1080p. This controls output dimensions and is independent of aspect ratio.
 5. **Video type** — image-based or motion-based.
 
-Aspect ratio and download quality are independent. Each quality tier is scaled for either aspect ratio and rounded to encoder-safe even dimensions. Platform selection currently applies conservative text-layout insets: Reels (top 14%, bottom 24%, left 8%, right 18%), Shorts (12%, 22%, 8%, 16%) and YouTube (8%, 10%, 7%, 7%). These are protective composition margins, not a guarantee against every device/UI variation.
+**Hard trigger gate:**
+- Ask only for information that is genuinely missing; do not ask the creator to repeat details already present in the story or established project context.
+- Every required field must have a valid answer before the pipeline can be triggered.
+- An unanswered field, invalid choice or implicit/default value blocks the trigger. Never silently select an option.
+- Once all required values are resolved, ChatGPT can submit the completed production request to the repository pipeline.
+- The selected platform applies its corresponding text-safe layout insets.
 
-**Implementation boundary:** the current safe-zone pass keeps the title/copy overlay inside those insets; automatic reframing of all story subjects and camera focal points around platform UI is still pending. Art style and video type are collected, validated and recorded in the render manifest, but style-specific rendering adapters and a separate image-based/motion-based pipeline switch are not yet complete. The GitHub workflow inputs are the current creator intake surface; a dedicated TaleSmith front-end poll screen is outside this renderer repository.
+Aspect ratio and download quality are separate settings. Each quality tier is scaled for either aspect ratio and rounded to encoder-safe even dimensions. Current conservative text-layout insets are: Reels (top 14%, bottom 24%, left 8%, right 18%), Shorts (12%, 22%, 8%, 16%) and YouTube (8%, 10%, 7%, 7%). These are protective composition margins, not a guarantee against every device/UI variation.
+
+**Implementation status:** the repository already has the five-field intake schema/validator and render-workflow inputs. ChatGPT conversation polling, missing-field detection, the hard trigger gate and returning the resulting MP4 into the conversation are the target orchestration integration and are not yet implemented by this README update. The current safe-zone pass keeps title/copy overlays inside the configured insets; automatic reframing of every story subject and camera focal point remains pending.
 
 ## Render configuration
 - [x] Video length selector: 30 sec / 60 sec / 90 sec.
 - [x] Aspect ratio selector: 9:16 / 16:9.
-- [x] Download quality selector in the render workflow: 240p / 480p / 720p / 1080p; manual generation requires an explicit choice, while push-based smoke renders use 240p.
+- [x] Repository intake schema and validator support 240p / 480p / 720p / 1080p; development/smoke workflow inputs remain available.
 - [x] Build applies dimensions derived from the selected aspect ratio and quality, with even dimensions for H.264 encoding.
 - [x] Validate the five creator intake fields and write an auditable intake report.
+- [ ] Connect ChatGPT conversation polls to the intake validator and repository workflow trigger; block trigger until all required fields are answered.
 - [x] Apply conservative platform-specific safe insets to the title/copy overlay.
 - [ ] Reframe important story subjects and camera focal points inside each platform safe zone.
 - [ ] Connect the selected art style to a validated style adapter.
