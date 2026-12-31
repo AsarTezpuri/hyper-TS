@@ -1,0 +1,2 @@
+# Shared background-removal runtime. Keep pinned until compatibility is revalidated.
+rembg[cpu]==2.0.99
