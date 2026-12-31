@@ -1,0 +1,51 @@
+name: HyperAutomation-TS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - 'scripts/**'
+      - 'examples/**'
+      - 'story.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'README.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyper-ts-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Download exact source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curl -fL --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${SOURCE_SHA}" \
+            -o /tmp/hyperautomation-source.tar.gz
+          tar -xzf /tmp/hyperautomation-source.tar.gz --strip-components=1 -C "${GITHUB_WORKSPACE}"
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Run complete Node test suite
+        run: node --experimental-strip-types --test scripts/*.test.mjs scripts/line-art/*.test.mjs scripts/motion/*.test.mjs
+      - name: Validate story contracts
+        run: |
+          npm run camera:validate
+          npm run animation:validate
+          npm run continuity:validate
+          npm run assets:validate
