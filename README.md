@@ -607,3 +607,17 @@ The scene titles, subtitles and descriptions in `examples/honest-woodcutter.json
 - The first two Honest Woodcutter shots are locked to creator-approved camera directions; the remaining 14 shots have individual directions based on their actual compositions.
 - The camera-plan validator blocks image-backed scenes that have no valid direction instead of silently applying a generic move. Applied moves, focal points, rationale and flicker strength are recorded in `artifacts/camera-direction-report.json`.
 - The existing Line Art renderer is a separate vector-character engine. It is not forced onto fully painted raster illustrations because doing so would introduce a mismatched character style. Image-based motion uses the shared GSAP camera and atmospheric animation layer instead.
+
+
+## Native final-edit and mastering engine
+
+Hyper-TS includes an original Node.js/FFmpeg finishing pass; it does not require DaVinci Resolve, a Resolve Studio licence, or a live MCP connection. After the HyperFrames render and caption pass, the final-edit engine creates `artifacts/hyper-ts-final.mp4` and a machine-readable `artifacts/final-edit-report.json`.
+
+The version-1 profile supports:
+- restrained global color treatment through brightness, contrast, saturation and gamma;
+- opening and closing video fades;
+- audio gain, audio fades and peak limiting when an audio stream exists;
+- H.264 delivery settings, AAC audio bitrate, yuv420p compatibility and fast-start MP4 output;
+- strict post-render checks for stream presence, preserved audio presence, dimensions, duration and output encoding.
+
+The default profile is deliberately neutral. Customize `examples/final-edit-profile.json`, or set `FINISHING_PROFILE` to another profile path. Run `npm run test:final-edit` for the unit tests and `npm run finish` after a HyperFrames render. The engine operates on the already-rendered, captioned master; it does not claim to replace character animation, create missing footage, or provide Resolve's live grading/Fusion workspace.
