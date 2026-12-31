@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "color": {
+    "brightness": 0,
+    "contrast": 1,
+    "saturation": 1,
+    "gamma": 1
+  },
+  "fade": {
+    "in": 0.35,
+    "out": 0.8
+  },
+  "audio": {
+    "gainDb": 0,
+    "fadeIn": 0.2,
+    "fadeOut": 0.8,
+    "limiter": true
+  },
+  "export": {
+    "crf": 18,
+    "preset": "medium",
+    "audioBitrate": "192k"
+  }
+}
