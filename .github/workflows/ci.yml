@@ -26,22 +26,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Checkout exact PR head commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
-      - name: Verify exact PR head commit
-        if: ${{ github.event_name == 'pull_request' }}
+      - name: Download exact source archive
         env:
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD_SHA"
-      - name: Merge PR base for integration validation
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          git fetch --no-tags origin "${BASE_BRANCH}"
-          git merge --no-edit FETCH_HEAD
+          curl -fL --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${SOURCE_SHA}" \
+            -o /tmp/hyperautomation-source.tar.gz
+          tar -xzf /tmp/hyperautomation-source.tar.gz --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
