@@ -29,6 +29,8 @@
     "continuity:validate": "node scripts/shot-continuity.mjs",
     "test:continuity": "node --test scripts/shot-continuity.test.mjs",
     "assets:validate": "node scripts/asset-continuity.mjs",
-    "test:asset-continuity": "node --test scripts/asset-continuity.test.mjs"
+    "test:asset-continuity": "node --test scripts/asset-continuity.test.mjs",
+    "finish": "node scripts/final-edit.mjs",
+    "test:final-edit": "node --test scripts/final-edit-engine.test.mjs"
   }
 }
