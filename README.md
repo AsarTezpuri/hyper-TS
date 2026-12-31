@@ -747,3 +747,91 @@ The renderer is integrated into scene composition through the optional `engine: 
 This is a renderer for **already segmented artwork**, not an automatic image-segmentation model. A single flattened character image is rejected as insufficient input rather than being advertised as rigged. Automatic cutout/segmentation remains a separate future capability.
 
 Run `npm run test:raster-rig` to validate hierarchy, asset paths, joint animation timing and easing.
+
+
+## Shared scene physics and lighting coordination
+
+**Ownership:** HyperAutomation-TS owns the Director, story/scene orchestration, shared scene-state contract, and cross-engine timeline coordination. Physics and lighting calculations may be implemented as reusable engine modules, while VideoMason-TS supplies animation-engine-specific rig, geometry, material, and render adapters. The Director must coordinate these systems through explicit scene events and timed tracks; VideoMason must not create a competing Director.
+
+### Director-to-engine scene contract
+
+The Director should produce a deterministic, time-addressable scene description containing:
+- stable IDs for characters, props, environment objects, surfaces, and light sources;
+- transforms, approximate depth/order, dimensions or collision proxies, and parent/attachment relationships;
+- action beats and interaction events (push, pull, grab, release, drop, throw, impact, enter/exit);
+- material and lighting metadata where available;
+- timeline timestamps, durations, and continuity constraints.
+
+Physics and lighting return time-sampled state/tracks and diagnostics. The Director remains authoritative for story intent, event ordering, scene timing, camera intent, and cross-shot continuity. Engine adapters remain authoritative for their domain calculations. Neither subsystem may silently rewrite authored dialogue, story order, or approved character identity.
+
+### Shared physics service — planned
+
+- Rigid-body motion: gravity, mass, velocity, acceleration, momentum, impulse, damping, friction, restitution.
+- Collision: broad/narrow phase detection, contact manifolds, collision response, penetration correction, triggers, and collision events.
+- Constraints: joints, springs, ropes, distance constraints, attachments, and prop/hand contact anchors.
+- Character/environment interaction: push, pull, lift, release, fall, landing, balance response, and foot/surface contact.
+- Secondary motion: cloth, hair, rope, chain, and spring-driven follow-through where appropriate.
+- Fluid/effects bridge: ripple, splash, droplets, waves, dust, debris, and impact cues. Fluid visuals may use specialized solvers or procedural effects rather than forcing all effects into rigid-body simulation.
+- Deterministic fixed-step simulation, seeded effects, event logging, and replayable state snapshots.
+
+### Shared lighting service — planned
+
+- Light-source registry: directional, point, spot/cone, area approximation, emissive, sunlight/moonlight, fire, and vehicle headlights.
+- Source transforms: position, orientation, colour, intensity, range, cone angle, softness, attenuation, and animated timeline tracks.
+- Scene-aware illumination: receiver surfaces, depth/order, occluders, visibility, light falloff, and per-object response.
+- Shadowing: cast shadows, hard/soft shadow approximation, moving shadow updates, and contact-shadow treatment.
+- Material response: diffuse, specular/highlight approximation, normal-map support, emissive surfaces, and optional glass/water reflection treatment.
+- Environment: ambient fill, time-of-day presets, colour temperature, exposure, and restrained indirect-light approximation.
+- Cinematic effects: glow/bloom, light beams, and controlled atmospheric scattering as optional compositing passes.
+
+### Required coordination example — moving vehicle headlights
+
+For a vehicle travelling left-to-right past a character on an evening sidewalk:
+1. The Director authors the vehicle path, speed, character placement/orientation, scene time, and headlight activation.
+2. Physics supplies vehicle/object transforms and relevant occlusion/collision state.
+3. Lighting attaches two headlight sources to the vehicle transform and updates their world-space position and direction every sample.
+4. The lighting solver evaluates beam spread, distance attenuation, character/material response, and occlusion by scene geometry.
+5. Shadow tracks update as the vehicle moves; illumination on the character rises, sweeps across the visible surfaces, then falls away after the vehicle passes.
+6. The compositor applies the resulting light and shadow passes consistently to character, props, and environment layers.
+7. The Director checks event timing and shot continuity; render QC checks temporal flicker, light popping, incorrect direction, shadow discontinuity, and frame-to-frame instability.
+
+### Research candidates — not approved dependencies
+
+| Area | Candidate | Intended study |
+|---|---|---|
+| 2D rigid-body physics | [erincatto/box2d](https://github.com/erincatto/box2d) | Mature collision, rigid bodies, joints, contacts, friction, restitution, and deterministic stepping. |
+| JavaScript 2D physics | [liabru/matter-js](https://github.com/liabru/matter-js) | JS bodies, constraints, collision detection, and integration patterns. |
+| JavaScript Box2D-style physics | [piqnt/planck.js](https://github.com/piqnt/planck.js) | JS API and 2D contact/constraint workflow. |
+| Physics alternative | [dimforge/rapier](https://github.com/dimforge/rapier) | Evaluate WASM/Rust-backed 2D/3D capability and runtime trade-offs. |
+| Physics alternative | [slembcke/Chipmunk2D](https://github.com/slembcke/Chipmunk2D) | Collision and constraint solver reference. |
+| Verlet/soft motion | [subprotocol/verlet-js](https://github.com/subprotocol/verlet-js) | Constraint-based soft-body, rope, and secondary-motion patterns. |
+| Fluid simulation | [Scrawk/GPU-GEMS-2D-Fluid-Simulation](https://github.com/Scrawk/GPU-GEMS-2D-Fluid-Simulation) | 2D fluid velocity and pressure simulation techniques. |
+| Fluid simulation | [candycat1992/2DFluidSim](https://github.com/candycat1992/2DFluidSim) | Fluid solver and visualization techniques. |
+| 2D lighting | [dobrado76/pixi-lights-and-shadows](https://github.com/dobrado76/pixi-lights-and-shadows) | Dynamic light and shadow implementation patterns. |
+| 2D global illumination | [samuelbigos/godot_2d_global_illumination](https://github.com/samuelbigos/godot_2d_global_illumination) | Indirect-light and global illumination approximation. |
+| SDF lighting | [greycheeked/SDF-2D-Lighting](https://github.com/greycheeked/SDF-2D-Lighting) | Distance-field light visibility and shadow techniques. |
+| Raycast lighting | [DevBoii/sfml-2d-raycasting-lighting](https://github.com/DevBoii/sfml-2d-raycasting-lighting) | Ray-based occlusion and shadow construction. |
+| 2D lighting | [Oman395/godot-better-lighting-2d](https://github.com/Oman395/godot-better-lighting-2d) | 2D lighting and shadow rendering patterns. |
+
+### Architecture and acceptance rules
+
+- HyperAutomation-TS owns the shared Director-facing contracts and orchestration. It must not duplicate VideoMason's character rig or renderer.
+- VideoMason-TS owns animation-specific adapters, character/prop geometry, material bindings, and visual compositing.
+- Prefer a small, replaceable physics backend behind a stable adapter; do not couple the Director to Box2D, Matter.js, or any single solver API.
+- Prefer a renderer-neutral lighting scene description, with renderer-specific shader/pass adapters downstream.
+- Keep 2D output as the first target while allowing optional 2.5D depth, occlusion geometry, and spatial calculations. A future 3D renderer must not be required for the first proof.
+- Physics simulation must use stable time steps and reproducible seeds where possible. Authored animation overrides remain available when simulation is unstable or visually undesirable.
+- Research candidates are not selected dependencies. Verify repository identity, source license, transitive dependencies, maintenance, platform/runtime compatibility, model/asset terms, and reproducible build before adoption.
+- Do not mark either engine complete based on a README plan or isolated unit test alone.
+
+### Delivery checkpoints
+
+- [ ] Define the shared scene-state, transform, depth, material, and timeline event schemas.
+- [ ] Define Director-to-physics and Director-to-lighting adapter interfaces.
+- [ ] Prototype a 2D rigid-body scene with gravity, collision, bounce, push, pull, drop, and replayable events.
+- [ ] Prototype ripple/splash effects triggered by physics events.
+- [ ] Prototype moving point/spot/headlight sources with occlusion and moving shadows.
+- [ ] Demonstrate the evening sidewalk / left-to-right car-headlight scene with temporally coherent character illumination.
+- [ ] Add deterministic tests, visual regression renders, and QC diagnostics.
+- [ ] Audit and pin the selected dependencies and document versioned consumption by VideoMason-TS.
+- [ ] Verify the Director coordinates physics, lighting, character motion, camera, and compositing on one timeline.
