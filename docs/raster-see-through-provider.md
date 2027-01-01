@@ -66,3 +66,23 @@ Use `createSeeThroughAdapter({command, args})` from `scripts/raster-see-through-
 6. Repeat the motion check on `assets/images/img_02.png` as the harder chopping-pose case.
 
 A green unit test validates the bridge protocol only. It is not evidence that the See-through checkpoint has executed successfully.
+
+
+## Run the real segmentation adapter
+
+The repository includes an executable entry point that connects a configured bridge to the existing matte-refinement and segmentation acceptance pipeline:
+
+```bash
+SEE_THROUGH_BRIDGE=/absolute/path/to/see-through-wrapper \
+SEE_THROUGH_BRIDGE_ARGS='["--device","cuda"]' \
+npm run raster:infer -- \
+  --image assets/images/img_01.png \
+  --rig-id woodcutter \
+  --joints root,pelvis,chest,head,shoulder,elbow,wrist,hip,knee,ankle
+```
+
+The command reads the PNG dimensions and SHA-256 itself, runs the bridge, refines each mask into a transparent cutout, applies the existing coverage/edge/confidence checks, and writes accepted masks and cutouts under `assets/raster/<rig-id>/`. It prints a machine-readable acceptance report and exits non-zero on inference or quality failure.
+
+Run the same command against `assets/images/img_02.png` with a separate rig id after the first image passes. This exercises the harder chopping pose without overwriting the first result.
+
+**Boundary:** this command makes the adapter executable; it does not install the upstream See-through model, weights, Python environment or GPU runtime. Those must be available through the configured wrapper. The segmentation report is not yet proof of an automatically inferred skeleton or a visually accepted articulated animation.
