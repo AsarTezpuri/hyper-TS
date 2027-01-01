@@ -8,15 +8,15 @@ function usage(){
   return [
     "Usage: npm run raster:infer -- --image <source.png> --rig-id <id> --joints <comma-separated-joint-ids> [--root-dir <repo-root>]",
     "Environment: SEE_THROUGH_BRIDGE=<executable>",
-    "Optional: SEE_THROUGH_BRIDGE_ARGS='[\\"arg1\\",\\"arg2\\"]'",
+    "Optional: SEE_THROUGH_BRIDGE_ARGS='[\"--device\",\"cuda\"]'",
     "The bridge must return full-canvas 8-bit grayscale PNG masks using hyperautomation-raster/v1."
-  ].join("\\n");
+  ].join("\n");
 }
 function parseArgs(argv){
   const values=new Map();
   for(let i=0;i<argv.length;i++){
     const key=argv[i];
-    if(!key.startsWith("--")||i+1>=argv.length||argv[i+1].startsWith("--"))throw new Error("Invalid argument near "+key+".\\n"+usage());
+    if(!key.startsWith("--")||i+1>=argv.length||argv[i+1].startsWith("--"))throw new Error("Invalid argument near "+key+".\n"+usage());
     if(values.has(key))throw new Error("Duplicate argument: "+key);
     values.set(key,argv[++i]);
   }
@@ -60,8 +60,8 @@ try{
     status:"segmentation-accepted",source:{path:imagePath,sha256:createHash("sha256").update(image).digest("hex"),width,height},
     provider:result.segmentation.provider,quality:result.segmentation.quality,
     layers:result.layers,assets:result.assets
-  },null,2)+"\\n");
+  },null,2)+"\n");
 }catch(error){
-  process.stderr.write("Raster inference failed: "+error.message+"\\n");
+  process.stderr.write("Raster inference failed: "+error.message+"\n");
   process.exitCode=1;
 }
