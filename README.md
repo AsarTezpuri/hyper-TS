@@ -1,6 +1,23 @@
-# Hyper-TS — Image-to-Motion Video Engine
+# HyperAutomation-TS — Media Production Orchestrator
 
-Hyper-TS turns scene images and a timed story manifest into an animated MP4 using HyperFrames and FFmpeg.
+HyperAutomation-TS coordinates the TasavvurSmith media-engine pipeline. It owns story intake, the Director, scene/timeline orchestration, shared contracts, validation and routing. Specialist repositories own image creation, character animation, audio production and final video assembly.
+
+## Authoritative engine ownership (2027-01-01)
+
+| Engine | Sole responsibility | Handoff/output |
+|---|---|---|
+| PhotoMason-TS | Create static visual assets: character designs, identity references, character sheets, backgrounds, props and other images. | Reusable still images and asset metadata. |
+| RasterMason-TS | Animate supplied character artwork using the approved digital-flipbook/frame-by-frame approach; key poses, in-betweens and frame-level quality review. | Ordered transparent character frames plus timing/animation metadata; no final story-video editing. |
+| VideoMason-TS | Assemble and edit complete scenes/videos: layer compositing, camera/render timeline execution, transitions, audio-video muxing, encoding and technical media QC. | Final mastered MP4 and QC report. **FFmpeg/FFprobe ownership belongs here.** |
+| HyperAutomation-TS | Own story intake, Director decisions, scene order, shared timeline contracts, approvals, validation and orchestration between engines. | Versioned jobs, manifests, asset references and handoff instructions. It must not run a separate FFmpeg editing/encoding pipeline. |
+
+**Media-processing ownership rule:** FFmpeg and FFprobe are VideoMason-TS implementation tools. HyperAutomation-TS may specify output requirements and consume VideoMason reports/artifacts, but it must not install or directly invoke FFmpeg/FFprobe for final composition, caption burning, encoding or media QC.
+
+**Migration status:** the current HyperAutomation-TS workflow still contains a legacy HyperFrames render, FFmpeg caption-burn/final-edit scripts and FFprobe QC. These are transitional code, not the target architecture. They must be migrated to VideoMason-TS and replaced with a versioned handoff/integration contract before FFmpeg can be removed safely from the main workflow. Do not delete the legacy path until the VideoMason replacement renders and passes the same end-to-end tests.
+
+## Character-image and animation handoff
+
+PhotoMason-TS creates the character's approved visual identity and source artwork. RasterMason-TS receives that artwork and creates the ordered animation frames. VideoMason-TS places those frames into the complete scene with PhotoMason backgrounds/props, camera direction, audio and transitions. HyperAutomation-TS coordinates the timing and asset references; it does not recreate character images or animate characters itself.
 
 ## Render choices and automatic duration
 
@@ -330,7 +347,7 @@ A `release` cue also performs a scene-level drop and settle; use `place` when an
 |---|---|---|
 | Node.js 22.19+ | Workflow scripts and project build | In use |
 | HyperFrames 0.10.82 | Scene composition and MP4 rendering | In use |
-| FFmpeg / FFprobe | Media rendering, duration probing and QC | In use |
+| FFmpeg / FFprobe | Video composition, encoding, probing and QC | Migration target: VideoMason-TS (legacy use remains temporarily) |
 | GSAP 3.14.2 | Scene and character timeline animation | In use |
 | GitHub Actions | Automated visual render workflows | In use |
 | Line Art Animation (JDhruv14/line-art-animation) | Reusable 2D motion foundation and first style adapter | Core + SVG adapter + 8-second MP4 proof/QC verified; automatic rigging and other style adapters pending |
@@ -510,7 +527,7 @@ The goal is to separate **how a character moves** from **how that character look
 
 ### Integration principles
 
-- Keep HyperFrames and FFmpeg as the final composition and MP4 output pipeline.
+- Delegate final composition, FFmpeg processing and MP4 output to VideoMason-TS; HyperAutomation-TS only orchestrates the handoff.
 - Treat the Line Art engine as a motion/scene renderer module, not as a replacement for the existing renderer.
 - Keep motion definitions independent from art-style definitions wherever technically possible.
 - Use a shared motion contract for character identity, rig joints, pose targets, timing, easing, facing direction and scene coordinates.
