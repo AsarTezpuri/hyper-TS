@@ -879,3 +879,65 @@ VideoMason may emit factual action/physics markers (such as a foot contacting a 
 - [ ] Add deterministic event/timeline tests and an end-to-end synchronized SFX proof.
 
 **Status:** architecture and research plan only. Earshot is not an approved dependency, and the shared sound-design service is not claimed implemented.
+
+---
+
+## Quality evaluation and creator-feedback loop
+
+**Ownership:** HyperAutomation-TS owns quality policy, evaluation orchestration, benchmark versioning, creator approval state, feedback records, and the improvement loop. Quality evaluation remains inside this repository for the current architecture; it is not a separate repository or independent service at this stage.
+
+### Evaluation pipeline
+
+1. **Capture evidence:** retain the output reference, source/asset IDs, stage, provider/model and version, configuration, and reproducible run metadata.
+2. **Run deterministic checks:** validate schemas, dimensions, alpha/transparency, timing, stream integrity, audio/video synchronization, render completion, and other measurable technical constraints.
+3. **Run perceptual assessment:** use an appropriate visual or audio evaluator for qualities that cannot be established by structural tests alone. Record the evaluator/model version, rubric, evidence, and confidence; do not present an automated opinion as creator approval.
+4. **Record creator feedback:** the creator can approve, reject, or request a correction. Rejections should identify the affected stage/asset and describe the defect where possible.
+5. **Route targeted corrections:** regenerate or revise only the affected assets or stages. Reuse unchanged approved assets and their stable IDs.
+6. **Regression-check the result:** compare the corrected output against the same benchmark and ensure previously approved qualities have not regressed.
+
+### Quality dimensions and benchmarks
+
+| Stage | Evaluation dimensions |
+|---|---|
+| Image | Composition, subject clarity, anatomy, identity/design consistency, and shot relevance |
+| Raster segmentation and rigging | Mask completeness, clean antialiased edges, transparent cutouts, correct layer order, joint/pivot placement, overlap/occlusion, and absence of visible gaps |
+| Audio | Voice intelligibility, pronunciation, expression, loudness, clipping, timing, and synchronization |
+| Motion | Natural timing and spacing, stable joints, smooth transitions, follow-through, and absence of jitter or popping |
+| Video | Scene continuity, pacing, framing, temporal stability, audio/video sync, and technical export integrity |
+| Story | Narrative clarity, scene-to-scene coherence, emotional intent, and fidelity to the creator-approved story |
+
+Each applicable dimension should have a versioned rubric, measurable checks where possible, severity levels, and an explicit distinction between **automated pass**, **needs review**, and **creator-approved**. A single aggregate score must not hide a critical defect such as broken character identity, missing audio, or visibly broken joints.
+
+### Feedback record
+
+A feedback record should be traceable to a specific production run and output version and include:
+
+- run, story, scene, asset, and pipeline-stage identifiers;
+- source and output references, plus provider/model/version and relevant configuration;
+- benchmark/rubric version, individual dimension scores, defect labels, severity, and supporting evidence;
+- automated evaluator result and confidence, kept separate from creator feedback;
+- creator decision, requested correction, resolution, and the result of the subsequent regression check.
+
+Feedback is evaluation data, not permission to alter an immutable creator-supplied story or dialogue.
+
+### Improvement and training boundary
+
+The initial improvement loop should prioritize corrected rules, prompts, thresholds, adapter selection, and configuration calibration. Approved outputs and resolved defects may become a curated regression/benchmark dataset, subject to asset rights and provenance.
+
+**Feedback collection does not automatically train or fine-tune a model.** Model training is a separate, evidence-based decision requiring sufficient representative data, a defined target failure, appropriate rights, a reproducible evaluation split, and measurable improvement over the existing baseline. Until then, use pretrained models and improve the orchestration, validation, and calibration around them.
+
+### Implementation status and acceptance path
+
+This section defines the approved target behavior; it does **not** claim that a complete perceptual evaluator, creator-feedback interface, benchmark dataset, or automatic learning system is already implemented.
+
+- [ ] Define versioned quality-report and creator-feedback schemas.
+- [ ] Connect existing technical validators and render/audio QC reports to a common run-level evaluation record.
+- [ ] Establish stage-specific rubrics, severity levels, and pass/review/reject thresholds.
+- [ ] Add explicit creator approve/reject/correction capture.
+- [ ] Implement targeted rerender/rework routing with unchanged-asset reuse.
+- [ ] Build a curated set of representative stories, styles, formats, and known failure cases.
+- [ ] Add regression comparisons so fixes do not silently reduce previously accepted quality.
+- [ ] Evaluate the system across 10–20 diverse stories before deciding whether any model replacement or fine-tuning is justified.
+- [ ] Reassess extraction into a separate repository only if the quality engine becomes independently reusable and has a distinct release lifecycle.
+
+**Current decision:** keep Quality Evaluation and the Feedback Loop within HyperAutomation-TS. Reconsider a dedicated repository only after practical implementation and multi-project reuse demonstrate a real boundary.
