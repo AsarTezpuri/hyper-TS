@@ -32,7 +32,9 @@ export async function buildRasterSegmentationAssets({
   for(const part of output.parts){
     if(!part||!SAFE_ID.test(part.id||""))throw new Error("Segmentation adapter returned an unsafe part id.");
     if(!Buffer.isBuffer(part.maskPng))throw new Error("Segmentation part "+part.id+" is missing its grayscale PNG mask.");
-    const refined=refineRasterCutout(image,part.maskPng,{maxBorderLeakRatio});
+    const layerImage=part.cutoutPng??image;
+    if(!Buffer.isBuffer(layerImage))throw new Error("Segmentation part "+part.id+" cutoutPng must be a PNG buffer when supplied.");
+    const refined=refineRasterCutout(layerImage,part.maskPng,{maxBorderLeakRatio});
     if(refined.width!==sourceWidth||refined.height!==sourceHeight)throw new Error("Segmentation mask dimensions do not match the declared source canvas.");
     const base="assets/raster/"+rigId;
     const asset=base+"/parts/"+part.id+".png",maskAsset=base+"/masks/"+part.id+".png";
