@@ -30,7 +30,7 @@ function decodePng(value,label){
  *           joints:string[], imagePngBase64:string}
  * Response: {protocol:"hyperautomation-raster/v1",
  *   provider:{id,model,version},
- *   parts:[{id,semantic,joint,zIndex,confidence,maskPngBase64}]}
+ *   parts:[{id,semantic,joint,zIndex,confidence,maskPngBase64,cutoutPngBase64?}]}
  */
 export function createSeeThroughAdapter({
   command=process.env.SEE_THROUGH_BRIDGE,
@@ -83,7 +83,8 @@ export function createSeeThroughAdapter({
            !Number.isFinite(part.confidence)||part.confidence<0||part.confidence>1){
           throw new Error("See-through bridge returned invalid metadata for part "+index+".");
         }
-        return {...part,maskPng:decodePng(part.maskPngBase64,"Mask for "+part.id)};
+        return {...part,maskPng:decodePng(part.maskPngBase64,"Mask for "+part.id),
+          ...(part.cutoutPngBase64?{cutoutPng:decodePng(part.cutoutPngBase64,"Cutout for "+part.id)}:{})};
       });
       return {provider:result.provider,parts};
     }

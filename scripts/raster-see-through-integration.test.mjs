@@ -5,7 +5,7 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
-import { encodeRasterRgbaPng } from "./raster-png.mjs";
+import { encodeRasterRgbaPng, refineRasterCutout } from "./raster-png.mjs";
 import { createSeeThroughAdapter } from "./raster-see-through-adapter.mjs";
 import { buildRasterSegmentationAssets } from "./raster-segmentation-pipeline.mjs";
 
@@ -45,9 +45,16 @@ function rectangularMask(width, height, left, top, right, bottom) {
 function fixture() {
   const width = 8, height = 8;
   const image = encodeRasterRgbaPng(width, height, Buffer.alloc(width * height * 4, 255));
+  const solidLayer = (red, green, blue) => {
+    const pixels = Buffer.alloc(width * height * 4);
+    for (let i = 0; i < width * height; i++) {
+      pixels[i * 4] = red; pixels[i * 4 + 1] = green; pixels[i * 4 + 2] = blue; pixels[i * 4 + 3] = 255;
+    }
+    return encodeRasterRgbaPng(width, height, pixels);
+  };
   const masks = [
-    { id: "torso", semantic: "torso", joint: "torso", zIndex: 1, confidence: 0.96, maskPng: rectangularMask(width, height, 2, 3, 6, 7) },
-    { id: "head", semantic: "head", joint: "head", zIndex: 2, confidence: 0.95, maskPng: rectangularMask(width, height, 3, 1, 5, 3) }
+    { id: "torso", semantic: "torso", joint: "torso", zIndex: 1, confidence: 0.96, maskPng: rectangularMask(width, height, 2, 3, 6, 7), cutoutPng: solidLayer(220, 40, 30) },
+    { id: "head", semantic: "head", joint: "head", zIndex: 2, confidence: 0.95, maskPng: rectangularMask(width, height, 3, 1, 5, 3), cutoutPng: solidLayer(30, 70, 220) }
   ];
   return { image, width, height, masks };
 }
@@ -58,7 +65,7 @@ function bridgeFor(image, width, height, parts) {
     provider: { id: "see-through", model: "fixture-segmenter", version: "test-1" },
     parts: parts.map(part => ({
       id: part.id, semantic: part.semantic, joint: part.joint, zIndex: part.zIndex,
-      confidence: part.confidence, maskPngBase64: part.maskPng.toString("base64")
+      confidence: part.confidence, maskPngBase64: part.maskPng.toString("base64"), cutoutPngBase64: part.cutoutPng.toString("base64")
     }))
   });
   const script = [
@@ -95,10 +102,12 @@ test("See-through bridge output flows through matte QA into persisted raster rig
     assert.equal(result.segmentation.provider.id, "see-through");
     assert.equal(result.segmentation.quality.accepted, true);
     assert.deepEqual(result.layers.map(layer => layer.id), ["torso", "head"]);
-    for (const asset of result.assets) {
+    for (const [index, asset] of result.assets.entries()) {
       const cutout = await readFile(join(root, asset.asset));
       const mask = await readFile(join(root, asset.maskAsset));
       assert.deepEqual(cutout.subarray(0, 8), signature);
+      const expected = refineRasterCutout(masks[index].cutoutPng, masks[index].maskPng, { maxBorderLeakRatio: 0 }).png;
+      assert.deepEqual(cutout, expected, "provider-generated inpainted RGB must be preserved under the accepted matte");
       assert.deepEqual(mask.subarray(0, 8), signature);
       assert.equal(asset.metrics.edgeLeakRatio, 0);
     }

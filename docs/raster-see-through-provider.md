@@ -38,7 +38,8 @@ Response:
       "joint": "torso",
       "zIndex": 2,
       "confidence": 0.96,
-      "maskPngBase64": "<full-canvas grayscale PNG>"
+      "maskPngBase64": "<full-canvas grayscale PNG>",
+      "cutoutPngBase64": "<full-canvas RGBA PNG with provider-inpainted pixels>"
     },
     {
       "id": "head",
@@ -52,7 +53,7 @@ Response:
 }
 ```
 
-The wrapper must return full-canvas grayscale PNG masks aligned to the exact source dimensions. It is responsible for translating the installed upstream inference outputs into stable semantic IDs, confidence values, z-order and target-joint bindings. The downstream pipeline verifies source digest, dimensions, mask edge quality, coverage, connected components and confidence before saving transparent cutouts.
+The wrapper must return full-canvas grayscale PNG masks aligned to the exact source dimensions. It should also return each provider-generated, full-canvas RGBA layer in `cutoutPngBase64`. The mask is used for measurable matte QA; the RGBA layer supplies the RGB pixels, including inpainted regions hidden behind neighboring parts. The pipeline applies the accepted soft mask as alpha to that generated layer rather than rebuilding every cutout from the flattened original image. The wrapper is responsible for translating the installed upstream inference outputs into stable semantic IDs, confidence values, z-order and target-joint bindings. The downstream pipeline verifies source digest, dimensions, mask edge quality, coverage, connected components and confidence before saving transparent cutouts.
 
 Use `createSeeThroughAdapter({command, args})` from `scripts/raster-see-through-adapter.mjs` and pass its result as the `adapter` to `buildRasterSegmentationAssets`. The adapter enforces a timeout, output-size ceiling, protocol version, provider identity and PNG signatures.
 
