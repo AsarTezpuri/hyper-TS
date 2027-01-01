@@ -10,11 +10,12 @@ function bridge(body,exit=0){
   return createSeeThroughAdapter({command:process.execPath,args:["-e",script],timeoutMs:2000});
 }
 test("adapts bridge JSON into provider-neutral PNG mask buffers",async()=>{
- const adapter=bridge("const r={protocol:'hyperautomation-raster/v1',provider:{id:'see-through',model:'l2d-sam',version:'iter2'},parts:[{id:'torso',semantic:'torso',joint:'torso',zIndex:1,confidence:.96,maskPngBase64:'"+png.toString("base64")+"'} ,{id:'head',semantic:'head',joint:'root',zIndex:2,confidence:.95,maskPngBase64:'"+png.toString("base64")+"'}]};process.stdout.write(JSON.stringify(r));");
+ const adapter=bridge("const r={protocol:'hyperautomation-raster/v1',provider:{id:'see-through',model:'l2d-sam',version:'iter2'},parts:[{id:'torso',semantic:'torso',joint:'torso',zIndex:1,confidence:.96,maskPngBase64:'"+png.toString("base64")+"',cutoutPngBase64:'"+png.toString("base64")+"'} ,{id:'head',semantic:'head',joint:'root',zIndex:2,confidence:.95,maskPngBase64:'"+png.toString("base64")+"',cutoutPngBase64:'"+png.toString("base64")+"'}]};process.stdout.write(JSON.stringify(r));");
  const result=await adapter.segment(input);
  assert.equal(result.provider.id,"see-through");
  assert.equal(result.parts.length,2);
  assert.deepEqual(result.parts[0].maskPng,png);
+ assert.deepEqual(result.parts[0].cutoutPng,png);
 });
 test("rejects protocol mismatches and malformed mask payloads",async()=>{
  const wrong=bridge("process.stdout.write(JSON.stringify({protocol:'v0',parts:[]}));");
