@@ -5,8 +5,7 @@ export const INTAKE_OPTIONS = {
   artStyle: ["Ghibli", "Anime", "Noir", "Comic", "Vintage"],
   aspectRatio: ["9:16", "16:9"],
   platform: ["Reels", "Shorts", "YouTube"],
-  downloadQuality: ["240p", "480p", "720p", "1080p"],
-  videoType: ["image-based", "motion-based"]
+  downloadQuality: ["240p", "480p", "720p", "1080p"]
 };
 
 export const SAFE_ZONE_PROFILES = {
@@ -47,8 +46,7 @@ if (process.argv[1] && import.meta.url === new URL("file://" + path.resolve(proc
     artStyle: process.env.ART_STYLE,
     aspectRatio: process.env.VIDEO_ASPECT,
     platform: process.env.PLATFORM,
-    downloadQuality: process.env.DOWNLOAD_QUALITY,
-    videoType: process.env.VIDEO_TYPE
+    downloadQuality: process.env.DOWNLOAD_QUALITY
   };
   const intake = validateIntake(values);
   const output = path.resolve(process.env.INTAKE_OUTPUT || "artifacts/intake-report.json");
